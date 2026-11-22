@@ -30,7 +30,22 @@ async function call<T>(path: string, init: RequestInit & { tripId?: string } = {
   return res.json() as Promise<T>;
 }
 
-export const createTrip = () => call<{ trip_id: string; key: string }>("/trips", { method: "POST" });
+type Joined = { trip_id: string; key: string; code?: string | null };
+export const createTrip = () => call<Joined>("/trips", { method: "POST" });
+export const createRoom = (name: string) => call<Joined>("/rooms", { method: "POST", body: JSON.stringify({ name }) });
+export const joinRoom = (code: string, name: string) =>
+  call<Joined>("/rooms/join", { method: "POST", body: JSON.stringify({ code, name }) });
+export const rotateCode = (tripId: string) => call<{ code: string }>(`/trips/${tripId}/code`, { method: "POST", tripId });
+export const vote = (tripId: string, id: string) =>
+  call<unknown>(`/trips/${tripId}/variants/${id}/vote`, { method: "POST", tripId });
+export const choose = (tripId: string, id: string) =>
+  call<unknown>(`/trips/${tripId}/variants/${id}/choose`, { method: "POST", tripId });
+export const putNotes = (tripId: string, baseVersion: number, text: string) =>
+  call<{ text: string; version: number }>(`/trips/${tripId}/notes`, {
+    method: "PUT",
+    body: JSON.stringify({ base_version: baseVersion, text }),
+    tripId,
+  });
 
 // With a share signature we never send the edit key: a share link is read-only even in the owner's browser.
 export const getTrip = (tripId: string, sig?: string | null, version?: string | null) => {

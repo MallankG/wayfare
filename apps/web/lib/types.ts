@@ -133,19 +133,52 @@ export type ItineraryEnvelope = { id: string; version: number; data: Itinerary }
 export type ChatMessage = {
   id?: number;
   role: "user" | "assistant";
+  author?: string;
+  member_id?: string | null;
   text: string;
   quick_replies?: string[];
   itinerary_id?: string;
+  variants?: string[];
   error?: boolean;
 };
 
+export type Member = { id: string; name: string; role: "organiser" | "member"; channel: string };
+
+export type Variant = {
+  id: string;
+  label: string;
+  total_pp: number;
+  currency: string;
+  budget_pp?: number | null;
+  days: number;
+  pace: string;
+  comfort: string;
+  highlights: string[];
+  cost_breakdown: Record<string, number>;
+  errors: number;
+  votes: string[];
+};
+
 export type TripView = {
-  trip: { id: string; title: string };
+  trip: { id: string; title: string; code: string | null; channel: string };
   mode: "edit" | "view";
+  me: Member | null;
+  members: Member[];
   messages: ChatMessage[];
   active_run: string | null;
-  itinerary: ItineraryEnvelope | null;
+  itinerary: (ItineraryEnvelope & { label?: string }) | null;
+  variants: Variant[];
+  notes: { text: string; version: number };
 };
+
+export type LiveEvent =
+  | { type: "message"; id: number; role: "user" | "assistant"; author: string; text: string }
+  | { type: "progress"; step: string; run_id?: string }
+  | { type: "done" | "error"; run_id?: string }
+  | { type: "itinerary" | "variants" | "votes" | "member" }
+  | { type: "notes"; text: string; version: number; by: string }
+  | { type: "presence"; members: { id: string; name: string }[] }
+  | { type: "typing"; member_id: string; name: string };
 
 export type PatchOp =
   | { type: "move_slot"; slot_id: string; to_day: number; to_index: number }

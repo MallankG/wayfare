@@ -5,7 +5,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, LargeBinary, String, Text
+from sqlalchemy import JSON, DateTime, ForeignKey, Integer, LargeBinary, String, Text, UniqueConstraint
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -17,6 +17,14 @@ class Settings:
         )
         self.redis_url = os.environ.get("REDIS_URL", "redis://localhost:6379")
         self.web_url = os.environ.get("WEB_URL", "http://localhost:3000").rstrip("/")
+        self.telegram_token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+        self.telegram_username = os.environ.get("TELEGRAM_BOT_USERNAME", "").lstrip("@")
+        self.telegram_secret = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "")
+        self.discord_token = os.environ.get("DISCORD_BOT_TOKEN", "")
+        self.discord_secret = os.environ.get("DISCORD_GATEWAY_SECRET", "")
+        self.bluebubbles_url = os.environ.get("BLUEBUBBLES_URL", "").rstrip("/")
+        self.bluebubbles_password = os.environ.get("BLUEBUBBLES_PASSWORD", "")
+        self.imessage_secret = os.environ.get("IMESSAGE_WEBHOOK_SECRET", "")
         self.share_secret = os.environ.get("SHARE_SECRET", "")
         if not self.share_secret:
             if os.environ.get("WAYFARE_ENV", "production") != "dev":  # fail closed: a known secret forges share links
@@ -38,9 +46,31 @@ class Base(DeclarativeBase):
 
 class Trip(Base):
     __tablename__ = "trips"
+    __table_args__ = (UniqueConstraint("channel", "chat_id"),)
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
     title: Mapped[str] = mapped_column(String(200), default="New trip")
-    key_hash: Mapped[str] = mapped_column(String(64))  # sha256 of the edit key; the key itself is never stored
+    channel: Mapped[str] = mapped_column(String(16), default="web")  # web | telegram | discord | imessage
+    chat_id: Mapped[str | None] = mapped_column(String(200))  # the external conversation this trip lives in
+    room_code: Mapped[str | None] = mapped_column(String(8), unique=True)  # web rooms: join code
+    active_itinerary_id: Mapped[str | None] = mapped_column(String(32))
+    voting_run_id: Mapped[str | None] = mapped_column(String(32))  # set while the group picks between variants
+    notes: Mapped[str] = mapped_column(Text, default="")  # shared trip doc
+    notes_version: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class Member(Base):
+    """A person in a trip: the organiser, a room guest, or a chat-app user. Web members hold a bearer token."""
+
+    __tablename__ = "members"
+    __table_args__ = (UniqueConstraint("trip_id", "channel", "external_id"),)
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    trip_id: Mapped[str] = mapped_column(ForeignKey("trips.id", ondelete="CASCADE"), index=True)
+    display_name: Mapped[str] = mapped_column(String(80))
+    role: Mapped[str] = mapped_column(String(16), default="member")  # organiser | member
+    channel: Mapped[str] = mapped_column(String(16), default="web")
+    external_id: Mapped[str | None] = mapped_column(String(200))  # chat-app user id
+    token_hash: Mapped[str | None] = mapped_column(String(64), unique=True)  # sha256 of the web token
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
@@ -48,9 +78,11 @@ class Message(Base):
     __tablename__ = "messages"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     trip_id: Mapped[str] = mapped_column(ForeignKey("trips.id", ondelete="CASCADE"), index=True)
+    member_id: Mapped[str | None] = mapped_column(ForeignKey("members.id", ondelete="SET NULL"))
+    author: Mapped[str] = mapped_column(String(80), default="")  # display name at send time
     role: Mapped[str] = mapped_column(String(16))  # user | assistant
     text: Mapped[str] = mapped_column(Text)
-    blocks: Mapped[dict[str, Any]] = mapped_column(default=dict)  # quick_replies, itinerary ref …
+    blocks: Mapped[dict[str, Any]] = mapped_column(default=dict)  # quick_replies, itinerary ref, variants …
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
@@ -71,6 +103,8 @@ class ItineraryRow(Base):
     __tablename__ = "itineraries"
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
     trip_id: Mapped[str] = mapped_column(ForeignKey("trips.id", ondelete="CASCADE"), index=True)
+    run_id: Mapped[str | None] = mapped_column(String(32), index=True)  # the run that created it
+    label: Mapped[str] = mapped_column(String(80), default="Main")
     version: Mapped[int] = mapped_column(Integer, default=1)
     data: Mapped[dict[str, Any]]
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
@@ -83,6 +117,34 @@ class ItineraryVersion(Base):
     data: Mapped[dict[str, Any]]
     op: Mapped[dict[str, Any]]
     author: Mapped[str] = mapped_column(String(16))  # user | agent
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class Vote(Base):
+    __tablename__ = "votes"
+    run_id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    member_id: Mapped[str] = mapped_column(ForeignKey("members.id", ondelete="CASCADE"), primary_key=True)
+    itinerary_id: Mapped[str] = mapped_column(ForeignKey("itineraries.id", ondelete="CASCADE"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class Poll(Base):
+    """A chat-app poll for picking a variant: maps the platform's poll id to the trip and variant order."""
+
+    __tablename__ = "polls"
+    channel: Mapped[str] = mapped_column(String(16), primary_key=True)
+    poll_ref: Mapped[str] = mapped_column(String(200), primary_key=True)
+    trip_id: Mapped[str] = mapped_column(ForeignKey("trips.id", ondelete="CASCADE"))
+    run_id: Mapped[str] = mapped_column(String(32))
+    options: Mapped[list[Any]]  # itinerary ids in option order
+
+
+class ProcessedEvent(Base):
+    """Webhook idempotency: platforms retry deliveries."""
+
+    __tablename__ = "processed_events"
+    channel: Mapped[str] = mapped_column(String(16), primary_key=True)
+    event_id: Mapped[str] = mapped_column(String(200), primary_key=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 

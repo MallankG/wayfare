@@ -9,9 +9,11 @@ from agents.llm import GroqLLM, LLMError
 from agents.tools import Tools
 from arq.connections import RedisSettings
 
+from api.channels import build_channels
 from api.db import Settings, create_schema, make_engine
-from api.events import RedisEventLog
-from api.jobs import chat_turn, playwright_pdf, render_pdf
+from api.events import ArqQueue, RedisEventLog
+from api.jobs import chat_turn, export_to_chat, playwright_pdf, render_pdf
+from api.live import RedisBroadcaster
 
 logging.basicConfig(level=logging.INFO)
 
@@ -31,6 +33,9 @@ async def startup(ctx: dict[str, Any]) -> None:
         engine=engine,
         sessions=sessions,
         events=RedisEventLog(ctx["redis"]),
+        queue=ArqQueue(ctx["redis"]),
+        live=RedisBroadcaster(ctx["redis"]),
+        channels=build_channels(settings),
         tools=tools,
         llm=llm,
         render_pdf=playwright_pdf,
@@ -48,7 +53,7 @@ load_dotenv(Path(__file__).resolve().parents[3] / ".env")  # repo-root .env in d
 
 
 class WorkerSettings:
-    functions = [chat_turn, render_pdf]
+    functions = [chat_turn, render_pdf, export_to_chat]
     on_startup = startup
     on_shutdown = shutdown
     redis_settings = RedisSettings.from_dsn(Settings().redis_url)

@@ -53,3 +53,17 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint && pnpm exec next typegen && pnpm exec tsc --noEmit
       - run: pnpm build
+
+  discord-gateway:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/discord_gateway
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - run: uvx ruff check . && uvx ruff format --check .
+      - run: uv run python -c "import ast; ast.parse(open('gateway.py').read())"

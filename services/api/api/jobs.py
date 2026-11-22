@@ -1,4 +1,4 @@
-"""Worker jobs. `ctx` (arq's job context) carries: sessions, events, tools, llm, settings, render_pdf."""
+"""Worker jobs. `ctx` (arq's job context): sessions, events, live, tools, llm, settings, channels, render_pdf."""
 
 import hashlib
 import hmac
@@ -8,11 +8,13 @@ from typing import Any
 
 from agents.concierge import concierge_turn
 from agents.graph import build_graph, build_refine_graph
+from agents.group import GroupConflict, build_group_graph, variant_order
 from agents.nodes import state_from
 from agents.schemas import Itinerary
 from sqlalchemy import select
 
-from api.db import ItineraryRow, ItineraryVersion, Message, Run, Trip
+from api.channels import Outbound
+from api.db import ItineraryRow, ItineraryVersion, Member, Message, Poll, Run, Trip
 
 log = logging.getLogger(__name__)
 
@@ -21,24 +23,44 @@ def share_sig(secret: str, trip_id: str) -> str:
     return hmac.new(secret.encode(), trip_id.encode(), hashlib.sha256).hexdigest()[:32]
 
 
-async def current_itinerary(session, trip_id: str, lock: bool = False) -> ItineraryRow | None:
-    q = select(ItineraryRow).where(ItineraryRow.trip_id == trip_id)
+def share_url(settings: Any, trip_id: str) -> str:
+    return f"{settings.web_url}/share/{trip_id}?sig={share_sig(settings.share_secret, trip_id)}"
+
+
+async def active_itinerary(session: Any, trip: Trip, lock: bool = False) -> ItineraryRow | None:
+    if not trip.active_itinerary_id:
+        return None
+    q = select(ItineraryRow).where(ItineraryRow.id == trip.active_itinerary_id)
     return (await session.execute(q.with_for_update() if lock else q)).scalar_one_or_none()
 
 
-async def save_version(session, trip_id: str, it: Itinerary, op: dict, author: str) -> ItineraryRow:
-    """New itinerary, or a new version of the trip's existing one (agent replans and refinements are versions too)."""
+async def save_version(session: Any, trip: Trip, it: Itinerary, op: dict, author: str) -> ItineraryRow:
+    """A new version of the trip's active itinerary (or its first one). Locks the row: version numbers stay serial."""
     data = it.model_dump(mode="json")
-    row = await current_itinerary(session, trip_id, lock=True)  # serialises version numbers across writers
+    row = await active_itinerary(session, trip, lock=True)
     if row is None:
-        row = ItineraryRow(trip_id=trip_id, version=1, data=data)
+        row = ItineraryRow(trip_id=trip.id, label=it.brief.label, version=1, data=data)
         session.add(row)
         await session.flush()
+        trip.active_itinerary_id = row.id
     else:
         row.version += 1
         row.data = data
     session.add(ItineraryVersion(itinerary_id=row.id, version=row.version, data=data, op=op, author=author))
     return row
+
+
+async def save_variants(session: Any, trip: Trip, run_id: str, its: list[Itinerary]) -> list[ItineraryRow]:
+    rows = []
+    for it in its:
+        data = it.model_dump(mode="json")
+        row = ItineraryRow(trip_id=trip.id, run_id=run_id, label=it.brief.label, version=1, data=data)
+        session.add(row)
+        await session.flush()
+        session.add(ItineraryVersion(itinerary_id=row.id, version=1, data=data, op={"type": "variant"}, author="agent"))
+        rows.append(row)
+    trip.voting_run_id = run_id
+    return rows
 
 
 def outcome_text(it: Itinerary) -> str:
@@ -53,101 +75,234 @@ def outcome_text(it: Itinerary) -> str:
     return head + " A few things still need a look: " + "; ".join(errors[:3])
 
 
-async def _graph_run(ctx: dict, run_id: str, graph, state: dict) -> Itinerary:
+def variant_line(i: int, it: Itinerary) -> str:
+    stops = [s.place.name for d in it.days for s in d.slots if s.place and s.kind == "activity"][:3]
+    return f"{i + 1}. {it.brief.label}: {it.total_pp:.0f} {it.brief.currency} pp · {', '.join(stops)}"
+
+
+class Outbox:
+    """Mirrors the agent's output into the chat app the trip lives in. Delivery failures never fail the run."""
+
+    def __init__(self, ctx: dict, trip: Trip) -> None:
+        self.adapter = ctx.get("channels", {}).get(trip.channel) if trip.channel != "web" else None
+        self.chat = trip.chat_id or ""
+        self.status_id: str | None = None
+        self.last_step = ""
+
+    async def say(self, text: str, quick: list[str] | None = None) -> None:
+        if self.adapter:
+            try:
+                await self.adapter.send(self.chat, Outbound(text, quick or []))
+            except Exception:
+                log.exception("channel send failed")
+
+    async def progress(self, step: str) -> None:
+        if not self.adapter or step == self.last_step or self.adapter.name == "imessage":  # no edits on iMessage
+            return
+        self.last_step = step
+        try:
+            if self.status_id:
+                await self.adapter.edit(self.chat, self.status_id, f"⏳ {step}…")
+            else:
+                self.status_id = await self.adapter.send(self.chat, Outbound(f"⏳ {step}…"))
+        except Exception:
+            log.exception("channel progress failed")
+
+    async def poll(self, question: str, options: list[str]) -> str | None:
+        if not self.adapter:
+            return None
+        try:
+            return await self.adapter.poll(self.chat, question, options)
+        except Exception:
+            log.exception("channel poll failed")
+            return None
+
+
+async def emit(ctx: dict, trip_id: str, run_id: str | None, event: dict[str, Any]) -> None:
+    """One event to every listener: the run's SSE log and the trip's live channel (rooms, other tabs)."""
+    if run_id:
+        await ctx["events"].add(run_id, event)
+    await ctx["live"].publish(trip_id, event | ({"run_id": run_id} if run_id else {}))
+
+
+async def add_message(ctx: dict, trip_id: str, run_id: str | None, text: str, **blocks: Any) -> None:
+    async with ctx["sessions"]() as s:
+        msg = Message(trip_id=trip_id, role="assistant", author="Wayfare", text=text, blocks=blocks)
+        s.add(msg)
+        await s.commit()
+        await emit(
+            ctx,
+            trip_id,
+            run_id,
+            {"type": "message", "id": msg.id, "role": "assistant", "author": "Wayfare", "text": text, **blocks},
+        )
+
+
+async def _graph_run(ctx: dict, run_id: str, trip_id: str, outbox: Outbox, graph: Any, state: dict) -> dict:
     final: dict[str, Any] = {}
-    async for mode, chunk in graph.astream(
-        state, config={"configurable": {"tools": ctx["tools"], "llm": ctx["llm"]}}, stream_mode=["custom", "values"]
-    ):
+    config = {"configurable": {"tools": ctx["tools"], "llm": ctx["llm"]}}
+    async for mode, chunk in graph.astream(state, config=config, stream_mode=["custom", "values"]):
         if mode == "custom":
-            await ctx["events"].add(run_id, {"type": "progress", "step": chunk["progress"]})
+            await emit(ctx, trip_id, run_id, {"type": "progress", "step": chunk["progress"]})
+            await outbox.progress(chunk["progress"])
         else:
             final = chunk
-    return final["itinerary"]
+    return final
 
 
 async def chat_turn(ctx: dict, trip_id: str, run_id: str) -> None:
-    events, sessions, llm = ctx["events"], ctx["sessions"], ctx["llm"]
+    sessions, llm = ctx["sessions"], ctx["llm"]
     started = time.monotonic()
     before = dict(getattr(llm, "tokens", {"input": 0, "output": 0}))
+    outbox: Outbox | None = None
     try:
-        if llm is None:
-            raise RuntimeError("no LLM configured: set GROQ_API_KEY for the worker")
         async with sessions() as s:
-            run = await s.get(Run, run_id)
-            run.status = "running"
+            trip = await s.get(Trip, trip_id)
+            outbox = Outbox(ctx, trip)
+            if llm is None:
+                raise RuntimeError("no LLM configured: set GROQ_API_KEY for the worker")
+            (await s.get(Run, run_id)).status = "running"
             msgs = (await s.execute(select(Message).where(Message.trip_id == trip_id).order_by(Message.id))).scalars()
-            history = [(m.role, m.text) for m in msgs]
-            row = await current_itinerary(s, trip_id)
+            msgs = list(msgs)
+            seen_id = max((m.id for m in msgs), default=0)
+            history = [("assistant" if m.role == "assistant" else (m.author or "user"), m.text) for m in msgs]
+            members = (await s.execute(select(Member).where(Member.trip_id == trip_id))).scalars()
+            names = [m.display_name for m in members]
+            row = await active_itinerary(s, trip)
             current = Itinerary.model_validate(row.data) if row else None
             base_version = row.version if row else 0
             await s.commit()
-        await events.add(run_id, {"type": "progress", "step": "Thinking"})
-        decision = await concierge_turn(llm, history, current)
+        group = len(names) > 1
+        await emit(ctx, trip_id, run_id, {"type": "progress", "step": "Thinking"})
+        decision = await concierge_turn(llm, history, current, members=names if group else None)
         async with sessions() as s:
-            s.add(
-                Message(
-                    trip_id=trip_id,
-                    role="assistant",
-                    text=decision.reply,
-                    blocks={"quick_replies": decision.quick_replies},
-                )
-            )
             (await s.get(Run, run_id)).action = decision.action
             await s.commit()
-        await events.add(
-            run_id,
-            {"type": "message", "role": "assistant", "text": decision.reply, "quick_replies": decision.quick_replies},
-        )
+        await add_message(ctx, trip_id, run_id, decision.reply, quick_replies=decision.quick_replies)
+        await outbox.say(decision.reply, decision.quick_replies)
 
-        if decision.action in ("plan", "refine"):
-            for _attempt in range(2):  # a canvas edit during the run → redo the refinement on the newer version
-                if decision.action == "plan":
-                    it = await _graph_run(ctx, run_id, build_graph(), {"request": decision.request})
-                    op = {"type": "plan", "request": decision.request}
-                else:
-                    assert current
-                    state = state_from(current) | {"instruction": decision.request}
-                    it = await _graph_run(ctx, run_id, build_refine_graph(), state)
-                    op = {"type": "refine", "instruction": decision.request}
-                async with sessions() as s:
-                    latest = await current_itinerary(s, trip_id, lock=True)
-                    moved = (latest.version if latest else 0) != base_version
-                    if moved and decision.action == "refine" and _attempt == 0 and latest:
-                        current, base_version = Itinerary.model_validate(latest.data), latest.version
-                        await events.add(run_id, {"type": "progress", "step": "Including your latest edits"})
-                        continue
-                    row = await save_version(s, trip_id, it, op, "agent")
-                    trip = await s.get(Trip, trip_id)
-                    trip.title = " → ".join(d.split(",")[0] for d in it.brief.destinations)
-                    text = outcome_text(it)
-                    if moved and decision.action == "plan":
-                        text += " (This new plan replaced the canvas edits you made meanwhile; Undo brings them back.)"
-                    s.add(
-                        Message(
-                            trip_id=trip_id,
-                            role="assistant",
-                            text=text,
-                            blocks={"itinerary_id": row.id, "version": row.version},
-                        )
-                    )
-                    await s.commit()
-                await events.add(run_id, {"type": "itinerary", "itinerary_id": row.id, "version": row.version})
-                await events.add(run_id, {"type": "message", "role": "assistant", "text": text})
-                break
+        if decision.action == "plan" and group:
+            await _plan_group(ctx, trip_id, run_id, outbox, history)
+        elif decision.action in ("plan", "refine"):
+            await _plan_or_refine(
+                ctx, trip_id, run_id, outbox, decision.action, decision.request, current, base_version
+            )
         await _finish(ctx, run_id, "done", None, started, before)
-        await events.add(run_id, {"type": "done"})
+        await emit(ctx, trip_id, run_id, {"type": "done"})
+        await _follow_up(ctx, trip_id, seen_id)
     except Exception as e:
         log.exception("chat turn failed")
-        text = (
-            "Wayfare's AI isn't configured on this server yet (GROQ_API_KEY is missing)."
-            if llm is None
-            else "Sorry, something went wrong while planning. Please try again in a moment."
-        )
-        async with sessions() as s:
-            s.add(Message(trip_id=trip_id, role="assistant", text=text, blocks={"error": True}))
-            await s.commit()
+        if llm is None:
+            text = "Wayfare's AI isn't configured on this server yet (GROQ_API_KEY is missing)."
+        elif isinstance(e, GroupConflict):
+            text = f"I can't plan this yet: {e}. Can you sort that out between you?"
+        else:
+            text = "Sorry, something went wrong while planning. Please try again in a moment."
+        await add_message(ctx, trip_id, run_id, text, error=True)
+        if outbox:
+            await outbox.say(text)
         await _finish(ctx, run_id, "failed", f"{type(e).__name__}: {e}", started, before)
-        await events.add(run_id, {"type": "error", "text": text})
+        await emit(ctx, trip_id, run_id, {"type": "error", "text": text})
+
+
+async def _follow_up(ctx: dict, trip_id: str, seen_id: int) -> None:
+    """Someone asked Wayfare something while this run was busy: answer it now instead of dropping it."""
+    async with ctx["sessions"]() as s:
+        newer = (
+            (
+                await s.execute(
+                    select(Message).where(Message.trip_id == trip_id, Message.id > seen_id, Message.role == "user")
+                )
+            )
+            .scalars()
+            .all()
+        )
+        if not any(m.blocks.get("addressed") for m in newer):
+            return
+        run = Run(trip_id=trip_id)
+        s.add(run)
+        await s.commit()
+    await ctx["queue"].enqueue("chat_turn", trip_id=trip_id, run_id=run.id)
+
+
+async def _plan_group(ctx: dict, trip_id: str, run_id: str, outbox: Outbox, history: list[tuple[str, str]]) -> None:
+    transcript = "\n".join(f"{who}: {text}" for who, text in history if who != "assistant")
+    final = await _graph_run(ctx, run_id, trip_id, outbox, build_group_graph(), {"transcript": transcript})
+    its = variant_order(final["briefs"], final["itineraries"])
+    if len(its) == 1:  # nothing to vote on (and chat-app polls need 2+ options)
+        async with ctx["sessions"]() as s:
+            trip = await s.get(Trip, trip_id)
+            row = await save_version(s, trip, its[0], {"type": "plan", "group": True}, "agent")
+            trip.title, trip.voting_run_id = " → ".join(d.split(",")[0] for d in its[0].brief.destinations), None
+            await s.commit()
+        text = outcome_text(its[0])
+        await emit(ctx, trip_id, run_id, {"type": "itinerary", "itinerary_id": row.id, "version": row.version})
+        await add_message(ctx, trip_id, run_id, text, itinerary_id=row.id, version=row.version)
+        await outbox.say(text + f"\nOpen it: {share_url(ctx['settings'], trip_id)}")
+        return
+    async with ctx["sessions"]() as s:
+        trip = await s.get(Trip, trip_id)
+        rows = await save_variants(s, trip, run_id, its)
+        trip.title = " → ".join(d.split(",")[0] for d in its[0].brief.destinations)
+        await s.commit()
+    text = f"Here are {len(its)} options. Vote for your favourite:\n" + "\n".join(
+        variant_line(i, it) for i, it in enumerate(its)
+    )
+    ids = [r.id for r in rows]
+    await add_message(ctx, trip_id, run_id, text, variants=ids)
+    await emit(ctx, trip_id, run_id, {"type": "variants", "variants": ids})
+    await outbox.say(text + f"\nDetails: {share_url(ctx['settings'], trip_id)}")
+    poll_ref = await outbox.poll(
+        "Which plan should we go with?", [f"{i + 1}. {it.brief.label}" for i, it in enumerate(its)]
+    )
+    if poll_ref and outbox.adapter:
+        async with ctx["sessions"]() as s:
+            await s.merge(
+                Poll(channel=outbox.adapter.name, poll_ref=poll_ref, trip_id=trip_id, run_id=run_id, options=ids)
+            )
+            await s.commit()
+
+
+async def _plan_or_refine(
+    ctx: dict,
+    trip_id: str,
+    run_id: str,
+    outbox: Outbox,
+    action: str,
+    request: str,
+    current: Itinerary | None,
+    base_version: int,
+) -> None:
+    for attempt in range(2):  # a canvas edit during the run → redo the refinement on the newer version
+        if action == "plan":
+            final = await _graph_run(ctx, run_id, trip_id, outbox, build_graph(), {"request": request})
+            op = {"type": "plan", "request": request}
+        else:
+            assert current
+            state = state_from(current) | {"instruction": request}
+            final = await _graph_run(ctx, run_id, trip_id, outbox, build_refine_graph(), state)
+            op = {"type": "refine", "instruction": request}
+        it: Itinerary = final["itinerary"]
+        async with ctx["sessions"]() as s:
+            trip = await s.get(Trip, trip_id)
+            latest = await active_itinerary(s, trip, lock=True)
+            moved = (latest.version if latest else 0) != base_version
+            if moved and action == "refine" and attempt == 0 and latest:
+                current, base_version = Itinerary.model_validate(latest.data), latest.version
+                await s.rollback()
+                await emit(ctx, trip_id, run_id, {"type": "progress", "step": "Including your latest edits"})
+                continue
+            row = await save_version(s, trip, it, op, "agent")
+            trip.title = " → ".join(d.split(",")[0] for d in it.brief.destinations)
+            trip.voting_run_id = None
+            await s.commit()
+        text = outcome_text(it)
+        if moved and action == "plan":
+            text += " (This new plan replaced the canvas edits you made meanwhile; Undo brings them back.)"
+        await emit(ctx, trip_id, run_id, {"type": "itinerary", "itinerary_id": row.id, "version": row.version})
+        await add_message(ctx, trip_id, run_id, text, itinerary_id=row.id, version=row.version)
+        await outbox.say(text + f"\nOpen it: {share_url(ctx['settings'], trip_id)}")
+        return
 
 
 async def _finish(ctx: dict, run_id: str, status: str, error: str | None, started: float, before: dict) -> None:
@@ -167,6 +322,25 @@ async def render_pdf(ctx: dict, trip_id: str, version: int) -> bytes:
     settings = ctx["settings"]
     url = f"{settings.web_url}/print/{trip_id}?sig={share_sig(settings.share_secret, trip_id)}&v={version}"
     return await ctx["render_pdf"](url)
+
+
+async def export_to_chat(ctx: dict, trip_id: str) -> None:
+    """`/export` in a chat app: render the active itinerary and post the PDF into the conversation."""
+    async with ctx["sessions"]() as s:
+        trip = await s.get(Trip, trip_id)
+        row = await active_itinerary(s, trip)
+    outbox = Outbox(ctx, trip)
+    if not outbox.adapter:
+        return
+    if row is None:
+        await outbox.say("There's no chosen plan to export yet.")
+        return
+    try:
+        pdf = await render_pdf(ctx, trip_id, row.version)
+        await outbox.adapter.send_document(outbox.chat, f"wayfare-{trip_id[:8]}.pdf", pdf, f"{trip.title} itinerary")
+    except Exception:
+        log.exception("export to chat failed")
+        await outbox.say("Sorry, I couldn't make the PDF right now.")
 
 
 async def playwright_pdf(url: str) -> bytes:

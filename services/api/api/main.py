@@ -1,63 +1,80 @@
-"""Wayfare HTTP API. Writes need the trip edit key (`X-Trip-Key`); a share signature (`?sig=`) is read-only."""
+"""Wayfare HTTP API.
+
+Every participant is a Member. Web members send their bearer token as `X-Trip-Key` (WebSockets: in the first
+message); a share signature (`?sig=`) is read-only. Chat apps come in through signed webhooks.
+"""
 
 import asyncio
-import hashlib
 import hmac
 import json
 import logging
 import os
 import secrets
+import time
+from collections import defaultdict, deque
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
-from datetime import UTC, timedelta
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from agents.cli import load_dotenv
 from agents.patch import PatchError, PatchOp, apply_op
 from agents.schemas import Itinerary
-from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
+from api.channels import build_channels
 from api.db import (
     Export,
     ItineraryRow,
     ItineraryVersion,
+    Member,
     Message,
-    Run,
     Settings,
     Trip,
     create_schema,
     make_engine,
     new_id,
-    now,
 )
 from api.events import TERMINAL, ArqQueue, RedisEventLog
-from api.jobs import current_itinerary, save_version, share_sig
+from api.jobs import active_itinerary, emit, save_version, share_sig
+from api.trips import (
+    MAX_MEMBERS,
+    active_run,
+    addressed_in_room,
+    cast_vote,
+    choose_variant,
+    hash_token,
+    ingest,
+    member_by_token,
+    members_of,
+    start_run,
+    variants_payload,
+)
 
 log = logging.getLogger(__name__)
 MAX_MESSAGE = 4000
+MAX_NOTES = 20_000
 ENV_FILE = Path(__file__).resolve().parents[3] / ".env"  # repo-root .env in dev; real env vars win
 load_dotenv(ENV_FILE)  # before the CORS middleware reads WEB_URL below
-RUN_STALE_AFTER = timedelta(minutes=15)  # > worker job_timeout: a run this old died with its worker
-
-
-def hash_key(key: str) -> str:
-    return hashlib.sha256(key.encode()).hexdigest()
+VIEWER_EVENTS = {"itinerary", "variants", "progress", "done", "error"}  # nothing personal: no chat, names, votes
+ROOM_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"  # 32 symbols, no 0/O/1/I look-alikes
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Production wiring. Tests set app.state themselves and skip this (see tests/conftest.py)."""
+    """Production wiring. Tests set app.state.deps themselves and skip this (see tests/conftest.py)."""
     if getattr(app.state, "deps", None):
         yield
         return
     from agents.tools import Tools
     from arq import create_pool
     from arq.connections import RedisSettings
+
+    from api.live import RedisBroadcaster
 
     settings = Settings()
     engine, sessions = make_engine(settings.database_url)
@@ -68,8 +85,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         "settings": settings,
         "sessions": sessions,
         "events": RedisEventLog(pool),
+        "live": RedisBroadcaster(pool),
         "queue": ArqQueue(pool),
         "tools": tools,
+        "channels": build_channels(settings),
     }
     try:
         yield
@@ -93,26 +112,33 @@ def deps(request: Request) -> dict[str, Any]:
 
 
 Deps = Annotated[dict[str, Any], Depends(deps)]
+KeyHeader = Annotated[str | None, Header(alias="X-Trip-Key")]
 
 
-async def access(trip_id: str, d: dict, key: str | None, sig: str | None) -> Literal["edit", "view"]:
+async def access(
+    trip_id: str, d: dict, key: str | None, sig: str | None
+) -> tuple[Literal["edit", "view"], Member | None]:
     async with d["sessions"]() as s:
         trip = await s.get(Trip, trip_id)
-    if trip is None:
-        raise HTTPException(404, "trip not found")
-    if key and hmac.compare_digest(hash_key(key), trip.key_hash):
-        return "edit"
+        if trip is None:
+            raise HTTPException(404, "trip not found")
+        member = await member_by_token(s, trip_id, key)
+    if member:
+        return "edit", member
     if sig and hmac.compare_digest(sig, share_sig(d["settings"].share_secret, trip_id)):
-        return "view"
+        return "view", None
     raise HTTPException(403, "missing or wrong trip key")
 
 
-async def require_edit(trip_id: str, d: dict, key: str | None) -> None:
-    if await access(trip_id, d, key, None) != "edit":
+async def require_member(trip_id: str, d: dict, key: str | None) -> Member:
+    mode, member = await access(trip_id, d, key, None)
+    if mode != "edit" or member is None:
         raise HTTPException(403, "this link is read-only")
+    return member
 
 
-KeyHeader = Annotated[str | None, Header(alias="X-Trip-Key")]
+def member_json(m: Member) -> dict:
+    return {"id": m.id, "name": m.display_name, "role": m.role, "channel": m.channel}
 
 
 @app.get("/health")
@@ -120,77 +146,151 @@ async def health() -> dict:
     return {"ok": True}
 
 
-@app.post("/trips", status_code=201)
-async def create_trip(d: Deps) -> dict:
-    key = secrets.token_urlsafe(24)
+# ---------------------------------------------------------------- trips and rooms
+
+WELCOME = (
+    "Hi! Where would you like to go? Tell me the place, roughly when and for how long, and anything you love "
+    "or want to avoid."
+)
+ROOM_WELCOME = (
+    "Welcome to your trip room! Share the code so friends can join. Everyone can tell me their budget, "
+    'dates and what they love; mention @wayfare when you want me, and say "@wayfare plan" when you\'re '
+    "ready for options to vote on."
+)
+
+
+async def _new_trip(d: dict, name: str, room: bool) -> dict:
+    token = secrets.token_urlsafe(24)
     async with d["sessions"]() as s:
-        trip = Trip(id=new_id(), key_hash=hash_key(key))
+        trip = Trip(id=new_id(), room_code=_room_code() if room else None)
         s.add(trip)
         await s.flush()  # no ORM relationships, so insert the parent before its rows
+        s.add(Member(id=new_id(), trip_id=trip.id, display_name=name, role="organiser", token_hash=hash_token(token)))
         s.add(
             Message(
                 trip_id=trip.id,
                 role="assistant",
-                text="Hi! Where would you like to go? Tell me the place, roughly when and for how long, "
-                "and anything you love or want to avoid.",
-                blocks={"quick_replies": ["Surprise me", "A long weekend in Europe", "2 weeks in Japan"]},
+                author="Wayfare",
+                text=ROOM_WELCOME if room else WELCOME,
+                blocks={}
+                if room
+                else {"quick_replies": ["Surprise me", "A long weekend in Europe", "2 weeks in Japan"]},
             )
         )
         await s.commit()
-        return {"trip_id": trip.id, "key": key}
+        return {"trip_id": trip.id, "key": token, "code": trip.room_code}
 
 
-async def active_run(s, trip_id: str) -> Run | None:
-    """The trip's in-flight run. Runs older than RUN_STALE_AFTER died with a worker: mark them failed, don't block."""
-    runs = (
-        (
-            await s.execute(
-                select(Run)
-                .where(Run.trip_id == trip_id, Run.status.in_(("queued", "running")))
-                .order_by(Run.created_at.desc())
-            )
-        )
-        .scalars()
-        .all()
-    )
-    cutoff = now() - RUN_STALE_AFTER
-    live = None
-    for r in runs:
-        created = r.created_at if r.created_at.tzinfo else r.created_at.replace(tzinfo=UTC)  # SQLite drops tz
-        if created < cutoff:
-            r.status, r.error = "failed", "expired: no result before the job timeout"
-        elif live is None:
-            live = r
-    return live
+def _room_code() -> str:
+    raw = "".join(secrets.choice(ROOM_ALPHABET) for _ in range(6))
+    return f"{raw[:3]}-{raw[3:]}"
+
+
+class NewTrip(BaseModel):
+    name: str = Field("You", min_length=1, max_length=40)
+
+
+@app.post("/trips", status_code=201)
+async def create_trip(d: Deps, body: NewTrip | None = None) -> dict:
+    return await _new_trip(d, (body or NewTrip(name="You")).name.strip(), room=False)
+
+
+@app.post("/rooms", status_code=201)
+async def create_room(body: NewTrip, d: Deps) -> dict:
+    return await _new_trip(d, body.name.strip(), room=True)
+
+
+class JoinRoom(BaseModel):
+    code: str = Field(min_length=6, max_length=12)
+    name: str = Field(min_length=1, max_length=40)
+
+
+_join_attempts: dict[str, deque[float]] = defaultdict(deque)
+
+
+def _rate_limited(ip: str, limit: int = 10, window_s: float = 60) -> bool:
+    # shortcut: per-instance memory; move to Redis INCR+EXPIRE when the API runs on more than one instance (M5).
+    q, t = _join_attempts[ip], time.monotonic()
+    while q and t - q[0] > window_s:
+        q.popleft()
+    q.append(t)
+    return len(q) > limit
+
+
+@app.post("/rooms/join")
+async def join_room(body: JoinRoom, request: Request, d: Deps) -> dict:
+    forwarded = request.headers.get("x-forwarded-for", "") if os.environ.get("TRUST_PROXY") else ""
+    if _rate_limited(forwarded.split(",")[0].strip() or (request.client.host if request.client else "?")):
+        raise HTTPException(429, "too many attempts, wait a minute")
+    code = body.code.upper().replace(" ", "").replace("-", "")
+    code = f"{code[:3]}-{code[3:]}"
+    token = secrets.token_urlsafe(24)
+    async with d["sessions"]() as s:
+        trip = (await s.execute(select(Trip).where(Trip.room_code == code).with_for_update())).scalar_one_or_none()
+        if trip is None:
+            raise HTTPException(404, "no room with that code")
+        if len(await members_of(s, trip.id)) >= MAX_MEMBERS:
+            raise HTTPException(409, "this room is full")
+        member = Member(id=new_id(), trip_id=trip.id, display_name=body.name.strip(), token_hash=hash_token(token))
+        s.add(member)
+        await s.commit()
+    await emit(d, trip.id, None, {"type": "member", "member": member_json(member)})
+    return {"trip_id": trip.id, "key": token}
+
+
+@app.post("/trips/{trip_id}/code")
+async def rotate_code(trip_id: str, d: Deps, key: KeyHeader = None) -> dict:
+    member = await require_member(trip_id, d, key)
+    if member.role != "organiser":
+        raise HTTPException(403, "only the organiser can change the code")
+    async with d["sessions"]() as s:
+        trip = await s.get(Trip, trip_id)
+        assert trip
+        trip.room_code = _room_code()
+        await s.commit()
+        return {"code": trip.room_code}
 
 
 def itinerary_payload(row: ItineraryRow | None) -> dict | None:
-    return {"id": row.id, "version": row.version, "data": row.data} if row else None
+    return {"id": row.id, "version": row.version, "label": row.label, "data": row.data} if row else None
 
 
 @app.get("/trips/{trip_id}")
 async def get_trip(trip_id: str, d: Deps, key: KeyHeader = None, sig: str | None = None, v: int | None = None) -> dict:
-    mode = await access(trip_id, d, key, sig)
+    mode, me = await access(trip_id, d, key, sig)
     async with d["sessions"]() as s:
         trip = await s.get(Trip, trip_id)
         assert trip
         msgs = (await s.execute(select(Message).where(Message.trip_id == trip_id).order_by(Message.id))).scalars()
         active = await active_run(s, trip_id)
         await s.commit()
-        row = await current_itinerary(s, trip_id)
+        row = await active_itinerary(s, trip)
         if v is not None:  # a pinned version (the PDF renderer asks for exactly the version it caches)
             old = await s.get(ItineraryVersion, (row.id, v)) if row else None
             if row is None or old is None:
                 raise HTTPException(404, "no such version")
-            row = ItineraryRow(id=row.id, trip_id=trip_id, version=v, data=old.data)
+            row = ItineraryRow(id=row.id, trip_id=trip_id, label=row.label, version=v, data=old.data)
+        edit = mode == "edit"
         return {
-            "trip": {"id": trip.id, "title": trip.title},
+            "trip": {
+                "id": trip.id,
+                "title": trip.title,
+                "code": trip.room_code if edit else None,
+                "channel": trip.channel,
+            },
             "mode": mode,
-            "messages": [{"id": m.id, "role": m.role, "text": m.text, **m.blocks} for m in msgs]
-            if mode == "edit"
+            "me": member_json(me) if me else None,
+            "members": [member_json(m) for m in await members_of(s, trip_id)] if edit else [],
+            "messages": [
+                {"id": m.id, "role": m.role, "author": m.author, "member_id": m.member_id, "text": m.text, **m.blocks}
+                for m in msgs
+            ]
+            if edit
             else [],
             "active_run": active.id if active else None,
             "itinerary": itinerary_payload(row),
+            "variants": await variants_payload(s, trip),
+            "notes": {"text": trip.notes, "version": trip.notes_version},
         }
 
 
@@ -200,18 +300,36 @@ class NewMessage(BaseModel):
 
 @app.post("/trips/{trip_id}/messages", status_code=202)
 async def post_message(trip_id: str, body: NewMessage, d: Deps, key: KeyHeader = None) -> dict:
-    await require_edit(trip_id, d, key)
+    member = await require_member(trip_id, d, key)
     async with d["sessions"]() as s:
-        await s.execute(select(Trip.id).where(Trip.id == trip_id).with_for_update())  # one run at a time per trip
-        if await active_run(s, trip_id):
-            await s.commit()
-            raise HTTPException(409, "Wayfare is still working on the last message")
-        s.add(Message(trip_id=trip_id, role="user", text=body.text.strip()))
-        run = Run(trip_id=trip_id)
-        s.add(run)
+        count = len(await members_of(s, trip_id))
+        addressed = addressed_in_room(body.text, count)
+        msg = Message(
+            trip_id=trip_id,
+            member_id=member.id,
+            author=member.display_name,
+            role="user",
+            text=body.text.strip(),
+            blocks={"addressed": addressed},
+        )
+        s.add(msg)
         await s.commit()
-    await d["queue"].enqueue("chat_turn", trip_id=trip_id, run_id=run.id)
-    return {"run_id": run.id}
+    await emit(
+        d,
+        trip_id,
+        None,
+        {
+            "type": "message",
+            "id": msg.id,
+            "role": "user",
+            "author": member.display_name,
+            "member_id": member.id,
+            "text": msg.text,
+        },
+    )
+    if not addressed:
+        return {"run_id": None}
+    return {"run_id": await start_run(d, trip_id)}  # None if a run started meanwhile: it answers this as a follow-up
 
 
 @app.get("/runs/{run_id}/events")
@@ -239,49 +357,138 @@ async def run_events(run_id: str, request: Request, d: Deps, start: int = Query(
     )
 
 
+# ---------------------------------------------------------------- live room socket
+
+
+@app.websocket("/trips/{trip_id}/ws")
+async def room_socket(ws: WebSocket, trip_id: str) -> None:
+    """First message authenticates ({"token": …} or {"sig": …}), so tokens never appear in URLs or proxy logs.
+    Share-link viewers get canvas updates only: no chat, names, votes or presence."""
+    d = ws.app.state.deps
+    await ws.accept()
+    try:
+        hello = json.loads(await asyncio.wait_for(ws.receive_text(), 10))
+        mode, me = await access(trip_id, d, hello.get("token"), hello.get("sig"))
+    except (TimeoutError, ValueError, HTTPException, WebSocketDisconnect):
+        await ws.close(code=4401)
+        return
+    live = d["live"]
+    member = me if mode == "edit" else None
+    if member:
+        present = await live.presence(trip_id, member.id, member.display_name, True)
+        await live.publish(trip_id, {"type": "presence", "members": present})
+
+    async def forward() -> None:
+        async for ev in live.subscribe(trip_id):
+            if member or ev.get("type") in VIEWER_EVENTS:
+                await ws.send_text(json.dumps(ev, default=str))
+
+    pump = asyncio.create_task(forward())
+    try:
+        if member:
+            await ws.send_text(json.dumps({"type": "presence", "members": present}))
+        while True:
+            msg = json.loads(await ws.receive_text())
+            if msg.get("type") == "typing" and member:
+                await live.publish(trip_id, {"type": "typing", "member_id": member.id, "name": member.display_name})
+    except (WebSocketDisconnect, ValueError):
+        pass
+    finally:
+        pump.cancel()
+        with suppress(asyncio.CancelledError, Exception):
+            await pump
+        if member:
+            present = await live.presence(trip_id, member.id, member.display_name, False)
+            await live.publish(trip_id, {"type": "presence", "members": present})
+
+
+# ---------------------------------------------------------------- variants, notes
+
+
+@app.post("/trips/{trip_id}/variants/{itinerary_id}/vote")
+async def vote(trip_id: str, itinerary_id: str, d: Deps, key: KeyHeader = None) -> dict:
+    member = await require_member(trip_id, d, key)
+    try:
+        return {"variants": await cast_vote(d, trip_id, member.id, itinerary_id)}
+    except ValueError as e:
+        raise HTTPException(409, str(e)) from e
+
+
+@app.post("/trips/{trip_id}/variants/{itinerary_id}/choose")
+async def choose(trip_id: str, itinerary_id: str, d: Deps, key: KeyHeader = None) -> dict:
+    member = await require_member(trip_id, d, key)
+    if member.role != "organiser":
+        raise HTTPException(403, "only the organiser can pick without a vote")
+    await choose_variant(d, trip_id, itinerary_id, f"picked by {member.display_name}")
+    return {"ok": True}
+
+
+class NotesBody(BaseModel):
+    base_version: int
+    text: str = Field(max_length=MAX_NOTES)
+
+
+@app.put("/trips/{trip_id}/notes")
+async def put_notes(trip_id: str, body: NotesBody, d: Deps, key: KeyHeader = None) -> dict:
+    """The shared trip doc. Compare-and-swap on a version; the losing writer gets the latest text to merge."""
+    member = await require_member(trip_id, d, key)
+    async with d["sessions"]() as s:
+        trip = await s.get(Trip, trip_id, with_for_update=True)
+        assert trip
+        if trip.notes_version != body.base_version:
+            raise HTTPException(409, detail={"text": trip.notes, "version": trip.notes_version})
+        trip.notes, trip.notes_version = body.text, trip.notes_version + 1
+        await s.commit()
+        out = {"text": trip.notes, "version": trip.notes_version}
+    await emit(d, trip_id, None, {"type": "notes", **out, "by": member.display_name})
+    return out
+
+
+# ---------------------------------------------------------------- canvas
+
+
 class PatchBody(BaseModel):
     base_version: int
     op: PatchOp
 
 
-async def _locked_row(s, trip_id: str) -> ItineraryRow:
-    row = (
-        await s.execute(select(ItineraryRow).where(ItineraryRow.trip_id == trip_id).with_for_update())
-    ).scalar_one_or_none()
+async def _active(d: dict, trip_id: str, lock: bool = False) -> tuple[Any, Trip, ItineraryRow]:
+    s = d["sessions"]()
+    trip = await s.get(Trip, trip_id)
+    row = await active_itinerary(s, trip, lock=lock) if trip else None
     if row is None:
-        raise HTTPException(404, "no itinerary yet")
-    return row
+        await s.close()
+        raise HTTPException(404, "no chosen itinerary yet")
+    return s, trip, row
 
 
 @app.patch("/trips/{trip_id}/itinerary")
 async def patch_itinerary(trip_id: str, body: PatchBody, d: Deps, key: KeyHeader = None) -> dict:
-    await require_edit(trip_id, d, key)
-    async with d["sessions"]() as s:
-        row = await current_itinerary(s, trip_id)
-    if row is None:
-        raise HTTPException(404, "no itinerary yet")
+    await require_member(trip_id, d, key)
+    s, _, row = await _active(d, trip_id)
+    await s.close()
     if row.version != body.base_version:  # someone else edited first: client rebases on the current version
         raise HTTPException(409, detail={"message": "itinerary changed", "itinerary": itinerary_payload(row)})
     try:  # routing calls happen here, outside any lock or transaction
         it = await apply_op(Itinerary.model_validate(row.data), body.op, d["tools"])
     except PatchError as e:
         raise HTTPException(422, str(e)) from e
-    async with d["sessions"]() as s:
-        row = await _locked_row(s, trip_id)
+    s, trip, row = await _active(d, trip_id, lock=True)
+    async with s:
         if row.version != body.base_version:  # lost the race while computing
             raise HTTPException(409, detail={"message": "itinerary changed", "itinerary": itinerary_payload(row)})
-        row = await save_version(s, trip_id, it, body.op.model_dump(mode="json"), "user")
+        row = await save_version(s, trip, it, body.op.model_dump(mode="json"), "user")
         await s.commit()
-        return itinerary_payload(row) or {}
+        out = itinerary_payload(row) or {}
+    await emit(d, trip_id, None, {"type": "itinerary", "itinerary_id": row.id, "version": row.version})
+    return out
 
 
 @app.get("/trips/{trip_id}/itinerary/versions")
 async def versions(trip_id: str, d: Deps, key: KeyHeader = None) -> list[dict]:
-    await require_edit(trip_id, d, key)
-    async with d["sessions"]() as s:
-        row = await current_itinerary(s, trip_id)
-        if row is None:
-            return []
+    await require_member(trip_id, d, key)
+    s, _, row = await _active(d, trip_id)
+    async with s:
         rows = (
             await s.execute(
                 select(ItineraryVersion)
@@ -300,31 +507,31 @@ class RestoreBody(BaseModel):
 
 @app.post("/trips/{trip_id}/itinerary/restore")
 async def restore(trip_id: str, body: RestoreBody, d: Deps, key: KeyHeader = None) -> dict:
-    """Undo = restore the previous version. History is append-only: a restore is a new version."""
-    await require_edit(trip_id, d, key)
-    async with d["sessions"]() as s:
-        row = await _locked_row(s, trip_id)
+    """Undo = restore an earlier version. History is append-only: a restore is a new version."""
+    await require_member(trip_id, d, key)
+    s, trip, row = await _active(d, trip_id, lock=True)
+    async with s:
         if row.version != body.base_version:
             raise HTTPException(409, detail={"message": "itinerary changed", "itinerary": itinerary_payload(row)})
         old = await s.get(ItineraryVersion, (row.id, body.version))
         if old is None:
             raise HTTPException(404, "no such version")
         row = await save_version(
-            s, trip_id, Itinerary.model_validate(old.data), {"type": "restore", "version": body.version}, "user"
+            s, trip, Itinerary.model_validate(old.data), {"type": "restore", "version": body.version}, "user"
         )
         await s.commit()
-        return itinerary_payload(row) or {}
+        out = itinerary_payload(row) or {}
+    await emit(d, trip_id, None, {"type": "itinerary", "itinerary_id": row.id, "version": row.version})
+    return out
 
 
 @app.get("/trips/{trip_id}/places")
 async def search_places(
     trip_id: str, d: Deps, q: str = Query(min_length=2, max_length=100), day: int = 0, key: KeyHeader = None
 ) -> list[dict]:
-    await require_edit(trip_id, d, key)
-    async with d["sessions"]() as s:
-        row = await current_itinerary(s, trip_id)
-    if row is None:
-        raise HTTPException(404, "no itinerary yet")
+    await require_member(trip_id, d, key)
+    s, _, row = await _active(d, trip_id)
+    await s.close()
     it = Itinerary.model_validate(row.data)
     if it.context is None or not 0 <= day < len(it.context.windows):
         raise HTTPException(422, "no such day")
@@ -338,7 +545,7 @@ async def search_places(
 
 @app.get("/trips/{trip_id}/share")
 async def share(trip_id: str, d: Deps, key: KeyHeader = None) -> dict:
-    await require_edit(trip_id, d, key)
+    await require_member(trip_id, d, key)
     sig = share_sig(d["settings"].share_secret, trip_id)
     return {"url": f"{d['settings'].web_url}/share/{trip_id}?sig={sig}", "sig": sig}
 
@@ -346,10 +553,8 @@ async def share(trip_id: str, d: Deps, key: KeyHeader = None) -> dict:
 @app.get("/trips/{trip_id}/pdf")
 async def pdf(trip_id: str, d: Deps, key: KeyHeader = None, sig: str | None = None) -> Response:
     await access(trip_id, d, key, sig)
-    async with d["sessions"]() as s:
-        row = await current_itinerary(s, trip_id)
-        if row is None:
-            raise HTTPException(404, "no itinerary yet")
+    s, _, row = await _active(d, trip_id)
+    async with s:
         cached = await s.get(Export, (row.id, row.version))
         if cached is None:
             data = await d["queue"].call("render_pdf", 90, trip_id=trip_id, version=row.version)
@@ -361,3 +566,49 @@ async def pdf(trip_id: str, d: Deps, key: KeyHeader = None, sig: str | None = No
         media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="wayfare-{trip_id[:8]}.pdf"'},
     )
+
+
+# ---------------------------------------------------------------- chat-app webhooks
+
+
+_background: set[asyncio.Task] = set()
+
+
+def _check(expected: str, given: str | None) -> None:
+    if not expected or not given or not hmac.compare_digest(expected, given):
+        raise HTTPException(401, "bad webhook secret")
+
+
+async def _ingest(d: dict, channel: str, body: dict) -> dict:
+    adapter = d["channels"].get(channel)
+    if adapter is None:
+        raise HTTPException(404, f"{channel} is not configured")
+    ev = adapter.parse(body)
+    if (cq := body.get("callback_query")) and hasattr(adapter, "answer_callback"):
+        _background.add(task := asyncio.create_task(adapter.answer_callback(cq["id"])))  # stop the button spinner
+        task.add_done_callback(_background.discard)
+    if ev is not None:
+        await ingest(d, ev)
+    return {"ok": True}
+
+
+@app.post("/webhooks/telegram")
+async def telegram_webhook(
+    request: Request, d: Deps, secret: Annotated[str | None, Header(alias="X-Telegram-Bot-Api-Secret-Token")] = None
+) -> dict:
+    _check(d["settings"].telegram_secret, secret)
+    return await _ingest(d, "telegram", await request.json())
+
+
+@app.post("/webhooks/discord")
+async def discord_webhook(
+    request: Request, d: Deps, secret: Annotated[str | None, Header(alias="X-Wayfare-Gateway-Secret")] = None
+) -> dict:
+    _check(d["settings"].discord_secret, secret)
+    return await _ingest(d, "discord", await request.json())
+
+
+@app.post("/webhooks/imessage/{secret}")
+async def imessage_webhook(secret: str, request: Request, d: Deps) -> dict:
+    _check(d["settings"].imessage_secret, secret)  # BlueBubbles can't sign requests: the secret is in the URL path
+    return await _ingest(d, "imessage", await request.json())

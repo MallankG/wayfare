@@ -42,12 +42,26 @@ def summarise(it: Itinerary) -> str:
     return "\n".join(lines)
 
 
-async def concierge_turn(llm: LLM, history: list[tuple[str, str]], current: Itinerary | None) -> ConciergeDecision:
-    """`history` is [(role, text)] oldest first, role "user" or "assistant"."""
-    convo = "\n".join(f"{role}: {text}" for role, text in history[-20:])  # shortcut: last 20 turns, no summary memory
+GROUP_RULES = """
+This is a GROUP chat with: {members}. Lines are "Name: message".
+- Don't plan on the first preference you hear. When someone shares preferences, thank them briefly ("answer") and
+  invite the others who haven't spoken yet. Plan when someone asks to plan, or everyone has shared preferences.
+- For "plan" you may leave `request` empty: a group planner reads the whole chat and proposes 2-3 variants."""
+
+
+async def concierge_turn(
+    llm: LLM, history: list[tuple[str, str]], current: Itinerary | None, members: list[str] | None = None
+) -> ConciergeDecision:
+    """`history` is [(speaker, text)] oldest first: "assistant" for Wayfare, else a role or display name.
+    `members` (2+ names) switches on group behaviour."""
+    group = bool(members and len(members) > 1)
+    convo = "\n".join(f"{who}: {text}" for who, text in history[-40:])  # shortcut: recent turns, no summary memory
     user = (summarise(current) + "\n\n" if current else "No itinerary yet.\n\n") + "Conversation:\n" + convo
-    decision = await llm.structured("small", ConciergeDecision, SYSTEM.format(today=date.today()), user)
-    if decision.action in ("plan", "refine") and not decision.request.strip():
+    system = SYSTEM.format(today=date.today()) + (GROUP_RULES.format(members=", ".join(members or [])) if group else "")
+    decision = await llm.structured("small", ConciergeDecision, system, user)
+    if decision.action == "refine" and not decision.request.strip():
+        decision.action = "ask"
+    if decision.action == "plan" and not group and not decision.request.strip():
         decision.action = "ask"
     if decision.action == "refine" and current is None:
         decision.action = "plan"

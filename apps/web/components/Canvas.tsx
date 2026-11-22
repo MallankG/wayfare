@@ -7,6 +7,7 @@ import { ApiError, downloadPdf, patchItinerary, restoreVersion, shareLink } from
 import { city, dayLabel, money, timeOf, MODE_ICON } from "@/lib/format";
 import type { Day, ItineraryEnvelope, PatchOp } from "@/lib/types";
 
+import Notes from "./Notes";
 import Timeline from "./Timeline";
 
 const DayMap = dynamic(() => import("./DayMap"), { ssr: false, loading: () => <div className="h-full animate-pulse rounded-xl bg-slate-100" /> });
@@ -17,11 +18,12 @@ type Props = {
   onChange: (e: ItineraryEnvelope) => void;
   readOnly?: boolean;
   sig?: string | null;
+  notes?: { text: string; version: number };
 };
 
-type Tab = "timeline" | "map" | "costs";
+type Tab = "timeline" | "map" | "costs" | "notes";
 
-export default function Canvas({ tripId, envelope, onChange, readOnly, sig }: Props) {
+export default function Canvas({ tripId, envelope, onChange, readOnly, sig, notes }: Props) {
   const it = envelope.data;
   const cur = it.brief.currency;
   const [dayIndex, setDayIndex] = useState(0);
@@ -163,7 +165,7 @@ export default function Canvas({ tripId, envelope, onChange, readOnly, sig }: Pr
           </p>
         )}
         <nav className="mt-3 flex gap-1" aria-label="Canvas views">
-          {(["timeline", "map", "costs"] as Tab[]).map((t) => (
+          {(["timeline", "map", "costs", "notes"] as Tab[]).map((t) => (
             <button key={t} type="button" onClick={() => setTab(t)} aria-current={tab === t}
               className={`rounded-lg px-3 py-1.5 text-sm capitalize ${tab === t ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}>
               {t}
@@ -172,7 +174,7 @@ export default function Canvas({ tripId, envelope, onChange, readOnly, sig }: Pr
         </nav>
       </header>
 
-      {tab !== "costs" && (
+      {(tab === "timeline" || tab === "map") && (
         <div className="flex gap-2 overflow-x-auto border-b border-slate-200 bg-white px-5 py-2" role="tablist" aria-label="Days">
           {it.days.map((d, i) => (
             <button key={d.date} type="button" role="tab" aria-selected={i === dayIndex} onClick={() => setDayIndex(i)}
@@ -184,7 +186,9 @@ export default function Canvas({ tripId, envelope, onChange, readOnly, sig }: Pr
       )}
 
       <div className="min-h-0 flex-1 overflow-auto p-5">
-        {tab === "costs" ? (
+        {tab === "notes" ? (
+          <Notes tripId={tripId} notes={notes ?? { text: "", version: 0 }} readOnly={readOnly} />
+        ) : tab === "costs" ? (
           <Costs envelope={envelope} />
         ) : day ? (
           <div className={tab === "map" ? "grid h-full gap-4 lg:grid-cols-[minmax(0,1fr)_380px]" : ""}>

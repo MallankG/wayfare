@@ -26,7 +26,12 @@ cd apps/web && pnpm install && pnpm dev        # web app on http://localhost:300
 ```
 
 No LLM key yet? `uv run python -m api.seed itinerary.json` (in `services/api`) loads a saved itinerary and prints a
-workspace link, so the canvas, maps and PDF export can be tried without chat.
+workspace link, so the canvas, maps and PDF export can be tried without chat. Add `--room` for a two-person room
+voting on three variants.
+
+Chat apps: fill the Telegram / Discord / BlueBubbles settings in `.env`. On Discord, mention the bot to use
+commands ("@Wayfare /status"); native slash commands aren't registered yet. Discord also needs the relay:
+`cd services/discord_gateway && uv run python gateway.py`.
 
 Planner only, from the terminal: `cd services/agents && uv run python -m agents.cli "4 days in Lisbon, mid budget"`.
 
@@ -37,6 +42,6 @@ Checks: `uv run pytest` in `services/agents` and `services/api` (offline, no key
 
 - [x] **M1 Core planner**: LangGraph agents on open data (OSM, Valhalla, Transitous, Wikidata, Open-Meteo), Duffel/LiteAPI with estimate fallbacks, deterministic scheduler + validator with a fix loop, CLI, evals
 - [x] **M2 API + web**: FastAPI + Postgres + arq worker, SSE progress, Concierge chat (ask / answer / plan / refine), Claude-style canvas with versioned patch ops and undo, day route maps in 2D/3D (MapLibre + OpenStreetMap), share links, PDF export
-- [ ] M3 Groups: rooms + Telegram / Discord / iMessage
+- [x] **M3 Groups**: web rooms (join by code, live chat, presence, typing, shared notes), group aggregator with hard-constraint merge and parallel variant planning (LangGraph `Send`), voting (majority wins, organiser can pick), Telegram / Discord / iMessage adapters with polls, progress edits and `/export` PDFs
 - [ ] M4 3D scrapbook
 - [ ] M5 Hardening + deploy

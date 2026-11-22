@@ -84,9 +84,16 @@ async def test_one_run_at_a_time(harness):
     harness.deps["llm"] = FakeLLM({ConciergeDecision: slow})
     r1 = await harness.client.post(f"/trips/{tid}/messages", json={"text": "a"}, headers=key)
     r2 = await harness.client.post(f"/trips/{tid}/messages", json={"text": "b"}, headers=key)
-    assert r1.status_code == 202 and r2.status_code == 409
+    assert r1.json()["run_id"] and r2.status_code == 202 and r2.json()["run_id"] is None  # queued as a follow-up
     release.set()
-    await harness.drain()
+    for _ in range(3):
+        await harness.drain()
+    async with harness.deps["sessions"]() as s:
+        from sqlalchemy import func, select
+
+        from api.db import Run
+
+        assert await s.scalar(select(func.count()).select_from(Run).where(Run.trip_id == tid)) == 2  # one at a time
 
 
 async def test_failed_turn_reports_error(harness):
