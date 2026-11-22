@@ -1,0 +1,36 @@
+# Golden scenarios for the planner (PRD §10). Each runs the full graph with live tools and the real LLM.
+# `expect` holds hard requirements; the validator's own checks (hours, overlaps, pace, budget) always apply.
+
+- id: solo-lisbon-food
+  request: "4 days in Lisbon next month, mid budget, I love food and viewpoints, slow mornings"
+  expect: {cities: ["Lisbon"], max_errors: 0}
+
+- id: couple-paris-luxury
+  request: "Romantic 3-night luxury trip to Paris for two in early June, art museums, great dinners"
+  expect: {cities: ["Paris"], travellers: 2, comfort: luxury, max_errors: 0}
+
+- id: friends-porto-budget-group
+  request: >
+    6 friends, 3 nights in Porto in April, €450 each max including everything, nightlife and cheap eats,
+    one of us is vegetarian
+  expect: {cities: ["Porto"], travellers: 6, budget_pp: 450, dietary: ["vegetarian"], max_errors: 0}
+
+- id: multi-city-rail
+  request: "One week: Lisbon then Porto by train, from London, mid budget, history and wine"
+  expect: {cities: ["Lisbon", "Porto"], origin: true, max_errors: 0}
+
+- id: must-visit-named
+  request: "3 days in Lisbon, we must eat at Cervejaria Ramiro and see the Belém Tower, balanced pace"
+  expect: {cities: ["Lisbon"], must_visit: ["Cervejaria Ramiro", "Belém Tower"], max_errors: 0}
+
+- id: agra-heritage
+  request: "2 nights in Agra to see the Taj Mahal and Agra Fort, budget, from Delhi"
+  expect: {cities: ["Agra"], must_visit: ["Taj Mahal"], max_errors: 0}
+
+- id: packed-tokyo
+  request: "5 packed days in Tokyo, first time, anime, food markets, temples, mid budget in yen"
+  expect: {cities: ["Tokyo"], currency: JPY, max_errors: 0}
+
+- id: mobility-rome
+  request: "Rome for 3 days, my mother uses a cane so keep walking short, relaxed pace, classic sights"
+  expect: {cities: ["Rome"], mobility_limited: true, max_errors: 0}

@@ -13,4 +13,22 @@ Multi-agent travel planner you chat with: on the web, or by adding it to a **Tel
 - [Product requirements](docs/PRD.md)
 - [System architecture & diagrams](docs/ARCHITECTURE.md)
 
-> Status: design phase. M1 (core planner) is next.
+
+## Run the planner (M1)
+
+```bash
+cp .env.example .env        # add GROQ_API_KEY (and WAYFARE_CONTACT)
+cd services/agents && uv sync
+uv run python -m agents.cli "5 days in Lisbon and Porto in March, mid budget, €1200 each, love food" \
+  --origin "London, United Kingdom" --json trip.json
+```
+
+Checks: `uv run pytest` (offline, no keys) · `uv run ruff check . && uv run mypy agents` · live evals: `uv run python ../../evals/run.py`.
+
+## Status
+
+- [x] **M1 Core planner**: LangGraph agents, open-data tools (OSM, Valhalla, Transitous, Wikidata, Open-Meteo), Duffel/LiteAPI with estimate fallbacks, deterministic scheduler + validator with a fix loop, CLI, evals
+- [ ] M2 API + web chat + canvas
+- [ ] M3 Groups: rooms + Telegram / Discord / iMessage
+- [ ] M4 3D scrapbook
+- [ ] M5 Hardening + deploy
