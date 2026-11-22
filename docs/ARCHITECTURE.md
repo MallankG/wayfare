@@ -47,8 +47,10 @@ flowchart LR
     subgraph Providers["Travel data (read-only tools)"]
         DUF["Duffel<br/>flights"]
         LITE["LiteAPI<br/>hotels"]
-        GMP["Google Places / Routes<br/>POIs · hours · transit · ETAs"]
-        G3D["Google Maps JS<br/>2D routes · maps3d<br/>photorealistic 3D"]
+        GEO["Open geodata<br/>Overture + OSM places (PostGIS)<br/>Photon · Wikidata"]
+        VAL2["Valhalla<br/>walk · drive · matrices"]
+        TRS["Transitous (MOTIS)<br/>public transit"]
+        TILES["OpenFreeMap tiles · Mapterhorn DEM<br/>landmark glTF (R2)"]
         WX["Open-Meteo<br/>weather"]
         FX["Frankfurter<br/>FX rates"]
     end
@@ -61,7 +63,7 @@ flowchart LR
     WS --> PATCH --> PG
     WS <-->|fan-out| Q
     WEB -- "presigned upload" --> R2
-    WEB --> G3D
+    WEB -- "MapLibre 2D/3D" --> TILES
     W <--> R2
     ADP --> Q
     REST --> Q
@@ -71,7 +73,7 @@ flowchart LR
     W -.-> SELF
     W <--> PG
     REST <--> PG
-    W --> DUF & LITE & GMP & WX & FX
+    W --> DUF & LITE & GEO & VAL2 & TRS & WX & FX
     W -- "progress events" --> Q -- "SSE / message edits" --> REST
     ADP -- "outbound replies, cards, polls" --> TG & DC & BB
 ```
@@ -83,6 +85,7 @@ flowchart LR
 - Every tool is **read-only** (search + price + deep-link, no booking), so a prompt injection can't spend money.
 - **Canvas edits never touch the LLM.** Human and agent changes are the same patch op, applied by the API with a version check and validated by deterministic code in < 1 s. The agent is called only when someone clicks "Fix with Wayfare" or asks in chat.
 - **Photos never pass through the API.** The browser uploads straight to R2 with a presigned URL; the worker reads EXIF, strips it from served copies, makes thumbnails and matches each photo to a place.
+- **Maps are fully open.** MapLibre + OpenStreetMap tiles, Valhalla, Transitous and Overture places: no per-load fees, and Google's display terms don't apply. Every public service used in development can be self-hosted.
 - **PDFs use the web template.** The worker renders the print view with headless Chromium, so the PDF can't drift from what users see.
 
 ## 2. Agent graph (LangGraph)
@@ -97,8 +100,8 @@ flowchart TD
     AGG --> FAN{{"Send() fan-out<br/>one branch per variant"}}
     BRIEF --> FAN
     FAN --> ROUTE["Route Planner<br/>city order · nights · legs"]
-    ROUTE --> TRN["Transport Agent<br/>Duffel · Routes transit"]
-    ROUTE --> LDG["Lodging Agent<br/>LiteAPI · Places"]
+    ROUTE --> TRN["Transport Agent<br/>Duffel · Transitous"]
+    ROUTE --> LDG["Lodging Agent<br/>LiteAPI · places index"]
     TRN --> DAY["Day Planner<br/>what to do each day"]
     LDG --> DAY
     DAY --> SCH["Scheduler<br/>hour-by-hour timeline<br/>(deterministic timing)"]
@@ -156,7 +159,7 @@ sequenceDiagram
     participant B as Bob (same room)
     participant WS as API WebSocket
     participant P as Patch engine
-    participant R as Routes API (cached)
+    participant R as Valhalla / Transitous (cached)
     participant DB as Postgres
 
     U->>U: drag "Pena Palace" to 09:30 (optimistic)
@@ -187,16 +190,38 @@ flowchart LR
     API --> Q[("Redis queue")] --> W["worker"]
     W --> EX["read EXIF<br/>GPS + time"]
     EX -->|has GPS| M["match to itinerary stop<br/>(≤150 m, slot time window)"]
-    M -->|no stop| NB["Places Nearby"]
+    M -->|no stop| NB["nearest POI<br/>(PostGIS places index)"]
     EX -->|no GPS| TRAY["Unplaced tray<br/>(user pins manually)"]
     M --> SAVE
     NB --> SAVE["photos row<br/>place_id · slot_id"]
     W --> TH["WebP thumbnail,<br/>EXIF stripped"] --> R2T[("R2 thumbs")]
-    SAVE --> MAP["3D map: Marker3DInteractiveElement<br/>per place → PopoverElement gallery"]
+    SAVE --> MAP["MapLibre 3D map: photo marker<br/>per place → popup gallery"]
     R2T --> MAP
 ```
 
-## 6. Deployment
+## 6. 3D map rendering (OpenStreetMap)
+
+```mermaid
+flowchart TD
+    subgraph Browser["Browser · MapLibre GL JS (globe, pitch, bearing)"]
+        BASE["OpenFreeMap vector tiles<br/>(OSM roads, labels, landuse)"]
+        EXT["fill-extrusion layer<br/>OSM buildings at render_height"]
+        DEM["Mapterhorn raster-dem<br/>3D terrain + hillshade"]
+        THREE["maplibre-gl-three layer<br/>Three.js glTF landmarks"]
+        UI["HTML markers + popups<br/>photos · route lines · flyTo replay"]
+    end
+    LM["landmark place<br/>(osm_id, wikidata)"] --> PICK{"best model?"}
+    PICK -->|1| CUR["curated CC0/CC-BY glTF<br/>(top ~200 landmarks)"]
+    PICK -->|2| TDMR["OSM 3D Model Repository<br/>(3dmr tag)"]
+    PICK -->|3| O2W["OSM2World export<br/>from OSM building parts"]
+    PICK -->|4| FLAT["plain extrusion"]
+    CUR & TDMR & O2W --> R2[("R2 model cache<br/>+ attribution")]
+    R2 --> THREE
+    THREE -.->|hides the extruded building under it| EXT
+    FLAT --> EXT
+```
+
+## 7. Deployment
 
 ```mermaid
 flowchart LR

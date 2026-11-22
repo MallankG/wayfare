@@ -5,10 +5,10 @@ Multi-agent travel planner you chat with: on the web, or by adding it to a **Tel
 - **Canvas:** the itinerary sits beside the chat, Claude-style, and the group edits it in place.
 - **Day maps:** every day's stops and route, with walk / transit / taxi legs picked to fit the budget.
 - **Rooms:** create a web room, share the code, plan together live.
-- **3D scrapbook:** trip photos pinned on a photorealistic 3D map of the places you visited.
+- **3D scrapbook:** trip photos pinned on a 3D OpenStreetMap map, with landmarks like the Taj Mahal as real 3D models.
 - **PDF export** of any itinerary, trip doc or scrapbook.
 
-**Stack:** Next.js · FastAPI · LangGraph · Groq (open-weight `gpt-oss` models) · Postgres · Redis · Duffel · LiteAPI · Google Maps
+**Stack:** Next.js · FastAPI · LangGraph · Groq (open-weight `gpt-oss` models) · Postgres · Redis · Duffel · LiteAPI · MapLibre + OpenStreetMap (3D)
 
 - [Product requirements](docs/PRD.md)
 - [System architecture & diagrams](docs/ARCHITECTURE.md)
