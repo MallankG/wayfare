@@ -11,8 +11,7 @@ import json
 import logging
 import os
 import secrets
-import time
-from collections import defaultdict, deque
+from collections import defaultdict
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
@@ -36,7 +35,7 @@ from fastapi import (
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from api.channels import build_channels
 from api.db import (
@@ -49,12 +48,13 @@ from api.db import (
     Photo,
     Settings,
     Trip,
-    create_schema,
     make_engine,
+    migrate,
     new_id,
 )
 from api.events import TERMINAL, ArqQueue, RedisEventLog
-from api.jobs import active_itinerary, emit, group_key, save_version, scrapbook_sig, share_sig
+from api.jobs import active_itinerary, emit, group_key, photo_quota_error, save_version, scrapbook_sig, share_sig
+from api.limits import limit
 from api.photos import MAX_BYTES as PHOTO_MAX_BYTES
 from api.photos import TYPES as PHOTO_TYPES
 from api.trips import (
@@ -90,12 +90,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     from arq import create_pool
     from arq.connections import RedisSettings
 
+    from api.limits import RedisLimiter
     from api.live import RedisBroadcaster
     from api.storage import Storage
 
     settings = Settings()
     engine, sessions = make_engine(settings.database_url)
-    await create_schema(engine)
+    await migrate(engine)
     pool = await create_pool(RedisSettings.from_dsn(settings.redis_url))
     tools = Tools()
     storage = Storage()
@@ -109,13 +110,30 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         "tools": tools,
         "channels": build_channels(settings),
         "storage": storage,
+        "limits": RedisLimiter(pool),
     }
+    worker = start_worker() if os.environ.get("RUN_WORKER") else None
     try:
         yield
     finally:
+        if worker:
+            with suppress(asyncio.CancelledError):
+                await worker.close()
         await tools.aclose()
         await pool.aclose()
         await engine.dispose()
+
+
+def start_worker() -> Any:
+    """RUN_WORKER=1: run the job worker inside this process. Free hosts give one small instance and no background
+    workers, so the API and worker share it. Off by default: in dev and at scale they run as separate processes."""
+    from arq.worker import Worker, get_kwargs
+
+    from api.worker import WorkerSettings
+
+    worker = Worker(**get_kwargs(WorkerSettings), handle_signals=False)  # type: ignore[arg-type]
+    worker.runner = asyncio.create_task(worker.async_run())  # type: ignore[attr-defined]  # keep a reference
+    return worker
 
 
 app = FastAPI(title="Wayfare API", lifespan=lifespan)
@@ -132,6 +150,17 @@ def deps(request: Request) -> dict[str, Any]:
 
 
 Deps = Annotated[dict[str, Any], Depends(deps)]
+
+
+def rate(bucket: str) -> Any:
+    """Route dependency: per-IP limit from api.limits.LIMITS."""
+
+    async def check(request: Request, d: Deps) -> None:
+        await limit(d, request, bucket)
+
+    return Depends(check)
+
+
 KeyHeader = Annotated[str | None, Header(alias="X-Trip-Key")]
 
 
@@ -210,12 +239,12 @@ class NewTrip(BaseModel):
     name: str = Field("You", min_length=1, max_length=40)
 
 
-@app.post("/trips", status_code=201)
+@app.post("/trips", status_code=201, dependencies=[rate("create")])
 async def create_trip(d: Deps, body: NewTrip | None = None) -> dict:
     return await _new_trip(d, (body or NewTrip(name="You")).name.strip(), room=False)
 
 
-@app.post("/rooms", status_code=201)
+@app.post("/rooms", status_code=201, dependencies=[rate("create")])
 async def create_room(body: NewTrip, d: Deps) -> dict:
     return await _new_trip(d, body.name.strip(), room=True)
 
@@ -225,23 +254,8 @@ class JoinRoom(BaseModel):
     name: str = Field(min_length=1, max_length=40)
 
 
-_join_attempts: dict[str, deque[float]] = defaultdict(deque)
-
-
-def _rate_limited(ip: str, limit: int = 10, window_s: float = 60) -> bool:
-    # shortcut: per-instance memory; move to Redis INCR+EXPIRE when the API runs on more than one instance (M5).
-    q, t = _join_attempts[ip], time.monotonic()
-    while q and t - q[0] > window_s:
-        q.popleft()
-    q.append(t)
-    return len(q) > limit
-
-
-@app.post("/rooms/join")
-async def join_room(body: JoinRoom, request: Request, d: Deps) -> dict:
-    forwarded = request.headers.get("x-forwarded-for", "") if os.environ.get("TRUST_PROXY") else ""
-    if _rate_limited(forwarded.split(",")[0].strip() or (request.client.host if request.client else "?")):
-        raise HTTPException(429, "too many attempts, wait a minute")
+@app.post("/rooms/join", dependencies=[rate("join")])
+async def join_room(body: JoinRoom, d: Deps) -> dict:
     code = body.code.upper().replace(" ", "").replace("-", "")
     code = f"{code[:3]}-{code[3:]}"
     token = secrets.token_urlsafe(24)
@@ -258,7 +272,7 @@ async def join_room(body: JoinRoom, request: Request, d: Deps) -> dict:
     return {"trip_id": trip.id, "key": token}
 
 
-@app.post("/trips/{trip_id}/code")
+@app.post("/trips/{trip_id}/code", dependencies=[rate("edit")])
 async def rotate_code(trip_id: str, d: Deps, key: KeyHeader = None) -> dict:
     member = await require_member(trip_id, d, key)
     if member.role != "organiser":
@@ -318,7 +332,7 @@ class NewMessage(BaseModel):
     text: str = Field(min_length=1, max_length=MAX_MESSAGE)
 
 
-@app.post("/trips/{trip_id}/messages", status_code=202)
+@app.post("/trips/{trip_id}/messages", status_code=202, dependencies=[rate("message")])
 async def post_message(trip_id: str, body: NewMessage, d: Deps, key: KeyHeader = None) -> dict:
     member = await require_member(trip_id, d, key)
     async with d["sessions"]() as s:
@@ -425,7 +439,7 @@ async def room_socket(ws: WebSocket, trip_id: str) -> None:
 # ---------------------------------------------------------------- variants, notes
 
 
-@app.post("/trips/{trip_id}/variants/{itinerary_id}/vote")
+@app.post("/trips/{trip_id}/variants/{itinerary_id}/vote", dependencies=[rate("edit")])
 async def vote(trip_id: str, itinerary_id: str, d: Deps, key: KeyHeader = None) -> dict:
     member = await require_member(trip_id, d, key)
     try:
@@ -434,7 +448,7 @@ async def vote(trip_id: str, itinerary_id: str, d: Deps, key: KeyHeader = None) 
         raise HTTPException(409, str(e)) from e
 
 
-@app.post("/trips/{trip_id}/variants/{itinerary_id}/choose")
+@app.post("/trips/{trip_id}/variants/{itinerary_id}/choose", dependencies=[rate("edit")])
 async def choose(trip_id: str, itinerary_id: str, d: Deps, key: KeyHeader = None) -> dict:
     member = await require_member(trip_id, d, key)
     if member.role != "organiser":
@@ -448,7 +462,7 @@ class NotesBody(BaseModel):
     text: str = Field(max_length=MAX_NOTES)
 
 
-@app.put("/trips/{trip_id}/notes")
+@app.put("/trips/{trip_id}/notes", dependencies=[rate("edit")])
 async def put_notes(trip_id: str, body: NotesBody, d: Deps, key: KeyHeader = None) -> dict:
     """The shared trip doc. Compare-and-swap on a version; the losing writer gets the latest text to merge."""
     member = await require_member(trip_id, d, key)
@@ -482,7 +496,7 @@ async def _active(d: dict, trip_id: str, lock: bool = False) -> tuple[Any, Trip,
     return s, trip, row
 
 
-@app.patch("/trips/{trip_id}/itinerary")
+@app.patch("/trips/{trip_id}/itinerary", dependencies=[rate("edit")])
 async def patch_itinerary(trip_id: str, body: PatchBody, d: Deps, key: KeyHeader = None) -> dict:
     await require_member(trip_id, d, key)
     s, _, row = await _active(d, trip_id)
@@ -525,7 +539,7 @@ class RestoreBody(BaseModel):
     version: int
 
 
-@app.post("/trips/{trip_id}/itinerary/restore")
+@app.post("/trips/{trip_id}/itinerary/restore", dependencies=[rate("edit")])
 async def restore(trip_id: str, body: RestoreBody, d: Deps, key: KeyHeader = None) -> dict:
     """Undo = restore an earlier version. History is append-only: a restore is a new version."""
     await require_member(trip_id, d, key)
@@ -545,7 +559,7 @@ async def restore(trip_id: str, body: RestoreBody, d: Deps, key: KeyHeader = Non
     return out
 
 
-@app.get("/trips/{trip_id}/places")
+@app.get("/trips/{trip_id}/places", dependencies=[rate("edit")])
 async def search_places(
     trip_id: str, d: Deps, q: str = Query(min_length=2, max_length=100), day: int = 0, key: KeyHeader = None
 ) -> list[dict]:
@@ -570,7 +584,7 @@ async def share(trip_id: str, d: Deps, key: KeyHeader = None) -> dict:
     return {"url": f"{d['settings'].web_url}/share/{trip_id}?sig={sig}", "sig": sig}
 
 
-@app.get("/trips/{trip_id}/pdf")
+@app.get("/trips/{trip_id}/pdf", dependencies=[rate("pdf")])
 async def pdf(trip_id: str, d: Deps, key: KeyHeader = None, sig: str | None = None) -> Response:
     await access(trip_id, d, key, sig)
     s, _, row = await _active(d, trip_id)
@@ -579,6 +593,7 @@ async def pdf(trip_id: str, d: Deps, key: KeyHeader = None, sig: str | None = No
         if cached is None:
             data = await d["queue"].call("render_pdf", 90, trip_id=trip_id, version=row.version)
             cached = Export(itinerary_id=row.id, version=row.version, pdf=data)
+            await s.execute(delete(Export).where(Export.itinerary_id == row.id))  # only the latest PDF is kept
             await s.merge(cached)
             await s.commit()
     return Response(
@@ -639,12 +654,15 @@ async def imessage_webhook(secret: str, request: Request, d: Deps) -> dict:
 MAX_PHOTOS_PER_UPLOAD = 20
 
 
-@app.post("/trips/{trip_id}/photos", status_code=202)
+@app.post("/trips/{trip_id}/photos", status_code=202, dependencies=[rate("upload")])
 async def upload_photos(trip_id: str, d: Deps, files: list[UploadFile], key: KeyHeader = None) -> dict:
     """Photos go through the API (not presigned PUTs) so any free S3-compatible store works without CORS setup."""
     member = await require_member(trip_id, d, key)
     if not 1 <= len(files) <= MAX_PHOTOS_PER_UPLOAD:
         raise HTTPException(422, f"send 1-{MAX_PHOTOS_PER_UPLOAD} photos at a time")
+    async with d["sessions"]() as s:
+        if err := await photo_quota_error(s, trip_id, len(files)):
+            raise HTTPException(507, err)
     ids = []
     for f in files:
         heic = (f.filename or "").lower().endswith((".heic", ".heif"))  # browsers often send no type for these
@@ -765,7 +783,7 @@ async def _own_photo(d: dict, trip_id: str, photo_id: str, member: Member) -> Ph
     return photo
 
 
-@app.patch("/trips/{trip_id}/photos/{photo_id}")
+@app.patch("/trips/{trip_id}/photos/{photo_id}", dependencies=[rate("edit")])
 async def edit_photo(trip_id: str, photo_id: str, body: PhotoEdit, d: Deps, key: KeyHeader = None) -> dict:
     """Caption, or a manual pin: onto one of the trip's places (snaps to it) or onto a map spot."""
     member = await require_member(trip_id, d, key)
@@ -809,7 +827,7 @@ async def edit_photo(trip_id: str, photo_id: str, body: PhotoEdit, d: Deps, key:
     return {"ok": True}
 
 
-@app.delete("/trips/{trip_id}/photos/{photo_id}")
+@app.delete("/trips/{trip_id}/photos/{photo_id}", dependencies=[rate("edit")])
 async def delete_photo(trip_id: str, photo_id: str, d: Deps, key: KeyHeader = None) -> dict:
     member = await require_member(trip_id, d, key)
     photo = await _own_photo(d, trip_id, photo_id, member)
@@ -834,11 +852,12 @@ async def landmark_model(model_id: str, d: Deps) -> Response:
 
 
 # shortcut: per-instance cache, a handful of trips' PDFs in memory; move to object storage when scaling out (M5).
-_scrapbook_pdfs: dict[str, tuple[str, bytes]] = {}
+_scrapbook_pdfs: dict[str, tuple[str, bytes]] = {}  # newest last; capped at SCRAPBOOK_PDF_CACHE
+SCRAPBOOK_PDF_CACHE = 8
 _render_locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
 
 
-@app.get("/trips/{trip_id}/scrapbook.pdf")
+@app.get("/trips/{trip_id}/scrapbook.pdf", dependencies=[rate("pdf")])
 async def scrapbook_pdf(trip_id: str, d: Deps, key: KeyHeader = None) -> Response:
     await require_member(trip_id, d, key)
     async with d["sessions"]() as s:
@@ -860,7 +879,10 @@ async def scrapbook_pdf(trip_id: str, d: Deps, key: KeyHeader = None) -> Respons
                 data = cached[1]
             else:
                 data = await d["queue"].call("render_scrapbook_pdf", 120, trip_id=trip_id)
+                _scrapbook_pdfs.pop(trip_id, None)
                 _scrapbook_pdfs[trip_id] = (fingerprint, data)
+                while len(_scrapbook_pdfs) > SCRAPBOOK_PDF_CACHE:  # bounded: a PDF can be a few MB
+                    _scrapbook_pdfs.pop(next(iter(_scrapbook_pdfs)))
     return Response(
         data,
         media_type="application/pdf",

@@ -221,22 +221,28 @@ flowchart TD
     FLAT --> EXT
 ```
 
-## 7. Deployment
+## 7. Deployment (free tier)
 
 ```mermaid
 flowchart LR
-    GH["GitHub main"] -->|Actions: lint · types · tests · evals| CR
-    subgraph GCP["Google Cloud Run"]
-        CR["api"]
-        WK["worker"]
-        DG["discord-gateway<br/>(min-instances=1)"]
+    GH["GitHub main"] -->|Actions: lint · types · tests · image build<br/>weekly: live evals| RD
+    subgraph RD["Render (free)"]
+        CR["wayfare-api container<br/>FastAPI + arq worker (RUN_WORKER)<br/>+ Discord relay · 512 MB"]
+        KV[("Key Value<br/>queue · events · pub/sub · rate limits")]
     end
-    GH --> VC["Vercel<br/>Next.js web"]
-    CR & WK & DG --> NEON[("Neon Postgres")]
-    CR & WK & DG --> UP[("Upstash Redis")]
-    CR & WK --> R2[("Cloudflare R2")]
+    GH --> VC["Vercel Hobby<br/>Next.js web"]
+    CR --> KV
+    CR --> NEON[("Neon Postgres<br/>Alembic on startup")]
+    CR --> S3[("Supabase Storage / B2<br/>S3 API, photos")]
+    CR --> GROQ["Groq free tier"]
+    CR -.->|traces| LF["Langfuse Hobby"]
+    TG["Telegram"] -->|webhook wakes the API| CR
     MAC["Always-on Mac<br/>BlueBubbles"] -->|webhook| CR
-    WK --> GROQ["Groq"]
 ```
 
-`discord-gateway` keeps a websocket open, so it needs one warm instance. Everything else scales to zero. Room WebSockets run on the `api` service (Cloud Run supports them, with a 60-minute limit; clients reconnect and replay missed versions). The worker image includes Chromium for PDF export.
+Free hosts give one small instance and no background workers, so one container runs the API, the job worker
+(in-process, same event loop) and the Discord relay. They are still separate roles: with paid instances, run
+`uvicorn` and `arq api.worker.WorkerSettings` as separate services and drop `RUN_WORKER`, without changing code.
+The queue uses Render Key Value rather than Upstash because arq polls Redis, which would use up a per-command quota.
+Headless Chromium for PDFs fits in 512 MB without day maps; WebGL maps need about 280 MB more, so `PDF_MAPS=0` on
+the free tier. Room WebSockets run on the API; clients reconnect and replay missed versions after a restart.

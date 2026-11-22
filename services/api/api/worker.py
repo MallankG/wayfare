@@ -1,6 +1,7 @@
 """arq worker: `uv run arq api.worker.WorkerSettings`."""
 
 import logging
+import os
 from pathlib import Path
 from typing import Any
 
@@ -11,7 +12,7 @@ from agents.tools import Tools
 from arq.connections import RedisSettings
 
 from api.channels import build_channels
-from api.db import Settings, create_schema, make_engine
+from api.db import Settings, make_engine
 from api.events import ArqQueue, RedisEventLog
 from api.jobs import (
     chat_turn,
@@ -23,6 +24,7 @@ from api.jobs import (
     render_pdf,
     render_scrapbook_pdf,
 )
+from api.limits import RedisLimiter
 from api.live import RedisBroadcaster
 from api.storage import Storage
 
@@ -32,7 +34,6 @@ logging.basicConfig(level=logging.INFO)
 async def startup(ctx: dict[str, Any]) -> None:
     settings = Settings()
     engine, sessions = make_engine(settings.database_url)
-    await create_schema(engine)
     tools = Tools()
     storage = Storage()
     await storage.ensure_bucket()
@@ -47,6 +48,7 @@ async def startup(ctx: dict[str, Any]) -> None:
         sessions=sessions,
         events=RedisEventLog(ctx["redis"]),
         queue=ArqQueue(ctx["redis"]),
+        limits=RedisLimiter(ctx["redis"]),
         live=RedisBroadcaster(ctx["redis"]),
         channels=build_channels(settings),
         tools=tools,
@@ -83,5 +85,5 @@ class WorkerSettings:
     on_shutdown = shutdown
     redis_settings = RedisSettings.from_dsn(Settings().redis_url)
     job_timeout = 600
-    max_jobs = 4
-    keep_result = 120
+    max_jobs = int(os.environ.get("WORKER_MAX_JOBS", "4"))  # 2 on a 512 MB instance: each PDF is a Chromium
+    keep_result = 60  # results (PDF bytes) are read right away; don't hold them in a 25 MB Redis

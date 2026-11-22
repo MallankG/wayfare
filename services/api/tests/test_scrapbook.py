@@ -217,9 +217,18 @@ def test_review_fixes_images_and_credit():
     from api.photos import BadImage, model_credit
 
     huge = io.BytesIO()
-    Image.new("L", (7000, 7000)).save(huge, "PNG")  # tiny file, 49 MP image
+    Image.new("L", (8000, 8000)).save(huge, "PNG")  # tiny file, 64 MP image
     with pytest.raises(BadImage, match="too large"):
         process(huge.getvalue())
+    # shrinking before rotating: a portrait photo (EXIF orientation 6) still comes out portrait and ≤2048 px
+    tall = io.BytesIO()
+    im = Image.new("RGB", (4000, 3000))
+    exif = im.getexif()
+    exif[0x0112] = 6
+    im.save(tall, "JPEG", exif=exif)
+    out = process(tall.getvalue())
+    assert Image.open(io.BytesIO(out.display)).size == (1536, 2048)
+    assert max(Image.open(io.BytesIO(out.thumb)).size) == 480
     credit = model_credit({"id": 4, "title": "Eiffel Tower", "author": "5556374", "license": 0})
     assert "OSM user 5556374" in credit and "CC0 1.0" in credit and "https://3dmr.eu/model/4" in credit
 
@@ -285,3 +294,23 @@ async def test_nearest_landmark_model_wins():
 
     found = await find_landmark_model(httpx.AsyncClient(transport=httpx.MockTransport(handler)), 48.8583, 2.2945)
     assert found and found[0]["id"] == 4
+
+
+async def test_limits_are_per_member_and_llm_runs_are_capped(harness, monkeypatch):
+    from api import jobs, limits
+
+    monkeypatch.setitem(limits.LIMITS, "edit", (2, 60))
+    tid, key = await plan_trip(harness)
+    other = (await harness.client.post("/trips")).json()
+    other_key = {"X-Trip-Key": other["key"]}
+    places = f"/trips/{tid}/places?q=museum"
+    assert [(await harness.client.get(places, headers=key)).status_code for _ in range(3)] == [200, 200, 429]
+    # same IP, different member: their own budget (friends on one Wi-Fi don't block each other)
+    r = await harness.client.get(f"/trips/{other['trip_id']}/places?q=museum", headers=other_key)
+    assert r.status_code != 429  # (404: that trip has no itinerary yet)
+
+    monkeypatch.setattr(jobs, "LLM_RUNS_PER_HOUR", 0)  # the deployment-wide cap that protects the Groq quota
+    await harness.client.post(f"/trips/{tid}/messages", json={"text": "make it slower"}, headers=key)
+    await harness.drain()
+    msgs = (await harness.client.get(f"/trips/{tid}", headers=key)).json()["messages"]
+    assert "try again in a few minutes" in msgs[-1]["text"]

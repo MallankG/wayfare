@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useParams, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { getTrip } from "@/lib/api";
 import { city, dayLabel, hhmm, legMinutes, MODE_ICON, money, timeOf } from "@/lib/format";
@@ -21,9 +21,10 @@ export default function PrintView() {
   const { id } = useParams<{ id: string }>();
   const sig = useSearchParams().get("sig");
   const version = useSearchParams().get("v");
+  const maps = useSearchParams().get("maps") !== "0"; // the server turns maps off on small (512 MB) hosts
   const [it, setIt] = useState<Itinerary | null>(null);
   const [failed, setFailed] = useState(false);
-  const idle = useRef(new Set<number>());
+  const [drawn, setDrawn] = useState(0); // maps finish one at a time (see DayMap's freezeForPrint)
 
   useEffect(() => {
     getTrip(id, sig, version)
@@ -31,17 +32,11 @@ export default function PrintView() {
       .catch(() => setFailed(true));
   }, [id, sig, version]);
 
-  const mapsWithStops = it?.days.filter((d) => d.slots.length > 0).length ?? 0;
-  const onIdle = useCallback(
-    (i: number) => {
-      idle.current.add(i);
-      if (idle.current.size >= mapsWithStops) window.__wayfareReady = true;
-    },
-    [mapsWithStops],
-  );
+  const mapDays = maps ? (it?.days.flatMap((d, i) => (d.slots.length > 0 ? [i] : [])) ?? []) : [];
+  const onIdle = useCallback(() => setDrawn((n) => n + 1), []);
   useEffect(() => {
-    if (it && mapsWithStops === 0) window.__wayfareReady = true;
-  }, [it, mapsWithStops]);
+    if (it && drawn >= mapDays.length) window.__wayfareReady = true;
+  }, [it, drawn, mapDays.length]);
 
   if (failed) return <p className="p-8">This itinerary isn&apos;t available.</p>;
   if (!it) return null;
@@ -76,6 +71,11 @@ export default function PrintView() {
             ))}
           </div>
         </div>
+        {!maps && sig && (
+          <p className="mt-3 text-xs text-slate-500">
+            Day-by-day route maps: {`${location.origin}/share/${id}?sig=${sig}`}
+          </p>
+        )}
       </header>
 
       {it.days.map((d, i) => (
@@ -86,10 +86,12 @@ export default function PrintView() {
               {d.theme} {d.weather ? `· ${d.weather.summary}` : ""} · {money(d.subtotal, cur)}
             </span>
           </h2>
-          {d.slots.length > 0 && (
+          {maps && d.slots.length > 0 && (
             <div className="mt-3 h-72">
-              <DayMap day={d} currency={cur} staticMap onIdle={() => onIdle(i)}
-                stay={it.stays.find((s) => s.city === d.city && s.check_in <= d.date && d.date <= s.check_out)} />
+              {mapDays.indexOf(i) <= drawn && (
+                <DayMap day={d} currency={cur} staticMap onIdle={onIdle}
+                  stay={it.stays.find((s) => s.city === d.city && s.check_in <= d.date && d.date <= s.check_out)} />
+              )}
             </div>
           )}
           <ol className="mt-3 space-y-2">

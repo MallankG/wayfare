@@ -1,0 +1,59 @@
+# Render Blueprint: the free deploy of Wayfare's backend. Web app: Vercel (apps/web). Postgres: Neon. Photos: any
+# free S3-compatible store (Supabase Storage / Backblaze B2). See README "Deploy for free".
+services:
+  - type: web
+    name: wayfare-api
+    runtime: docker
+    plan: free  # 512 MB, sleeps after 15 idle minutes. API + job worker + optional Discord gateway in one container
+    dockerContext: ./services
+    dockerfilePath: ./services/Dockerfile
+    healthCheckPath: /health  # never touches Postgres, so pings don't spend Neon compute hours
+    autoDeploy: true
+    envVars:
+      - key: SHARE_SECRET
+        generateValue: true
+      - key: REDIS_URL
+        fromService: {type: keyvalue, name: wayfare-redis, property: connectionString}
+      - key: DATABASE_URL  # Neon *direct* connection string (not -pooler), as copied; ?sslmode=require is fine
+        sync: false
+      - key: WEB_URL  # https://<your-app>.vercel.app (CORS, share links, PDF rendering)
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: WAYFARE_CONTACT  # email or URL for the OpenStreetMap services' User-Agent policy
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_BUCKET
+        value: wayfare
+      - key: S3_REGION
+        sync: false
+      - key: S3_ACCESS_KEY
+        sync: false
+      - key: S3_SECRET_KEY
+        sync: false
+      - key: LLM_RUNS_PER_HOUR  # all chat turns together; keeps the demo inside Groq's free tier
+        value: "60"
+      # Optional: chat channels and tracing. Leave unset to disable.
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_BOT_USERNAME
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        generateValue: true
+      - key: DISCORD_BOT_TOKEN
+        sync: false
+      - key: DISCORD_GATEWAY_SECRET
+        generateValue: true
+      - key: LANGFUSE_PUBLIC_KEY
+        sync: false
+      - key: LANGFUSE_SECRET_KEY
+        sync: false
+      - key: LANGFUSE_HOST
+        value: https://cloud.langfuse.com
+
+  - type: keyvalue
+    name: wayfare-redis
+    plan: free  # 25 MB, no command cap (arq polls the queue; Upstash's 500K commands/month would run out)
+    maxmemoryPolicy: noeviction  # never drop queued jobs
+    ipAllowList: []  # private network only

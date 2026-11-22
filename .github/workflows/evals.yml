@@ -1,0 +1,34 @@
+name: evals
+# Golden trips against live open-data services and the real LLM (Groq free tier). Weekly and on demand, not on
+# every push: each run spends real quota. Needs the GROQ_API_KEY repository secret.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+
+jobs:
+  golden-trips:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: services/agents
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      WAYFARE_CONTACT: ${{ secrets.WAYFARE_CONTACT }}  # email or URL for the OSM services' User-Agent policy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - name: Run golden trips
+        run: |
+          if [ -z "$GROQ_API_KEY" ]; then echo "::warning::GROQ_API_KEY secret not set, skipping evals"; exit 0; fi
+          uv run python ../../evals/run.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-report
+          path: evals/report.json
+          if-no-files-found: ignore

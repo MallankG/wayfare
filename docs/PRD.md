@@ -518,6 +518,14 @@ docker-compose.yml        postgres, redis, api, worker
   for photos taken off the planned route (keyed by ~100 m cell).
 - **"My travel map" across trips** needs user accounts and is deferred with them.
 - **Everything runs on free services** (see the README table); paid providers stay optional with free fallbacks.
+- **M5 deploy is free-tier:** Render free web service + Key Value instead of Cloud Run (which needs billing) and
+  Upstash (arq's polling exceeds its command quota). API, worker and Discord relay share one 512 MB container.
+  Day maps are left out of server-rendered PDFs on that tier (`PDF_MAPS=0`): WebGL in Chromium needs ~280 MB more.
+- **Rate limits** are per client IP in Redis on every costly route; LLM quota exhaustion is reported to the chat.
+- **Langfuse** traces each agent graph run (session = trip) when its keys are set. Concierge calls outside the graph
+  aren't traced yet.
+- **Evals** run weekly and on demand against the live LLM (they spend real quota), not on every push. The demo video
+  waits for the public deploy.
 
 ## 14. Risks
 

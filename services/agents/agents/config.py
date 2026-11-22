@@ -14,6 +14,8 @@ class Settings:
     groq_api_key: str = field(default_factory=lambda: _env("GROQ_API_KEY"))
     model_large: str = field(default_factory=lambda: _env("MODEL_LARGE", "openai/gpt-oss-120b"))
     model_small: str = field(default_factory=lambda: _env("MODEL_SMALL", "openai/gpt-oss-20b"))
+    # per LLM call, reasoning included; gpt-oss thinks before answering, so leave room. Bounds a runaway call.
+    max_tokens: int = field(default_factory=lambda: int(_env("MODEL_MAX_TOKENS", "16384")))
     duffel_api_key: str = field(default_factory=lambda: _env("DUFFEL_API_KEY"))
     liteapi_api_key: str = field(default_factory=lambda: _env("LITEAPI_API_KEY"))
     # Public OSM services ask for a contact in the User-Agent. Set WAYFARE_CONTACT before real use.

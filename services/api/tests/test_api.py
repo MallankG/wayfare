@@ -220,3 +220,35 @@ async def test_settings_fail_closed_without_share_secret(monkeypatch):
     monkeypatch.delenv("WAYFARE_ENV", raising=False)
     with pytest.raises(RuntimeError):
         Settings()
+
+
+async def test_storage_stays_bounded(harness, monkeypatch):
+    """Free tiers: 0.5 GB Postgres, 1 GB object storage. History, PDFs and photos can't grow forever."""
+    from sqlalchemy import func, select
+
+    from api import jobs
+    from api.db import Export, ItineraryVersion
+
+    monkeypatch.setattr(jobs, "KEEP_VERSIONS", 3)
+    tid, key = await plan(harness)
+    it = (await harness.client.get(f"/trips/{tid}", headers=key)).json()["itinerary"]
+    slot = it["data"]["days"][0]["slots"][0]["id"]
+    for v in range(1, 6):  # five canvas edits
+        op = {"type": "lock_slot", "slot_id": slot, "locked": v % 2 == 1}
+        r = await harness.client.patch(f"/trips/{tid}/itinerary", json={"base_version": v, "op": op}, headers=key)
+        assert r.status_code == 200
+    async with harness.deps["sessions"]() as s:
+        kept = (await s.execute(select(ItineraryVersion.version).order_by(ItineraryVersion.version))).scalars().all()
+    assert kept == [4, 5, 6]  # only the last KEEP_VERSIONS
+
+    for _ in range(2):  # a PDF per version: only the latest is stored
+        assert (await harness.client.get(f"/trips/{tid}/pdf", headers=key)).status_code == 200
+        op = {"type": "lock_slot", "slot_id": slot, "locked": True}
+        await harness.client.patch(f"/trips/{tid}/itinerary", json={"base_version": 6 + _, "op": op}, headers=key)
+    async with harness.deps["sessions"]() as s:
+        assert await s.scalar(select(func.count()).select_from(Export)) == 1
+
+    monkeypatch.setattr(jobs, "MAX_PHOTOS_PER_TRIP", 1)
+    files = [("files", ("a.jpg", b"x", "image/jpeg")), ("files", ("b.jpg", b"x", "image/jpeg"))]
+    r = await harness.client.post(f"/trips/{tid}/photos", headers=key, files=files)
+    assert r.status_code == 507 and "full" in r.json()["detail"]

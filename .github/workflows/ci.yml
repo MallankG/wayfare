@@ -67,3 +67,9 @@ jobs:
       - run: uv sync --locked
       - run: uvx ruff check . && uvx ruff format --check .
       - run: uv run python -c "import ast; ast.parse(open('gateway.py').read())"
+
+  image:  # the deploy image builds (Dockerfile, lockfiles, Playwright) — what Render runs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t wayfare-api services

@@ -3,11 +3,26 @@
 import os
 import uuid
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, LargeBinary, String, Text, UniqueConstraint
+from sqlalchemy import (
+    JSON,
+    URL,
+    DateTime,
+    ForeignKey,
+    Integer,
+    LargeBinary,
+    String,
+    Text,
+    UniqueConstraint,
+    inspect,
+    make_url,
+    text,
+)
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.pool import NullPool
 
 
 class Settings:
@@ -195,12 +210,56 @@ class Export(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
+def database_url(url: str) -> URL:
+    """Accept hosted Postgres URLs as given (Neon, Supabase, Render): postgres:// scheme, libpq-style SSL options."""
+    u = make_url(url)
+    if u.drivername in ("postgres", "postgresql"):
+        u = u.set(drivername="postgresql+asyncpg")
+    if u.drivername == "postgresql+asyncpg":
+        q = dict(u.query)
+        q.pop("channel_binding", None)  # libpq-only; asyncpg rejects it
+        if "sslmode" in q:
+            q["ssl"] = q.pop("sslmode")
+        u = u.set(query=q)
+    return u
+
+
 def make_engine(url: str) -> tuple[AsyncEngine, async_sessionmaker]:
-    engine = create_async_engine(url, pool_pre_ping=True)
+    # DB_POOL=off (the deploy image): no idle connections. They hold memory on a 512 MB host and keep a
+    # scale-to-zero Postgres (Neon) awake, spending its free compute hours. Costs one connect per session.
+    if os.environ.get("DB_POOL") == "off":
+        engine = create_async_engine(database_url(url), poolclass=NullPool)
+    else:
+        engine = create_async_engine(database_url(url), pool_pre_ping=True)
     return engine, async_sessionmaker(engine, expire_on_commit=False)
 
 
 async def create_schema(engine: AsyncEngine) -> None:
-    # shortcut: create_all at startup. Switch to Alembic migrations before the first schema change after deploy (M5).
+    """Tests only: a fresh database straight from the models. Real databases go through migrate()."""
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+
+
+BASELINE = "0001"
+ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
+MIGRATION_LOCK = 0x57A7FA2E  # Postgres advisory lock id: one instance migrates at a time
+
+
+async def migrate(engine: AsyncEngine) -> None:
+    """Upgrade to the latest Alembic revision. A dev database made by create_all before M5 is stamped first."""
+    from alembic import command
+    from alembic.config import Config
+
+    cfg = Config(str(ALEMBIC_INI))
+
+    def run(conn: Any) -> None:
+        if conn.dialect.name == "postgresql":
+            conn.execute(text(f"SELECT pg_advisory_xact_lock({MIGRATION_LOCK})"))
+        cfg.attributes["connection"] = conn
+        tables = inspect(conn)
+        if tables.has_table("trips") and not tables.has_table("alembic_version"):
+            command.stamp(cfg, BASELINE)
+        command.upgrade(cfg, "head")
+
+    async with engine.begin() as conn:
+        await conn.run_sync(run)

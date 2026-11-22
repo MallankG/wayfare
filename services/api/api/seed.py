@@ -14,7 +14,7 @@ from pathlib import Path
 from agents.cli import load_dotenv
 from agents.schemas import Itinerary
 
-from api.db import Member, Message, Settings, Trip, create_schema, make_engine, new_id
+from api.db import Member, Message, Settings, Trip, make_engine, migrate, new_id
 from api.jobs import save_variants, save_version
 from api.main import ENV_FILE, _room_code
 from api.trips import hash_token
@@ -27,7 +27,7 @@ async def seed(raw_json: str, room: bool) -> list[str]:
     it = Itinerary.model_validate_json(raw_json)
     settings = Settings()
     engine, sessions = make_engine(settings.database_url)
-    await create_schema(engine)
+    await migrate(engine)
     names = ["Alice", "Bob"] if room else ["You"]
     keys = [secrets.token_urlsafe(24) for _ in names]
     async with sessions() as s:

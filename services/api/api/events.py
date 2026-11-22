@@ -9,7 +9,7 @@ import json
 from collections import defaultdict
 from typing import Any, Protocol
 
-EVENT_TTL_S = 3600
+EVENT_TTL_S = 900  # replay window for reconnecting browsers; keeps a 25 MB Redis from filling with itineraries
 TERMINAL = {"done", "error"}
 
 
@@ -24,8 +24,8 @@ class RedisEventLog:
 
     async def add(self, run_id: str, event: dict[str, Any]) -> None:
         key = f"run:{run_id}"
-        await self.r.rpush(key, json.dumps(event, default=str))
-        await self.r.expire(key, EVENT_TTL_S)
+        async with self.r.pipeline(transaction=True) as p:
+            await p.rpush(key, json.dumps(event, default=str)).expire(key, EVENT_TTL_S).execute()
 
     async def read(self, run_id: str, start: int) -> list[dict[str, Any]]:
         return [json.loads(x) for x in await self.r.lrange(f"run:{run_id}", start, -1)]

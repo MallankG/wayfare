@@ -1,8 +1,10 @@
 """Worker jobs. `ctx` (arq's job context): sessions, events, live, tools, llm, settings, channels, render_pdf."""
 
+import asyncio
 import hashlib
 import hmac
 import logging
+import os
 import time
 from typing import Any
 
@@ -11,13 +13,25 @@ from agents.graph import build_graph, build_refine_graph
 from agents.group import GroupConflict, build_group_graph, variant_order
 from agents.nodes import state_from
 from agents.schemas import Itinerary
-from sqlalchemy import select
+from groq import RateLimitError
+from sqlalchemy import delete, func, select
 
 from api.channels import Outbound
 from api.db import ItineraryRow, ItineraryVersion, LandmarkModel, Member, Message, Photo, Poll, Run, Trip, new_id
+from api.limits import LLM_RUNS_PER_HOUR, LLM_RUNS_PER_TRIP_HOUR
 from api.photos import MAX_BYTES, BadImage, find_landmark_model, model_credit, place_photo, process
 
 log = logging.getLogger(__name__)
+# One memory-heavy job at a time per process: a headless Chromium (~150-300 MB) or a full-size photo decode (up to
+# ~150 MB). Two at once is what pushes a 512 MB instance over; light jobs (chat turns, lookups) aren't gated.
+HEAVY = asyncio.Semaphore(1)
+KEEP_VERSIONS = 50  # itinerary history per itinerary (undo depth)
+MAX_PHOTOS_PER_TRIP = int(os.environ.get("MAX_PHOTOS_PER_TRIP", "200"))
+MAX_PHOTOS_TOTAL = int(os.environ.get("MAX_PHOTOS_TOTAL", "2500"))  # ~450 KB each (display + thumb): ~1 GB
+
+
+class OverCapacity(RuntimeError):
+    """The deployment's own hourly cap on LLM runs, which keeps it inside the Groq free tier."""
 
 
 def share_sig(secret: str, trip_id: str) -> str:
@@ -53,7 +67,23 @@ async def save_version(session: Any, trip: Trip, it: Itinerary, op: dict, author
         row.version += 1
         row.data = data
     session.add(ItineraryVersion(itinerary_id=row.id, version=row.version, data=data, op=op, author=author))
+    if row.version > KEEP_VERSIONS:  # bounded history: every canvas drag is a version, and free Postgres is 0.5 GB
+        await session.execute(
+            delete(ItineraryVersion).where(
+                ItineraryVersion.itinerary_id == row.id, ItineraryVersion.version <= row.version - KEEP_VERSIONS
+            )
+        )
     return row
+
+
+async def photo_quota_error(session: Any, trip_id: str, adding: int) -> str | None:
+    """Free object storage is 1-10 GB: cap photos per trip and in total. None when there's room."""
+    per_trip = await session.scalar(select(func.count()).select_from(Photo).where(Photo.trip_id == trip_id))
+    if per_trip + adding > MAX_PHOTOS_PER_TRIP:
+        return f"this trip's scrapbook is full ({MAX_PHOTOS_PER_TRIP} photos)"
+    if await session.scalar(select(func.count()).select_from(Photo)) + adding > MAX_PHOTOS_TOTAL:
+        return "photo storage on this server is full"
+    return None
 
 
 async def save_variants(session: Any, trip: Trip, run_id: str, its: list[Itinerary]) -> list[ItineraryRow]:
@@ -144,9 +174,22 @@ async def add_message(ctx: dict, trip_id: str, run_id: str | None, text: str, **
         )
 
 
+def tracing(trip_id: str, run_id: str) -> dict:
+    """Langfuse traces of every agent run, when LANGFUSE_PUBLIC_KEY/SECRET_KEY are set (Hobby tier is free)."""
+    if not os.environ.get("LANGFUSE_SECRET_KEY"):
+        return {}
+    from langfuse.langchain import CallbackHandler
+
+    return {
+        "callbacks": [CallbackHandler()],
+        "run_name": "wayfare-plan",
+        "metadata": {"langfuse_session_id": trip_id, "langfuse_tags": ["wayfare"], "run_id": run_id},
+    }
+
+
 async def _graph_run(ctx: dict, run_id: str, trip_id: str, outbox: Outbox, graph: Any, state: dict) -> dict:
     final: dict[str, Any] = {}
-    config = {"configurable": {"tools": ctx["tools"], "llm": ctx["llm"]}}
+    config = {"configurable": {"tools": ctx["tools"], "llm": ctx["llm"]}, **tracing(trip_id, run_id)}
     async for mode, chunk in graph.astream(state, config=config, stream_mode=["custom", "values"]):
         if mode == "custom":
             await emit(ctx, trip_id, run_id, {"type": "progress", "step": chunk["progress"]})
@@ -167,6 +210,10 @@ async def chat_turn(ctx: dict, trip_id: str, run_id: str) -> None:
             outbox = Outbox(ctx, trip)
             if llm is None:
                 raise RuntimeError("no LLM configured: set GROQ_API_KEY for the worker")
+            if await ctx["limits"].hit("llm-runs", 3600) > LLM_RUNS_PER_HOUR:
+                raise OverCapacity("hourly LLM run cap reached")
+            if await ctx["limits"].hit(f"llm-runs:{trip_id}", 3600) > LLM_RUNS_PER_TRIP_HOUR:
+                raise OverCapacity("this trip's hourly LLM run cap reached")  # one busy group can't take them all
             (await s.get(Run, run_id)).status = "running"
             msgs = (await s.execute(select(Message).where(Message.trip_id == trip_id).order_by(Message.id))).scalars()
             msgs = list(msgs)
@@ -200,6 +247,8 @@ async def chat_turn(ctx: dict, trip_id: str, run_id: str) -> None:
         log.exception("chat turn failed")
         if llm is None:
             text = "Wayfare's AI isn't configured on this server yet (GROQ_API_KEY is missing)."
+        elif isinstance(e, RateLimitError | OverCapacity):
+            text = "I've hit the AI's free-tier limit for now. Please try again in a few minutes."
         elif isinstance(e, GroupConflict):
             text = f"I can't plan this yet: {e}. Can you sort that out between you?"
         else:
@@ -327,7 +376,10 @@ async def render_pdf(ctx: dict, trip_id: str, version: int) -> bytes:
     """Print the web app's print view with headless Chromium, so the PDF matches what people see."""
     settings = ctx["settings"]
     url = f"{settings.web_url}/print/{trip_id}?sig={share_sig(settings.share_secret, trip_id)}&v={version}"
-    return await ctx["render_pdf"](url)
+    if os.environ.get("PDF_MAPS", "1") == "0":  # day maps cost ~280 MB of WebGL in Chromium; off on 512 MB hosts
+        url += "&maps=0"
+    async with HEAVY:
+        return await ctx["render_pdf"](url)
 
 
 async def export_to_chat(ctx: dict, trip_id: str) -> None:
@@ -382,7 +434,10 @@ async def process_photo(ctx: dict, photo_id: str) -> None:
         row = await active_itinerary(s, trip)
     it = Itinerary.model_validate(row.data) if row else None
     try:
-        info = process(await storage.get(photo.original_key))
+        data = await storage.get(photo.original_key)
+        async with HEAVY:  # off the event loop: the API may share this process (RUN_WORKER)
+            info = await asyncio.to_thread(process, data)
+        del data
         base = photo.original_key.rsplit("/", 1)[0]
         await storage.put(f"{base}/display.webp", info.display, "image/webp")
         await storage.put(f"{base}/thumb.webp", info.thumb, "image/webp")
@@ -469,6 +524,9 @@ async def import_chat_photo(ctx: dict, trip_id: str, member_id: str, author: str
         return
     if len(data) > MAX_BYTES:
         return
+    async with ctx["sessions"]() as s:
+        if await photo_quota_error(s, trip_id, 1):
+            return
     photo_id = new_id()
     photo = Photo(
         id=photo_id,
@@ -491,4 +549,5 @@ async def landmark_for(ctx: dict, place_id: str, lat: float, lng: float) -> None
 async def render_scrapbook_pdf(ctx: dict, trip_id: str) -> bytes:
     settings = ctx["settings"]
     url = f"{settings.web_url}/print/{trip_id}/scrapbook?psig={scrapbook_sig(settings.share_secret, trip_id)}"
-    return await ctx["render_pdf"](url)
+    async with HEAVY:
+        return await ctx["render_pdf"](url)

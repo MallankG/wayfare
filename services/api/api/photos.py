@@ -14,7 +14,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 log = logging.getLogger(__name__)
 MAX_BYTES = 25 * 1024 * 1024
-MAX_PIXELS = 40_000_000  # ~a 200 MP camera is out; a decompression bomb can't take the worker's memory
+MAX_PIXELS = 50_000_000  # 48 MP phones fit; a decompression bomb can't take the worker's memory
 TYPES = {"image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"}
 MATCH_RADIUS_M = 150
 MAX_MODEL_BYTES = 30 * 1024 * 1024
@@ -73,16 +73,19 @@ def process(data: bytes) -> Processed:
         taken = datetime.strptime(str(raw_time).strip(), "%Y:%m:%d %H:%M:%S") if raw_time else None
     except ValueError:
         taken = None
-    rgb = ImageOps.exif_transpose(img).convert("RGB")  # bake the camera rotation in, then drop all metadata
+    # Shrink in place first: rotating or converting the full-size image would hold 2-3 extra copies of it.
+    img.thumbnail((2048, 2048))
+    display = ImageOps.exif_transpose(img).convert("RGB")  # bake the camera rotation in, then drop all metadata
+    del img
 
-    def webp(size: int) -> bytes:
-        copy = rgb.copy()
-        copy.thumbnail((size, size))
+    def webp(im: Image.Image) -> bytes:
         out = io.BytesIO()
-        copy.save(out, "WEBP", quality=82)
+        im.save(out, "WEBP", quality=82)
         return out.getvalue()
 
-    return Processed(lat, lng, taken, webp(2048), webp(480))
+    thumb = display.copy()
+    thumb.thumbnail((480, 480))
+    return Processed(lat, lng, taken, webp(display), webp(thumb))
 
 
 @dataclass

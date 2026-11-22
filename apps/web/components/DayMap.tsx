@@ -47,6 +47,29 @@ function markerElement(label: string, title: string, hotel: boolean, onClick?: (
   return el;
 }
 
+/** Print: replace the live map with a picture of it (plus copies of its markers and credits) and destroy it, so a
+ * long trip's maps never hold more than one WebGL context and tile cache in a small (512 MB) renderer. */
+function freezeForPrint(m: maplibregl.Map): boolean {
+  const box = m.getContainer();
+  const shot = document.createElement("div");
+  shot.style.cssText = "position:absolute;inset:0";
+  let src: string;
+  try {
+    src = m.getCanvas().toDataURL("image/png");
+  } catch {
+    return false; // a tainted canvas can't be read: leave the live map in place rather than blocking the PDF
+  }
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = "";
+  img.style.cssText = "width:100%;height:100%";
+  shot.appendChild(img);
+  box.querySelectorAll(".maplibregl-marker, .maplibregl-control-container").forEach((el) => shot.appendChild(el.cloneNode(true)));
+  m.remove();
+  box.appendChild(shot);
+  return true;
+}
+
 export default function DayMap({ day, currency, stay, highlight, onSelect, staticMap, onIdle }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
@@ -68,11 +91,11 @@ export default function DayMap({ day, currency, stay, highlight, onSelect, stati
     if (!staticMap) m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
     m.on("load", () => setReady(true));
     map.current = m;
-    const observer = new ResizeObserver(() => m.resize()); // the pane can mount before layout settles
+    const observer = new ResizeObserver(() => map.current && m.resize()); // the pane can mount before layout settles
     observer.observe(box.current);
     return () => {
       observer.disconnect();
-      m.remove();
+      if (map.current) m.remove(); // print maps remove themselves once frozen
       map.current = null;
       setReady(false);
     };
@@ -138,7 +161,13 @@ export default function DayMap({ day, currency, stay, highlight, onSelect, stati
     for (const f of legs) for (const c of f.geometry.coordinates) bounds.extend(c);
     m.resize();
     if (!bounds.isEmpty()) m.fitBounds(bounds, { padding: 48, maxZoom: 15, duration: staticMap ? 0 : 600 });
-    if (onIdle) m.once("idle", onIdle);
+    if (onIdle)
+      m.once("idle", () => {
+        if (staticMap) {
+          if (freezeForPrint(m)) map.current = null; // removed: nothing else may touch it
+        }
+        onIdle();
+      });
   }, [day, stay, ready, onSelect, onIdle, staticMap]);
 
   useEffect(() => {

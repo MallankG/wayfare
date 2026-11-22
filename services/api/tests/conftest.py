@@ -15,6 +15,7 @@ from api.jobs import (
     render_pdf,
     render_scrapbook_pdf,
 )
+from api.limits import MemoryLimiter
 from api.live import MemoryBroadcaster
 from api.main import app
 from api.storage import MemoryStorage
@@ -48,6 +49,7 @@ async def harness(tmp_path, monkeypatch):
         "events": MemoryEventLog(),
         "live": MemoryBroadcaster(),
         "storage": MemoryStorage(),
+        "limits": MemoryLimiter(),
         "web": httpx.AsyncClient(transport=httpx.MockTransport(lambda r: httpx.Response(200, json=[]))),
         "channels": {},
         "tools": FakeTools(),

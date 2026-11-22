@@ -158,3 +158,21 @@ async def test_message_sent_while_busy_gets_a_follow_up_turn(harness):
     for _ in range(3):
         await harness.drain()
     assert len(seen) == 2 and "and me?" in seen[1]  # Bob's question was answered by a follow-up turn
+
+
+async def test_rate_limits_per_client(harness, monkeypatch):
+    from api import limits
+
+    monkeypatch.setitem(limits.LIMITS, "join", (3, 60))
+    codes = [
+        (await harness.client.post("/rooms/join", json={"code": "ZZZ-ZZZ", "name": "x"})).status_code for _ in range(4)
+    ]
+    assert codes == [404, 404, 404, 429]  # guessing room codes stops after the limit
+    r = await harness.client.post("/rooms/join", json={"code": "ZZZ-ZZZ", "name": "x"})
+    assert r.status_code == 429 and r.headers["retry-after"] == "60"
+
+    monkeypatch.setenv("TRUST_PROXY", "1")  # behind a proxy each real client gets its own budget
+    r = await harness.client.post(
+        "/rooms/join", json={"code": "ZZZ-ZZZ", "name": "x"}, headers={"X-Forwarded-For": "203.0.113.9, 10.0.0.1"}
+    )
+    assert r.status_code == 404

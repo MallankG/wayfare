@@ -29,7 +29,14 @@ class GroqLLM:
         from langchain_groq import ChatGroq
 
         self._models = {
-            size: ChatGroq(model=name, api_key=SecretStr(settings.groq_api_key), temperature=0.3, max_retries=2)
+            size: ChatGroq(
+                model=name,
+                api_key=SecretStr(settings.groq_api_key),
+                temperature=0.3,
+                max_retries=2,
+                max_tokens=settings.max_tokens,  # bounds one call's cost against the free tier's tokens/minute
+                timeout=120,
+            )
             for size, name in (("large", settings.model_large), ("small", settings.model_small))
         }
         self.tokens = {"input": 0, "output": 0}
