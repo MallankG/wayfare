@@ -10,7 +10,7 @@ flowchart LR
         TG["Telegram group / DM"]
         DC["Discord server / DM"]
         IM["iMessage group / DM"]
-        WEB["Next.js web chat<br/>(interactive generative UI)"]
+        WEB["Next.js web app<br/>chat · canvas · rooms<br/>day maps · 3D scrapbook"]
     end
 
     subgraph Edge["Ingress"]
@@ -22,13 +22,15 @@ flowchart LR
 
     subgraph API["FastAPI · api service"]
         ADP["Channel adapters<br/>→ ChatEvent"]
-        REST["REST + SSE<br/>/trips /runs /variants"]
+        REST["REST + SSE<br/>/trips /runs /variants<br/>/exports /photos"]
+        WS["WebSockets<br/>rooms · presence ·<br/>canvas ops · Yjs doc"]
+        PATCH["Patch-op engine<br/>+ deterministic validator"]
         AUTH["Auth: Telegram Login,<br/>Discord OAuth, magic link"]
     end
 
     subgraph Async["Async layer"]
         Q[("Redis<br/>arq queue · pub/sub · cache")]
-        W["worker service<br/>LangGraph runtime"]
+        W["worker service<br/>LangGraph runtime ·<br/>PDF (Playwright) ·<br/>EXIF + place matching"]
     end
 
     subgraph LLM["LLM layer (open-weight models)"]
@@ -38,13 +40,15 @@ flowchart LR
     end
 
     subgraph Data["Data"]
-        PG[("Postgres<br/>trips · prefs · variants · votes<br/>LangGraph checkpoints")]
+        PG[("Postgres<br/>trips · prefs · variants · versions<br/>rooms · messages · photos<br/>LangGraph checkpoints")]
+        R2[("Cloudflare R2<br/>photos · thumbnails · PDFs")]
     end
 
     subgraph Providers["Travel data (read-only tools)"]
         DUF["Duffel<br/>flights"]
         LITE["LiteAPI<br/>hotels"]
         GMP["Google Places / Routes<br/>POIs · hours · transit · ETAs"]
+        G3D["Google Maps JS<br/>2D routes · maps3d<br/>photorealistic 3D"]
         WX["Open-Meteo<br/>weather"]
         FX["Frankfurter<br/>FX rates"]
     end
@@ -53,6 +57,12 @@ flowchart LR
     DC --> DGW --> ADP
     IM --> BB --> IMW --> ADP
     WEB <--> REST
+    WEB <--> WS
+    WS --> PATCH --> PG
+    WS <-->|fan-out| Q
+    WEB -- "presigned upload" --> R2
+    WEB --> G3D
+    W <--> R2
     ADP --> Q
     REST --> Q
     Q <--> W
@@ -71,6 +81,9 @@ flowchart LR
 - All channels normalise to one `ChatEvent` and render one `OutboundMessage`. The agent graph has no idea which platform it is talking to.
 - One LLM client (OpenAI-compatible) points at Groq by default. Swapping `LLM_BASE_URL` to a vLLM or Ollama server runs the same open-weight models self-hosted.
 - Every tool is **read-only** (search + price + deep-link, no booking), so a prompt injection can't spend money.
+- **Canvas edits never touch the LLM.** Human and agent changes are the same patch op, applied by the API with a version check and validated by deterministic code in < 1 s. The agent is called only when someone clicks "Fix with Wayfare" or asks in chat.
+- **Photos never pass through the API.** The browser uploads straight to R2 with a presigned URL; the worker reads EXIF, strips it from served copies, makes thumbnails and matches each photo to a place.
+- **PDFs use the web template.** The worker renders the print view with headless Chromium, so the PDF can't drift from what users see.
 
 ## 2. Agent graph (LangGraph)
 
@@ -134,7 +147,56 @@ sequenceDiagram
     API-->>C: "Balanced wins 🎉 — open full itinerary"
 ```
 
-## 4. Deployment
+## 4. Canvas edit (human or agent, same path)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as Alice (canvas)
+    participant B as Bob (same room)
+    participant WS as API WebSocket
+    participant P as Patch engine
+    participant R as Routes API (cached)
+    participant DB as Postgres
+
+    U->>U: drag "Pena Palace" to 09:30 (optimistic)
+    U->>WS: op move_slot {slot, to, base_version: 7}
+    WS->>P: apply
+    P->>DB: version still 7?
+    alt stale on the same slot
+        P-->>U: reject + latest version → client rebases
+    else ok
+        P->>R: recompute legs in and out of the slot
+        P->>P: deterministic validator (hours, overlaps, budget, pace)
+        P->>DB: itinerary_versions v8 (op, author=Alice)
+        P-->>WS: v8 + warnings
+        WS-->>U: ack v8 ("⚠ Moorish Castle now closes before you arrive")
+        WS-->>B: broadcast v8 (Redis pub/sub across instances)
+    end
+    U->>WS: "Fix with Wayfare"
+    WS->>DB: enqueue refine (scope = that day, locked slots kept)
+    Note over WS,DB: the worker's agent emits patch ops through the same engine
+```
+
+## 5. Scrapbook photo pipeline
+
+```mermaid
+flowchart LR
+    UP["Web upload<br/>or photo sent to bot"] -->|presigned PUT| R2[("R2 original")]
+    UP -->|register| API["POST /trips/{id}/photos"]
+    API --> Q[("Redis queue")] --> W["worker"]
+    W --> EX["read EXIF<br/>GPS + time"]
+    EX -->|has GPS| M["match to itinerary stop<br/>(≤150 m, slot time window)"]
+    M -->|no stop| NB["Places Nearby"]
+    EX -->|no GPS| TRAY["Unplaced tray<br/>(user pins manually)"]
+    M --> SAVE
+    NB --> SAVE["photos row<br/>place_id · slot_id"]
+    W --> TH["WebP thumbnail,<br/>EXIF stripped"] --> R2T[("R2 thumbs")]
+    SAVE --> MAP["3D map: Marker3DInteractiveElement<br/>per place → PopoverElement gallery"]
+    R2T --> MAP
+```
+
+## 6. Deployment
 
 ```mermaid
 flowchart LR
@@ -147,8 +209,9 @@ flowchart LR
     GH --> VC["Vercel<br/>Next.js web"]
     CR & WK & DG --> NEON[("Neon Postgres")]
     CR & WK & DG --> UP[("Upstash Redis")]
+    CR & WK --> R2[("Cloudflare R2")]
     MAC["Always-on Mac<br/>BlueBubbles"] -->|webhook| CR
     WK --> GROQ["Groq"]
 ```
 
-`discord-gateway` keeps a websocket open, so it needs one warm instance. Everything else scales to zero.
+`discord-gateway` keeps a websocket open, so it needs one warm instance. Everything else scales to zero. Room WebSockets run on the `api` service (Cloud Run supports them, with a 60-minute limit; clients reconnect and replay missed versions). The worker image includes Chromium for PDF export.
