@@ -14,5 +14,11 @@ services:
   redis:
     image: redis:8
     ports: ["6379:6379"]
+  s3:  # S3-compatible photo storage for dev: SeaweedFS (Apache-2.0). Production: any free S3-compatible store.
+    image: chrislusf/seaweedfs:latest
+    command: server -s3 -dir=/data -ip.bind=0.0.0.0
+    ports: ["8333:8333"]
+    volumes: [s3data:/data]
 volumes:
   pgdata:
+  s3data:

@@ -8,6 +8,7 @@ import type { LiveEvent } from "./types";
 /** The trip's live socket: presence, typing, progress of other people's runs, and "something changed" pings
  *  (the caller reloads the trip; the server stays the source of truth). Reconnects on its own. */
 export function useRoom(tripId: string, enabled: boolean, onChange: () => void, sig?: string | null) {
+  const [photosKey, setPhotosKey] = useState(0);
   const [presence, setPresence] = useState<{ id: string; name: string }[]>([]);
   const [typing, setTyping] = useState<Record<string, number>>({});
   const [remoteStep, setRemoteStep] = useState<string | null>(null);
@@ -31,6 +32,7 @@ export function useRoom(tripId: string, enabled: boolean, onChange: () => void, 
         if (ev.type === "presence") setPresence(ev.members);
         else if (ev.type === "typing") setTyping((t) => ({ ...t, [ev.name]: Date.now() }));
         else if (ev.type === "progress") setRemoteStep(ev.step);
+        else if (ev.type === "photos") setPhotosKey((k) => k + 1); // only the scrapbook needs to reload
         else {
           if (ev.type === "done" || ev.type === "error") setRemoteStep(null);
           clearTimeout(reload);
@@ -58,5 +60,5 @@ export function useRoom(tripId: string, enabled: boolean, onChange: () => void, 
   }, [typing]);
 
   const sendTyping = () => socket.current?.readyState === WebSocket.OPEN && socket.current.send(JSON.stringify({ type: "typing" }));
-  return { presence, typing: Object.keys(typing), remoteStep, sendTyping };
+  return { presence, typing: Object.keys(typing), remoteStep, sendTyping, photosKey };
 }

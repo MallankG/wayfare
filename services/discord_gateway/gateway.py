@@ -48,6 +48,7 @@ async def on_message(message: discord.Message) -> None:
             "content": content,
             "mentioned": mentioned,
             "is_dm": is_dm,
+            "attachments": [{"url": a.url, "content_type": a.content_type} for a in message.attachments],
         }
     )
 

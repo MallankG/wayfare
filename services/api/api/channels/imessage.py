@@ -10,7 +10,7 @@ from typing import Any
 
 import httpx
 
-from api.channels import ChatEvent, Outbound, parse_command
+from api.channels import ChatEvent, Outbound, capped_download, parse_command
 
 
 class IMessage:
@@ -24,15 +24,18 @@ class IMessage:
         if body.get("type") != "new-message":
             return None
         d = body.get("data") or {}
-        if d.get("isFromMe") or not d.get("text") or not d.get("chats"):
+        photos = [a["guid"] for a in d.get("attachments") or [] if str(a.get("mimeType", "")).startswith("image/")]
+        if d.get("isFromMe") or not d.get("chats") or not (d.get("text") or photos):
             return None
         chat = d["chats"][0]
         group = ";+;" in chat.get("guid", "")  # "iMessage;+;chat…" is a group, "iMessage;-;+1555…" a DM
-        text = d["text"].strip()
+        text = (d.get("text") or "").strip()
         command, rest = parse_command(text)
         handle = (d.get("handle") or {}).get("address", "unknown")
         is_vote = bool(re.fullmatch(r"[1-3]", text))
         addressed = not group or command is not None or "wayfare" in text.lower() or is_vote
+        if group and not addressed:
+            photos = []  # never import a group's photos unless someone sends them to Wayfare
         return ChatEvent(
             "imessage",
             d.get("guid", str(uuid.uuid4())),
@@ -42,6 +45,12 @@ class IMessage:
             rest if command else text,
             addressed=addressed,
             command="vote" if is_vote else command,
+            photos=photos,
+        )
+
+    async def fetch_photo(self, ref: str) -> bytes:
+        return await capped_download(
+            self.client, f"{self.server}/api/v1/attachment/{ref}/download", params={"password": self.password}
         )
 
     async def _post(self, path: str, **kw: Any) -> dict:

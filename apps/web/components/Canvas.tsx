@@ -8,6 +8,7 @@ import { city, dayLabel, money, timeOf, MODE_ICON } from "@/lib/format";
 import type { Day, ItineraryEnvelope, PatchOp } from "@/lib/types";
 
 import Notes from "./Notes";
+import Scrapbook from "./Scrapbook";
 import Timeline from "./Timeline";
 
 const DayMap = dynamic(() => import("./DayMap"), { ssr: false, loading: () => <div className="h-full animate-pulse rounded-xl bg-slate-100" /> });
@@ -19,11 +20,12 @@ type Props = {
   readOnly?: boolean;
   sig?: string | null;
   notes?: { text: string; version: number };
+  photosKey?: number;
 };
 
-type Tab = "timeline" | "map" | "costs" | "notes";
+type Tab = "timeline" | "map" | "costs" | "notes" | "scrapbook";
 
-export default function Canvas({ tripId, envelope, onChange, readOnly, sig, notes }: Props) {
+export default function Canvas({ tripId, envelope, onChange, readOnly, sig, notes, photosKey = 0 }: Props) {
   const it = envelope.data;
   const cur = it.brief.currency;
   const [dayIndex, setDayIndex] = useState(0);
@@ -165,7 +167,7 @@ export default function Canvas({ tripId, envelope, onChange, readOnly, sig, note
           </p>
         )}
         <nav className="mt-3 flex gap-1" aria-label="Canvas views">
-          {(["timeline", "map", "costs", "notes"] as Tab[]).map((t) => (
+          {(["timeline", "map", "costs", "notes", ...(readOnly ? [] : ["scrapbook"])] as Tab[]).map((t) => (
             <button key={t} type="button" onClick={() => setTab(t)} aria-current={tab === t}
               className={`rounded-lg px-3 py-1.5 text-sm capitalize ${tab === t ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}>
               {t}
@@ -186,7 +188,10 @@ export default function Canvas({ tripId, envelope, onChange, readOnly, sig, note
       )}
 
       <div className="min-h-0 flex-1 overflow-auto p-5">
-        {tab === "notes" ? (
+        {tab === "scrapbook" ? (
+          <Scrapbook tripId={tripId} refreshKey={photosKey}
+            places={it.days.flatMap((d) => d.slots.flatMap((sl) => (sl.place ? [{ place_id: sl.place.place_id, name: sl.place.name }] : [])))} />
+        ) : tab === "notes" ? (
           <Notes tripId={tripId} notes={notes ?? { text: "", version: 0 }} readOnly={readOnly} />
         ) : tab === "costs" ? (
           <Costs envelope={envelope} />

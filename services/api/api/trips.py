@@ -154,7 +154,7 @@ async def _member_for(s: Any, trip: Trip, channel: str, user_id: str, name: str)
 async def ingest(d: dict, ev: ChatEvent | VoteEvent) -> None:
     """One webhook event from Telegram / Discord / iMessage. Idempotent on the platform's event id; if handling
     fails, the id is released so the platform's retry gets another go."""
-    if isinstance(ev, ChatEvent) and not ev.text.strip() and not ev.command:
+    if isinstance(ev, ChatEvent) and not ev.text.strip() and not ev.command and not ev.photos:
         return  # e.g. Discord messages without the content intent: nothing to read
     async with d["sessions"]() as s:
         s.add(ProcessedEvent(channel=ev.channel, event_id=ev.event_id))
@@ -202,6 +202,20 @@ async def _handle(d: dict, ev: ChatEvent | VoteEvent) -> None:
         trip_id, member_id = trip.id, member.id
     outbox = Outbox(d, trip)
 
+    if ev.photos:  # into the trip's scrapbook (worker downloads, strips EXIF, places them)
+        for ref in ev.photos[:20]:
+            await d["queue"].enqueue(
+                "import_chat_photo",
+                trip_id=trip_id,
+                member_id=member_id,
+                author=ev.user_name,
+                channel=ev.channel,
+                ref=ref,
+            )
+        n = len(ev.photos[:20])
+        await outbox.say(f"📸 Added {n} photo{'s' if n > 1 else ''} to the trip scrapbook.")
+        if not ev.text.strip() and not ev.command:
+            return
     if ev.command == "help":
         await outbox.say(HELP)
         return

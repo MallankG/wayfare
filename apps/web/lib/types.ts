@@ -175,7 +175,7 @@ export type LiveEvent =
   | { type: "message"; id: number; role: "user" | "assistant"; author: string; text: string }
   | { type: "progress"; step: string; run_id?: string }
   | { type: "done" | "error"; run_id?: string }
-  | { type: "itinerary" | "variants" | "votes" | "member" }
+  | { type: "itinerary" | "variants" | "votes" | "member" | "photos" }
   | { type: "notes"; text: string; version: number; by: string }
   | { type: "presence"; members: { id: string; name: string }[] }
   | { type: "typing"; member_id: string; name: string };
@@ -200,3 +200,27 @@ export type RunEvent =
   | { type: "itinerary"; itinerary_id: string; version: number }
   | { type: "done" }
   | { type: "error"; text: string };
+
+export type PhotoCard = {
+  id: string;
+  by: string;
+  mine: boolean;
+  caption: string;
+  taken_at: string | null;
+  status: "processing" | "ready" | "failed";
+  error?: string | null;
+  thumb: string | null;
+  url: string | null;
+};
+
+export type ScrapbookPlace = {
+  key: string;
+  place_id: string | null;
+  name: string;
+  lat: number;
+  lng: number;
+  photos: PhotoCard[];
+  model: { url: string; lat: number; lng: number; title: string; attribution: string } | null;
+};
+
+export type Scrapbook = { places: ScrapbookPlace[]; unplaced: PhotoCard[]; pending: PhotoCard[] };

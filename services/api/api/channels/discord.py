@@ -3,12 +3,14 @@ outbound uses the REST API: messages, edits, native polls and file uploads."""
 
 import json
 from typing import Any
+from urllib.parse import urlparse
 
 import httpx
 
-from api.channels import ChatEvent, Outbound, VoteEvent, parse_command
+from api.channels import ChatEvent, Outbound, VoteEvent, capped_download, parse_command
 
 API = "https://discord.com/api/v10"
+DISCORD_CDN = {"cdn.discordapp.com", "media.discordapp.net"}
 
 
 class Discord:
@@ -41,7 +43,15 @@ class Discord:
             rest if command else body.get("content", ""),
             addressed=bool(body.get("mentioned") or body.get("is_dm") or command),
             command=command,
+            photos=[
+                a["url"] for a in body.get("attachments", []) if str(a.get("content_type", "")).startswith("image/")
+            ],
         )
+
+    async def fetch_photo(self, ref: str) -> bytes:
+        if urlparse(ref).hostname not in DISCORD_CDN:
+            raise ValueError("not a Discord attachment URL")
+        return await capped_download(self.client, ref)
 
     async def _req(self, method: str, path: str, **kw: Any) -> dict:
         r = await self.client.request(method, f"{API}{path}", headers=self.headers, **kw)

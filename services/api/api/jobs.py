@@ -14,13 +14,19 @@ from agents.schemas import Itinerary
 from sqlalchemy import select
 
 from api.channels import Outbound
-from api.db import ItineraryRow, ItineraryVersion, Member, Message, Poll, Run, Trip
+from api.db import ItineraryRow, ItineraryVersion, LandmarkModel, Member, Message, Photo, Poll, Run, Trip, new_id
+from api.photos import MAX_BYTES, BadImage, find_landmark_model, model_credit, place_photo, process
 
 log = logging.getLogger(__name__)
 
 
 def share_sig(secret: str, trip_id: str) -> str:
     return hmac.new(secret.encode(), trip_id.encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def scrapbook_sig(secret: str, trip_id: str) -> str:
+    """Only for the PDF renderer: scrapbooks are private, so the public share signature doesn't open them."""
+    return share_sig(secret, f"scrapbook:{trip_id}")
 
 
 def share_url(settings: Any, trip_id: str) -> str:
@@ -359,3 +365,130 @@ async def playwright_pdf(url: str) -> bytes:
             )
         finally:
             await browser.close()
+
+
+# ---------------------------------------------------------------- scrapbook
+
+
+async def process_photo(ctx: dict, photo_id: str) -> None:
+    """Uploaded original → EXIF-free display + thumbnail copies, matched to the stop it was taken at."""
+
+    sessions, storage = ctx["sessions"], ctx["storage"]
+    async with sessions() as s:
+        photo = await s.get(Photo, photo_id)
+        if photo is None:
+            return
+        trip = await s.get(Trip, photo.trip_id)
+        row = await active_itinerary(s, trip)
+    it = Itinerary.model_validate(row.data) if row else None
+    try:
+        info = process(await storage.get(photo.original_key))
+        base = photo.original_key.rsplit("/", 1)[0]
+        await storage.put(f"{base}/display.webp", info.display, "image/webp")
+        await storage.put(f"{base}/thumb.webp", info.thumb, "image/webp")
+        spot = place_photo(info.lat, info.lng, info.taken_at, it)
+    except Exception as e:  # a photo must never stay "processing": report it as failed
+        if not isinstance(e, BadImage):
+            log.exception("photo %s failed", photo_id)
+        async with sessions() as s:
+            p = await s.get(Photo, photo_id)
+            p.status, p.error = "failed", str(e) if isinstance(e, BadImage) else "couldn't process this photo"
+            await s.commit()
+        await storage.delete(photo.original_key)
+        await emit(ctx, photo.trip_id, None, {"type": "photos"})
+        return
+    await storage.delete(photo.original_key)  # served copies exist; the original (exact GPS, device) isn't kept
+    async with sessions() as s:
+        p = await s.get(Photo, photo_id)
+        p.status, p.display_key, p.thumb_key, p.taken_at = (
+            "ready",
+            f"{base}/display.webp",
+            f"{base}/thumb.webp",
+            info.taken_at,
+        )
+        p.lat, p.lng, p.place_id, p.place_name, p.slot_id, p.placed_by = (
+            spot.lat,
+            spot.lng,
+            spot.place_id,
+            spot.place_name,
+            spot.slot_id,
+            spot.placed_by,
+        )
+        await s.commit()
+    if spot.lat is not None and spot.lng is not None:  # matched stop, or a landmark off the plan (keyed by location)
+        await ensure_landmark(ctx, spot.place_id or group_key(spot.lat, spot.lng), spot.lat, spot.lng)
+    await emit(ctx, photo.trip_id, None, {"type": "photos"})
+
+
+def group_key(lat: float, lng: float) -> str:
+    """Photos without a matched stop are grouped (and get landmark models) by ~100 m cell."""
+    return f"{lat:.3f},{lng:.3f}"
+
+
+async def ensure_landmark(ctx: dict, place_id: str, lat: float, lng: float) -> None:
+    """Look up (once per place) a 3D model for this landmark and keep a copy, so the map never hits 3dmr.eu."""
+
+    async with ctx["sessions"]() as s:
+        if await s.get(LandmarkModel, place_id):
+            return
+    try:
+        found = await find_landmark_model(ctx["web"], lat, lng)
+    except Exception:
+        log.exception("3dmr lookup failed")  # try again next time a photo lands here
+        return
+    model = LandmarkModel(place_id=place_id, source="none")
+    if found:
+        info, glb = found
+        key = f"landmarks/3dmr-{info['id']}.glb"
+        await ctx["storage"].put(key, glb, "model/gltf-binary")
+        model = LandmarkModel(
+            place_id=place_id,
+            source="3dmr",
+            model_id=str(info["id"]),
+            storage_key=key,
+            title=info.get("title"),
+            lat=info.get("lat"),
+            lng=info.get("lon"),
+            attribution=model_credit(info),
+        )
+    async with ctx["sessions"]() as s:
+        await s.merge(model)
+        await s.commit()
+
+
+async def import_chat_photo(ctx: dict, trip_id: str, member_id: str, author: str, channel: str, ref: str) -> None:
+    """A photo sent to the bot in a chat app goes into the trip's scrapbook."""
+
+    adapter = ctx.get("channels", {}).get(channel)
+    if adapter is None:
+        return
+    try:
+        data = await adapter.fetch_photo(ref)
+    except Exception:
+        log.exception("couldn't download %s photo", channel)
+        return
+    if len(data) > MAX_BYTES:
+        return
+    photo_id = new_id()
+    photo = Photo(
+        id=photo_id,
+        trip_id=trip_id,
+        member_id=member_id,
+        author=author,
+        original_key=f"trips/{trip_id}/photos/{photo_id}/original",
+    )
+    await ctx["storage"].put(photo.original_key, data, "application/octet-stream")
+    async with ctx["sessions"]() as s:
+        s.add(photo)
+        await s.commit()
+    await process_photo(ctx, photo.id)
+
+
+async def landmark_for(ctx: dict, place_id: str, lat: float, lng: float) -> None:
+    await ensure_landmark(ctx, place_id, lat, lng)
+
+
+async def render_scrapbook_pdf(ctx: dict, trip_id: str) -> bytes:
+    settings = ctx["settings"]
+    url = f"{settings.web_url}/print/{trip_id}/scrapbook?psig={scrapbook_sig(settings.share_secret, trip_id)}"
+    return await ctx["render_pdf"](url)

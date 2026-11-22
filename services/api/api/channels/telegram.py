@@ -8,7 +8,7 @@ from typing import Any
 
 import httpx
 
-from api.channels import ChatEvent, Outbound, VoteEvent, parse_command
+from api.channels import ChatEvent, Outbound, VoteEvent, capped_download, parse_command
 
 
 class Telegram:
@@ -39,10 +39,11 @@ class Telegram:
                 addressed=True,
             )
         msg = update.get("message")
-        if not msg or "text" not in msg or msg.get("from", {}).get("is_bot"):
+        if not msg or msg.get("from", {}).get("is_bot") or not ("text" in msg or "photo" in msg):
             return None
         chat = msg["chat"]
-        text = msg["text"]
+        text = msg.get("text") or msg.get("caption") or ""
+        photos = [max(msg["photo"], key=lambda p: p.get("file_size", 0))["file_id"]] if msg.get("photo") else []
         command, rest = parse_command(text, self.username)
         mention = f"@{self.username}".lower()
         replied_to_bot = (msg.get("reply_to_message") or {}).get("from", {}).get(
@@ -56,9 +57,10 @@ class Telegram:
             str(chat["id"]),
             str(msg["from"]["id"]),
             _name(msg["from"]),
-            clean or text,
+            clean,
             addressed=addressed,
             command=command,
+            photos=photos,
         )
 
     # ---- outbound
@@ -75,6 +77,12 @@ class Telegram:
             }
         res = await self._call("sendMessage", json=body)
         return str(res.get("message_id")) if res else None
+
+    async def fetch_photo(self, ref: str) -> bytes:
+        path = (await self._call("getFile", json={"file_id": ref})).get("file_path")
+        if not path:
+            raise ValueError("telegram returned no file path")
+        return await capped_download(self.client, f"{self.base.replace('/bot', '/file/bot')}/{path}")
 
     async def answer_callback(self, query_id: str) -> None:
         with contextlib.suppress(httpx.HTTPError):  # cosmetic only

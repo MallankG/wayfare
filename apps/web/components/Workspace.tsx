@@ -99,7 +99,7 @@ export default function Workspace({ shared = false }: { shared?: boolean }) {
               onChanged={load} />
           ) : view.itinerary ? (
             <Canvas tripId={id} envelope={view.itinerary} onChange={setEnvelope} readOnly={readOnly}
-              sig={shared ? sig : null} notes={view.notes} />
+              sig={shared ? sig : null} notes={view.notes} photosKey={room.photosKey} />
           ) : (
             <div className="h-full overflow-auto bg-slate-50 p-8">
               <div className="mx-auto mb-8 max-w-xl text-center text-sm text-slate-500">

@@ -1,4 +1,4 @@
-import type { ItineraryEnvelope, PatchOp, PlaceRef, TripView } from "./types";
+import type { ItineraryEnvelope, PatchOp, PlaceRef, Scrapbook, TripView } from "./types";
 
 export const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -87,6 +87,38 @@ export async function downloadPdf(tripId: string, sig?: string | null) {
   const a = document.createElement("a");
   a.href = url;
   a.download = `wayfare-${tripId.slice(0, 8)}.pdf`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export const getScrapbook = (tripId: string) => call<Scrapbook>(`/trips/${tripId}/scrapbook`, { tripId });
+
+export async function uploadPhotos(tripId: string, files: File[]) {
+  const form = new FormData();
+  files.forEach((f) => form.append("files", f));
+  const key = getKey(tripId);
+  const res = await fetch(`${API}/trips/${tripId}/photos`, { method: "POST", body: form, headers: key ? { "X-Trip-Key": key } : {} });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new ApiError(res.status, body.detail ?? "Upload failed");
+  }
+  return res.json() as Promise<{ photo_ids: string[] }>;
+}
+
+export const editPhoto = (tripId: string, id: string, patch: { caption?: string; place_id?: string; lat?: number; lng?: number }) =>
+  call<unknown>(`/trips/${tripId}/photos/${id}`, { method: "PATCH", body: JSON.stringify(patch), tripId });
+
+export const deletePhoto = (tripId: string, id: string) =>
+  call<unknown>(`/trips/${tripId}/photos/${id}`, { method: "DELETE", tripId });
+
+export async function downloadScrapbookPdf(tripId: string) {
+  const key = getKey(tripId);
+  const res = await fetch(`${API}/trips/${tripId}/scrapbook.pdf`, { headers: key ? { "X-Trip-Key": key } : {} });
+  if (!res.ok) throw new ApiError(res.status, "Scrapbook PDF failed");
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `wayfare-scrapbook-${tripId.slice(0, 8)}.pdf`;
   a.click();
   URL.revokeObjectURL(url);
 }

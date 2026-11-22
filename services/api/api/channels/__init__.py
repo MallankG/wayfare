@@ -17,6 +17,7 @@ class ChatEvent:
     text: str
     addressed: bool  # mentioned / command / DM / button: Wayfare should answer
     command: str | None = None  # "plan", "newtrip", "export", "status", "help", "prefs", "refine"
+    photos: list[str] = field(default_factory=list)  # platform refs the adapter's fetch_photo() can download
 
 
 @dataclass
@@ -42,6 +43,7 @@ class Adapter(Protocol):
     async def edit(self, chat_id: str, message_id: str, text: str) -> None: ...
     async def poll(self, chat_id: str, question: str, options: list[str]) -> str | None: ...
     async def send_document(self, chat_id: str, filename: str, data: bytes, caption: str) -> None: ...
+    async def fetch_photo(self, ref: str) -> bytes: ...
 
 
 COMMANDS = {"plan", "newtrip", "export", "status", "help", "prefs", "refine"}  # "vote" is internal (iMessage digits)
@@ -80,3 +82,20 @@ def build_channels(settings: Any) -> dict[str, Any]:
     if settings.bluebubbles_url and settings.bluebubbles_password:
         out["imessage"] = IMessage(settings.bluebubbles_url, settings.bluebubbles_password)
     return out
+
+
+PHOTO_LIMIT = 25 * 1024 * 1024
+
+
+async def capped_download(client: Any, url: str, params: dict | None = None, limit: int = PHOTO_LIMIT) -> bytes:
+    """Stream a download and stop at `limit` bytes, so one huge attachment can't take the worker's memory."""
+    async with client.stream("GET", url, params=params) as r:
+        r.raise_for_status()
+        if int(r.headers.get("content-length") or 0) > limit:
+            raise ValueError("photo is larger than 25 MB")
+        data = bytearray()
+        async for chunk in r.aiter_bytes():
+            data += chunk
+            if len(data) > limit:
+                raise ValueError("photo is larger than 25 MB")
+    return bytes(data)

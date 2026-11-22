@@ -5,6 +5,7 @@ message); a share signature (`?sig=`) is read-only. Chat apps come in through si
 """
 
 import asyncio
+import hashlib
 import hmac
 import json
 import logging
@@ -20,7 +21,18 @@ from typing import Annotated, Any, Literal
 from agents.cli import load_dotenv
 from agents.patch import PatchError, PatchOp, apply_op
 from agents.schemas import Itinerary
-from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response, WebSocket, WebSocketDisconnect
+from fastapi import (
+    Depends,
+    FastAPI,
+    Header,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+    UploadFile,
+    WebSocket,
+    WebSocketDisconnect,
+)
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
@@ -31,8 +43,10 @@ from api.db import (
     Export,
     ItineraryRow,
     ItineraryVersion,
+    LandmarkModel,
     Member,
     Message,
+    Photo,
     Settings,
     Trip,
     create_schema,
@@ -40,7 +54,9 @@ from api.db import (
     new_id,
 )
 from api.events import TERMINAL, ArqQueue, RedisEventLog
-from api.jobs import active_itinerary, emit, save_version, share_sig
+from api.jobs import active_itinerary, emit, group_key, save_version, scrapbook_sig, share_sig
+from api.photos import MAX_BYTES as PHOTO_MAX_BYTES
+from api.photos import TYPES as PHOTO_TYPES
 from api.trips import (
     MAX_MEMBERS,
     active_run,
@@ -75,12 +91,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     from arq.connections import RedisSettings
 
     from api.live import RedisBroadcaster
+    from api.storage import Storage
 
     settings = Settings()
     engine, sessions = make_engine(settings.database_url)
     await create_schema(engine)
     pool = await create_pool(RedisSettings.from_dsn(settings.redis_url))
     tools = Tools()
+    storage = Storage()
+    await storage.ensure_bucket()
     app.state.deps = {
         "settings": settings,
         "sessions": sessions,
@@ -89,6 +108,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         "queue": ArqQueue(pool),
         "tools": tools,
         "channels": build_channels(settings),
+        "storage": storage,
     }
     try:
         yield
@@ -612,3 +632,237 @@ async def discord_webhook(
 async def imessage_webhook(secret: str, request: Request, d: Deps) -> dict:
     _check(d["settings"].imessage_secret, secret)  # BlueBubbles can't sign requests: the secret is in the URL path
     return await _ingest(d, "imessage", await request.json())
+
+
+# ---------------------------------------------------------------- scrapbook
+
+MAX_PHOTOS_PER_UPLOAD = 20
+
+
+@app.post("/trips/{trip_id}/photos", status_code=202)
+async def upload_photos(trip_id: str, d: Deps, files: list[UploadFile], key: KeyHeader = None) -> dict:
+    """Photos go through the API (not presigned PUTs) so any free S3-compatible store works without CORS setup."""
+    member = await require_member(trip_id, d, key)
+    if not 1 <= len(files) <= MAX_PHOTOS_PER_UPLOAD:
+        raise HTTPException(422, f"send 1-{MAX_PHOTOS_PER_UPLOAD} photos at a time")
+    ids = []
+    for f in files:
+        heic = (f.filename or "").lower().endswith((".heic", ".heif"))  # browsers often send no type for these
+        if (f.content_type or "") not in PHOTO_TYPES and not heic:
+            raise HTTPException(415, f"{f.filename}: only JPEG, PNG, WebP or HEIC photos")
+        data = await f.read(PHOTO_MAX_BYTES + 1)
+        if len(data) > PHOTO_MAX_BYTES:
+            raise HTTPException(413, f"{f.filename} is larger than 25 MB")
+        photo_id = new_id()
+        photo = Photo(
+            id=photo_id,
+            trip_id=trip_id,
+            member_id=member.id,
+            author=member.display_name,
+            original_key=f"trips/{trip_id}/photos/{photo_id}/original",
+        )
+        await d["storage"].put(photo.original_key, data, f.content_type or "application/octet-stream")
+        async with d["sessions"]() as s:
+            s.add(photo)
+            await s.commit()
+        await d["queue"].enqueue("process_photo", photo_id=photo_id)
+        ids.append(photo_id)
+    await emit(d, trip_id, None, {"type": "photos"})
+    return {"photo_ids": ids}
+
+
+@app.get("/trips/{trip_id}/scrapbook")
+async def scrapbook(trip_id: str, d: Deps, key: KeyHeader = None, psig: str | None = None) -> dict:
+    """Photos grouped by place for the 3D map, plus the unplaced tray. Private to the trip's members
+    (and to the PDF renderer, which carries a scrapbook-only signature)."""
+    if psig and hmac.compare_digest(psig, scrapbook_sig(d["settings"].share_secret, trip_id)):
+        member = Member(id="renderer", trip_id=trip_id, display_name="", role="member")
+    else:
+        member = await require_member(trip_id, d, key)
+    storage = d["storage"]
+    async with d["sessions"]() as s:
+        photos = (
+            (await s.execute(select(Photo).where(Photo.trip_id == trip_id).order_by(Photo.taken_at, Photo.created_at)))
+            .scalars()
+            .all()
+        )
+        place_ids = {p.place_id or group_key(p.lat, p.lng) for p in photos if p.lat is not None and p.lng is not None}
+        models = (
+            {
+                m.place_id: m
+                for m in (
+                    await s.execute(
+                        select(LandmarkModel).where(
+                            LandmarkModel.place_id.in_(place_ids), LandmarkModel.source == "3dmr"
+                        )
+                    )
+                ).scalars()
+            }
+            if place_ids
+            else {}
+        )
+
+    def card(p: Photo) -> dict:
+        return {
+            "id": p.id,
+            "by": p.author,
+            "mine": p.member_id == member.id,
+            "caption": p.caption,
+            "taken_at": p.taken_at,
+            "status": p.status,
+            "error": p.error,
+            "thumb": storage.url(p.thumb_key) if p.thumb_key else None,
+            "url": storage.url(p.display_key) if p.display_key else None,
+        }
+
+    places: dict[str, dict] = {}
+    unplaced, pending = [], []
+    for p in photos:
+        if p.status != "ready":
+            pending.append(card(p))
+            continue
+        if p.lat is None or p.lng is None:
+            unplaced.append(card(p))
+            continue
+        group = p.place_id or group_key(p.lat, p.lng)
+        if group not in places:
+            m = models.get(group)
+            places[group] = {
+                "key": group,
+                "place_id": p.place_id,
+                "name": p.place_name or (m.title if m and m.title else "Pinned photo"),
+                "lat": p.lat,
+                "lng": p.lng,
+                "photos": [],
+                "model": {
+                    "url": f"/landmarks/{m.model_id}.glb",
+                    "lat": m.lat,
+                    "lng": m.lng,
+                    "title": m.title,
+                    "attribution": m.attribution,
+                }
+                if m
+                else None,
+            }
+        places[group]["photos"].append(card(p))
+    return {"places": list(places.values()), "unplaced": unplaced, "pending": pending}
+
+
+class PhotoEdit(BaseModel):
+    caption: str | None = Field(None, max_length=500)
+    lat: float | None = Field(None, ge=-90, le=90)
+    lng: float | None = Field(None, ge=-180, le=180)
+    place_id: str | None = Field(None, max_length=64)
+
+
+async def _own_photo(d: dict, trip_id: str, photo_id: str, member: Member) -> Photo:
+    async with d["sessions"]() as s:
+        photo = await s.get(Photo, photo_id)
+    if photo is None or photo.trip_id != trip_id:
+        raise HTTPException(404, "no such photo")
+    if photo.member_id != member.id and member.role != "organiser":
+        raise HTTPException(403, "only whoever added the photo (or the organiser) can change it")
+    return photo
+
+
+@app.patch("/trips/{trip_id}/photos/{photo_id}")
+async def edit_photo(trip_id: str, photo_id: str, body: PhotoEdit, d: Deps, key: KeyHeader = None) -> dict:
+    """Caption, or a manual pin: onto one of the trip's places (snaps to it) or onto a map spot."""
+    member = await require_member(trip_id, d, key)
+    await _own_photo(d, trip_id, photo_id, member)
+    known = None
+    if body.place_id:
+        async with d["sessions"]() as s:
+            trip = await s.get(Trip, trip_id)
+            row = await active_itinerary(s, trip) if trip else None
+        it = Itinerary.model_validate(row.data) if row else None
+        pool = [sl.place for day in (it.days if it else []) for sl in day.slots if sl.place]
+        pool += [p for ps in (it.context.candidates.values() if it and it.context else []) for p in ps]
+        known = next((p for p in pool if p.place_id == body.place_id), None)
+        if known is None:
+            raise HTTPException(422, "that place isn't part of this trip")
+    async with d["sessions"]() as s:
+        p = await s.get(Photo, photo_id)
+        assert p
+        if body.caption is not None:
+            p.caption = body.caption.strip()
+        if known:
+            p.lat, p.lng, p.place_id, p.place_name, p.placed_by = (
+                known.lat,
+                known.lng,
+                known.place_id,
+                known.name,
+                "manual",
+            )
+        elif body.lat is not None and body.lng is not None:
+            p.lat, p.lng, p.place_id, p.place_name, p.placed_by = (
+                round(body.lat, 4),
+                round(body.lng, 4),
+                None,
+                None,
+                "manual",
+            )
+        await s.commit()
+    if known:
+        await d["queue"].enqueue("landmark_for", place_id=known.place_id, lat=known.lat, lng=known.lng)
+    await emit(d, trip_id, None, {"type": "photos"})
+    return {"ok": True}
+
+
+@app.delete("/trips/{trip_id}/photos/{photo_id}")
+async def delete_photo(trip_id: str, photo_id: str, d: Deps, key: KeyHeader = None) -> dict:
+    member = await require_member(trip_id, d, key)
+    photo = await _own_photo(d, trip_id, photo_id, member)
+    await d["storage"].delete(photo.original_key, photo.display_key or "", photo.thumb_key or "")
+    async with d["sessions"]() as s:
+        await s.delete(await s.get(Photo, photo_id))
+        await s.commit()
+    await emit(d, trip_id, None, {"type": "photos"})
+    return {"ok": True}
+
+
+@app.get("/landmarks/{model_id}.glb")
+async def landmark_model(model_id: str, d: Deps) -> Response:
+    """Openly licensed 3DMR models, served from our copy (no CORS setup on the bucket, no load on 3dmr.eu)."""
+    if not model_id.isdigit():
+        raise HTTPException(404, "no such model")
+    try:
+        data = await d["storage"].get(f"landmarks/3dmr-{model_id}.glb")
+    except Exception as e:
+        raise HTTPException(404, "no such model") from e
+    return Response(data, media_type="model/gltf-binary", headers={"Cache-Control": "public, max-age=604800"})
+
+
+# shortcut: per-instance cache, a handful of trips' PDFs in memory; move to object storage when scaling out (M5).
+_scrapbook_pdfs: dict[str, tuple[str, bytes]] = {}
+_render_locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
+
+
+@app.get("/trips/{trip_id}/scrapbook.pdf")
+async def scrapbook_pdf(trip_id: str, d: Deps, key: KeyHeader = None) -> Response:
+    await require_member(trip_id, d, key)
+    async with d["sessions"]() as s:
+        rows = (
+            await s.execute(
+                select(Photo.id, Photo.caption, Photo.place_id, Photo.status)
+                .where(Photo.trip_id == trip_id)
+                .order_by(Photo.id)
+            )
+        ).all()
+    fingerprint = hashlib.sha256(json.dumps([list(r) for r in rows]).encode()).hexdigest()
+    cached = _scrapbook_pdfs.get(trip_id)
+    if cached and cached[0] == fingerprint:
+        data = cached[1]
+    else:
+        async with _render_locks[trip_id]:  # one render per trip at a time; repeat clicks wait for it
+            cached = _scrapbook_pdfs.get(trip_id)
+            if cached and cached[0] == fingerprint:
+                data = cached[1]
+            else:
+                data = await d["queue"].call("render_scrapbook_pdf", 120, trip_id=trip_id)
+                _scrapbook_pdfs[trip_id] = (fingerprint, data)
+    return Response(
+        data,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="wayfare-scrapbook-{trip_id[:8]}.pdf"'},
+    )

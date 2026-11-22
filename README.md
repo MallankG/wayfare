@@ -18,7 +18,7 @@ Multi-agent travel planner you chat with: on the web, or by adding it to a **Tel
 
 ```bash
 cp .env.example .env              # GROQ_API_KEY for chat; WAYFARE_CONTACT for OSM services
-docker compose up -d              # Postgres + Redis
+docker compose up -d              # Postgres, Redis, SeaweedFS (S3-compatible photo storage)
 cd services/api && uv sync && uv run playwright install chromium
 uv run uvicorn api.main:app --port 8000        # API
 uv run arq api.worker.WorkerSettings           # worker (another terminal): chat turns, PDF export
@@ -43,5 +43,19 @@ Checks: `uv run pytest` in `services/agents` and `services/api` (offline, no key
 - [x] **M1 Core planner**: LangGraph agents on open data (OSM, Valhalla, Transitous, Wikidata, Open-Meteo), Duffel/LiteAPI with estimate fallbacks, deterministic scheduler + validator with a fix loop, CLI, evals
 - [x] **M2 API + web**: FastAPI + Postgres + arq worker, SSE progress, Concierge chat (ask / answer / plan / refine), Claude-style canvas with versioned patch ops and undo, day route maps in 2D/3D (MapLibre + OpenStreetMap), share links, PDF export
 - [x] **M3 Groups**: web rooms (join by code, live chat, presence, typing, shared notes), group aggregator with hard-constraint merge and parallel variant planning (LangGraph `Send`), voting (majority wins, organiser can pick), Telegram / Discord / iMessage adapters with polls, progress edits and `/export` PDFs
-- [ ] M4 3D scrapbook
+- [x] **M4 3D scrapbook**: photo uploads (web and chat apps), EXIF location/time, EXIF-free copies, auto-matching to the stop each photo was taken at, a 3D OpenStreetMap map with terrain and openly licensed landmark models (3dmr.eu), gallery popups, manual pinning, trip replay, scrapbook PDF
 - [ ] M5 Hardening + deploy
+
+## Runs on free services only
+
+| Need | Service | Free tier |
+|---|---|---|
+| LLM | Groq (`gpt-oss-120b`, `gpt-oss-20b`) | Free tier, rate-limited |
+| Maps, places, geocoding | OpenStreetMap: OpenFreeMap tiles, Overpass, Photon, Wikidata | Free public services (fair use) |
+| Routing / transit | Valhalla (FOSSGIS), Transitous | Free (Transitous: open-source, non-commercial) |
+| Terrain / 3D models | Mapterhorn DEM, OSM 3D Model Repository | Free |
+| Weather / FX | Open-Meteo, Frankfurter | Free |
+| Flights / hotels (optional) | Duffel test mode, LiteAPI sandbox; estimates otherwise | Free |
+| Photo storage | SeaweedFS locally; Supabase Storage (1 GB) or Backblaze B2 (10 GB) via the S3 API | Free |
+| Chat apps | Telegram, Discord bots; BlueBubbles (self-hosted on a Mac) | Free |
+| Database / queue | Postgres + Redis (Docker locally; free hosted tiers chosen in M5) | Free |

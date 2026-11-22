@@ -148,6 +148,45 @@ class ProcessedEvent(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
+class Photo(Base):
+    """A scrapbook photo. Served only as re-encoded copies (EXIF stripped); its position is kept at place level."""
+
+    __tablename__ = "photos"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    trip_id: Mapped[str] = mapped_column(ForeignKey("trips.id", ondelete="CASCADE"), index=True)
+    member_id: Mapped[str | None] = mapped_column(ForeignKey("members.id", ondelete="SET NULL"))
+    author: Mapped[str] = mapped_column(String(80), default="")
+    status: Mapped[str] = mapped_column(String(16), default="processing")  # processing | ready | failed
+    error: Mapped[str | None] = mapped_column(Text)
+    original_key: Mapped[str] = mapped_column(String(200))
+    display_key: Mapped[str | None] = mapped_column(String(200))
+    thumb_key: Mapped[str | None] = mapped_column(String(200))
+    taken_at: Mapped[datetime | None] = mapped_column(DateTime)  # camera-local time, as in EXIF
+    lat: Mapped[float | None] = mapped_column()
+    lng: Mapped[float | None] = mapped_column()
+    place_id: Mapped[str | None] = mapped_column(String(64))
+    place_name: Mapped[str | None] = mapped_column(String(200))
+    slot_id: Mapped[str | None] = mapped_column(String(120))
+    placed_by: Mapped[str] = mapped_column(String(16), default="none")  # match | exif | manual | none
+    caption: Mapped[str] = mapped_column(String(500), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class LandmarkModel(Base):
+    """A 3D model for a place, from the OSM 3D Model Repository. source="none" caches a miss."""
+
+    __tablename__ = "landmark_models"
+    place_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    source: Mapped[str] = mapped_column(String(16))  # 3dmr | none
+    model_id: Mapped[str | None] = mapped_column(String(40))
+    storage_key: Mapped[str | None] = mapped_column(String(200))
+    title: Mapped[str | None] = mapped_column(String(200))
+    lat: Mapped[float | None] = mapped_column()
+    lng: Mapped[float | None] = mapped_column()
+    attribution: Mapped[str | None] = mapped_column(String(300))
+    checked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
 class Export(Base):
     __tablename__ = "exports"
     itinerary_id: Mapped[str] = mapped_column(ForeignKey("itineraries.id", ondelete="CASCADE"), primary_key=True)

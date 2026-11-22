@@ -510,6 +510,15 @@ docker-compose.yml        postgres, redis, api, worker
 - **Auth before accounts:** a per-trip edit key (hashed at rest, sent as `X-Trip-Key`, handed between browsers via the
   URL fragment) and HMAC-signed read-only share links. Real accounts arrive with rooms in M3.
 
+- **M4 photo uploads go through the API** (multipart, 25 MB cap) instead of presigned browser PUTs: free
+  S3-compatible stores differ in CORS support, and proxying works on all of them. Photos are served via short-lived
+  signed URLs; landmark models are served by the API from its own copy.
+- **Landmark models come from the OSM 3D Model Repository** (tiers 2 and 4 of §6.6). Curated models and OSM2World
+  generation are not built yet; places without a 3DMR model show OpenStreetMap's extruded buildings. Lookups also run
+  for photos taken off the planned route (keyed by ~100 m cell).
+- **"My travel map" across trips** needs user accounts and is deferred with them.
+- **Everything runs on free services** (see the README table); paid providers stay optional with free fallbacks.
+
 ## 14. Risks
 
 | Risk | Mitigation |

@@ -12,6 +12,10 @@ dependencies = [
     "arq>=0.28",
     "redis>=5.0",
     "playwright>=1.65",
+    "boto3>=1.44.9",
+    "pillow>=13.0.0",
+    "pillow-heif>=1.8.1",
+    "python-multipart>=0.0.34",
 ]
 
 [dependency-groups]

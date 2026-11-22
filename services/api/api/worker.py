@@ -4,6 +4,7 @@ import logging
 from pathlib import Path
 from typing import Any
 
+import httpx
 from agents.cli import load_dotenv
 from agents.llm import GroqLLM, LLMError
 from agents.tools import Tools
@@ -12,8 +13,18 @@ from arq.connections import RedisSettings
 from api.channels import build_channels
 from api.db import Settings, create_schema, make_engine
 from api.events import ArqQueue, RedisEventLog
-from api.jobs import chat_turn, export_to_chat, playwright_pdf, render_pdf
+from api.jobs import (
+    chat_turn,
+    export_to_chat,
+    import_chat_photo,
+    landmark_for,
+    playwright_pdf,
+    process_photo,
+    render_pdf,
+    render_scrapbook_pdf,
+)
 from api.live import RedisBroadcaster
+from api.storage import Storage
 
 logging.basicConfig(level=logging.INFO)
 
@@ -23,6 +34,8 @@ async def startup(ctx: dict[str, Any]) -> None:
     engine, sessions = make_engine(settings.database_url)
     await create_schema(engine)
     tools = Tools()
+    storage = Storage()
+    await storage.ensure_bucket()
     try:
         llm = GroqLLM(tools.s)
     except LLMError as e:  # still serve PDF jobs; chat turns explain what's missing
@@ -39,10 +52,14 @@ async def startup(ctx: dict[str, Any]) -> None:
         tools=tools,
         llm=llm,
         render_pdf=playwright_pdf,
+        storage=storage,
+        web=httpx.AsyncClient(timeout=60, headers={"User-Agent": tools.s.user_agent}, follow_redirects=True),
     )
 
 
 async def shutdown(ctx: dict[str, Any]) -> None:
+    if "web" in ctx:
+        await ctx["web"].aclose()
     if "tools" in ctx:
         await ctx["tools"].aclose()
     if "engine" in ctx:
@@ -53,7 +70,15 @@ load_dotenv(Path(__file__).resolve().parents[3] / ".env")  # repo-root .env in d
 
 
 class WorkerSettings:
-    functions = [chat_turn, render_pdf, export_to_chat]
+    functions = [
+        chat_turn,
+        render_pdf,
+        export_to_chat,
+        process_photo,
+        import_chat_photo,
+        landmark_for,
+        render_scrapbook_pdf,
+    ]
     on_startup = startup
     on_shutdown = shutdown
     redis_settings = RedisSettings.from_dsn(Settings().redis_url)
