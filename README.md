@@ -59,28 +59,19 @@ Checks: `uv run pytest` in `services/agents` and `services/api` (offline, no key
 | Terrain / 3D models | Mapterhorn DEM, OSM 3D Model Repository | Free |
 | Weather / FX | Open-Meteo, Frankfurter | Free |
 | Flights / hotels (optional) | Duffel test mode, LiteAPI sandbox; estimates otherwise | Free |
-| Photo storage | SeaweedFS locally; Supabase Storage (1 GB) or Backblaze B2 (10 GB) via the S3 API | Free |
+| Photo storage | SeaweedFS locally; Supabase Storage via the S3 API | 1 GB, 5 GB egress/month |
 | Chat apps | Telegram, Discord bots; BlueBubbles (self-hosted on a Mac) | Free |
-| API + worker | Render free web service (Docker) | 512 MB, sleeps after 15 idle min, 750 h/month |
-| Queue / pub-sub | Render Key Value | 25 MB, no command cap |
-| Database | Neon Postgres | 0.5 GB, 100 CU-hours/month, scales to zero |
+| API + worker | Northflank Sandbox (2 always-on services); fallback: Render free web service | up to $20/month of resources / 512 MB |
+| Queue / pub-sub | Northflank Redis add-on (Render: Key Value) | no command cap |
+| Database | Supabase Postgres (session pooler) | 500 MB; paused after 7 idle days (a workflow pings it) |
 | Web app | Vercel Hobby | Free for non-commercial use |
 | Tracing (optional) | Langfuse Cloud Hobby | 50k units/month |
 | CI | GitHub Actions | 2,000 min/month on private repos |
 
 ## Deploy for free
 
-Step by step, with every account and key: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). In short: Neon (Postgres), Supabase
-Storage or B2 (photos), Render Blueprint from `render.yaml` (API + worker + queue), Vercel (`apps/web`).
+Step by step, with every account and key: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). In short: Supabase (Postgres +
+photo storage), Northflank (API service, worker service, Redis add-on; Render as a no-card fallback), Vercel
+(`apps/web`). `cd services/api && uv run python -m api.setup` migrates the database, creates the bucket and checks
+every connection before you deploy.
 
-What the free tier means in practice:
-
-- The API sleeps after 15 idle minutes and takes about a minute to wake. Telegram retries webhooks, so messages
-  still arrive. The Discord relay only listens while awake. To keep it awake, ping `/health` every 10 minutes
-  from a free uptime monitor; one always-on service (~744 h) fits in Render's 750 free hours. `/health` doesn't
-  touch Postgres, so it doesn't spend Neon hours.
-- PDFs are rendered without the day maps (`PDF_MAPS=0`); they link to the live maps instead. On a host with 1 GB
-  or more, set `PDF_MAPS=1`.
-- Groq's free tier is rate-limited. `LLM_RUNS_PER_HOUR` (default 60) caps chat turns across all users and channels;
-  past it, or when Groq says no, chats get "try again in a few minutes" instead of an error.
-| Database / queue | Postgres + Redis (Docker locally; free hosted tiers chosen in M5) | Free |

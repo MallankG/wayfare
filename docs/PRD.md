@@ -466,7 +466,7 @@ Evals run in CI with provider responses recorded as fixtures (deterministic), pl
 | Agents | LangGraph + `langchain-groq` | Explicit graph, `Send` fan-out, checkpoints, interrupts |
 | LLMs | Groq: `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, Llama Prompt Guard 2 | Open-weight, very fast, cheap; self-hostable |
 | Queue / cache | Redis (Upstash) + arq | Async jobs, pub/sub for progress |
-| DB | Postgres (Neon) + PostGIS | Relational + JSONB + checkpoints + nearest-place queries |
+| DB | Postgres (Supabase) + PostGIS | Relational + JSONB + checkpoints + nearest-place queries |
 | Providers | Duffel (flights), LiteAPI (hotels), Open-Meteo, Frankfurter | Amadeus Self-Service was shut down on 17 Jul 2026 |
 | Geodata | Overture Maps Places + OSM (Overpass), Photon geocoding, Valhalla (walk/drive), Transitous (transit), Wikidata + Wikimedia Commons | Open data end to end (§6.6) |
 | Channels | Telegram Bot API, discord.py, BlueBubbles | |
@@ -518,8 +518,10 @@ docker-compose.yml        postgres, redis, api, worker
   for photos taken off the planned route (keyed by ~100 m cell).
 - **"My travel map" across trips** needs user accounts and is deferred with them.
 - **Everything runs on free services** (see the README table); paid providers stay optional with free fallbacks.
-- **M5 deploy is free-tier:** Render free web service + Key Value instead of Cloud Run (which needs billing) and
-  Upstash (arq's polling exceeds its command quota). API, worker and Discord relay share one 512 MB container.
+- **M5 deploy is free-tier:** Supabase (Postgres + Storage), Northflank Sandbox (API and worker as separate always-on
+  services + Redis add-on), Vercel. Render's free web service is the no-card fallback (no free workers: `ROLE=all` runs
+  API, worker and Discord relay in one 512 MB container). Not Cloud Run (needs billing) or Upstash (arq's polling
+  exceeds its command quota).
   Day maps are left out of server-rendered PDFs on that tier (`PDF_MAPS=0`): WebGL in Chromium needs ~280 MB more.
 - **Rate limits** are per client IP in Redis on every costly route; LLM quota exhaustion is reported to the chat.
 - **Langfuse** traces each agent graph run (session = trip) when its keys are set. Concierge calls outside the graph

@@ -35,7 +35,7 @@ from fastapi import (
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, text
 
 from api.channels import build_channels
 from api.db import (
@@ -113,7 +113,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         "storage": storage,
         "limits": RedisLimiter(pool),
     }
-    worker = start_worker() if os.environ.get("RUN_WORKER") else None
+    worker = start_worker() if os.environ.get("RUN_WORKER", "0") not in ("", "0") else None
     try:
         yield
     finally:
@@ -193,7 +193,17 @@ def member_json(m: Member) -> dict:
 
 @app.get("/health")
 async def health() -> dict:
+    """Liveness. Never touches the database, so uptime pings don't keep it busy."""
     return {"ok": True}
+
+
+@app.get("/health/db", dependencies=[rate("edit")])
+async def health_db(d: Deps) -> dict:
+    """Touches Postgres once. A scheduled ping (see .github/workflows/keepalive.yml) keeps a free Supabase
+    project from being paused after a week without database activity."""
+    async with d["sessions"]() as s:
+        await s.execute(text("SELECT 1"))
+    return {"ok": True, "db": True}
 
 
 # ---------------------------------------------------------------- trips and rooms

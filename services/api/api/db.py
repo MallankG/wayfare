@@ -284,8 +284,10 @@ def make_engine(url: str) -> tuple[AsyncEngine, async_sessionmaker]:
     # scale-to-zero Postgres (Neon) awake, spending its free compute hours. Costs one connect per session.
     if os.environ.get("DB_POOL") == "off":
         engine = create_async_engine(database_url(url), poolclass=NullPool)
-    else:
-        engine = create_async_engine(database_url(url), pool_pre_ping=True)
+    else:  # small pool, recycled: hosted poolers (Supabase Supavisor) close idle clients
+        engine = create_async_engine(
+            database_url(url), pool_pre_ping=True, pool_size=3, max_overflow=5, pool_recycle=300
+        )
     return engine, async_sessionmaker(engine, expire_on_commit=False)
 
 
@@ -315,6 +317,11 @@ async def migrate(engine: AsyncEngine) -> None:
         if tables.has_table("trips") and not tables.has_table("alembic_version"):
             command.stamp(cfg, BASELINE)
         command.upgrade(cfg, "head")
+        if conn.dialect.name == "postgresql":
+            # Supabase serves every public table over its REST API to anyone with the project's anon key. Row-level
+            # security with no policies closes that door; this app connects as the tables' owner, which RLS skips.
+            for table in [*Base.metadata.tables, "alembic_version"]:
+                conn.execute(text(f'ALTER TABLE "{table}" ENABLE ROW LEVEL SECURITY'))
 
     async with engine.begin() as conn:
         await conn.run_sync(run)

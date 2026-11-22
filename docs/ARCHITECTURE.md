@@ -225,24 +225,34 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    GH["GitHub main"] -->|Actions: lint · types · tests · image build<br/>weekly: live evals| RD
-    subgraph RD["Render (free)"]
-        CR["wayfare-api container<br/>FastAPI + arq worker (RUN_WORKER)<br/>+ Discord relay · 512 MB"]
-        KV[("Key Value<br/>queue · events · pub/sub · rate limits")]
+    GH["GitHub main"] -->|Actions: lint · types · tests · image build<br/>weekly evals · keepalive| NF
+    subgraph NF["Northflank Sandbox (always on)"]
+        API["wayfare-api (ROLE=api)<br/>FastAPI + Discord relay"]
+        WK["wayfare-worker (ROLE=worker)<br/>arq: agents, photos, PDFs"]
+        RD[("Redis add-on<br/>queue · events · pub/sub · rate limits")]
+    end
+    subgraph SB["Supabase"]
+        PG[("Postgres via session pooler<br/>Alembic on startup · RLS on every table")]
+        ST[("Storage, S3 API<br/>photos, landmark models")]
     end
     GH --> VC["Vercel Hobby<br/>Next.js web"]
-    CR --> KV
-    CR --> NEON[("Neon Postgres<br/>Alembic on startup")]
-    CR --> S3[("Supabase Storage / B2<br/>S3 API, photos")]
-    CR --> GROQ["Groq free tier"]
-    CR -.->|traces| LF["Langfuse Hobby"]
-    TG["Telegram"] -->|webhook wakes the API| CR
-    MAC["Always-on Mac<br/>BlueBubbles"] -->|webhook| CR
+    API & WK --> RD
+    API & WK --> PG
+    API & WK --> ST
+    WK --> GROQ["Groq free tier"]
+    WK -.->|traces| LF["Langfuse Hobby"]
+    TG["Telegram / Discord / iMessage"] -->|webhooks| API
 ```
 
-Free hosts give one small instance and no background workers, so one container runs the API, the job worker
-(in-process, same event loop) and the Discord relay. They are still separate roles: with paid instances, run
-`uvicorn` and `arq api.worker.WorkerSettings` as separate services and drop `RUN_WORKER`, without changing code.
-The queue uses Render Key Value rather than Upstash because arq polls Redis, which would use up a per-command quota.
-Headless Chromium for PDFs fits in 512 MB without day maps; WebGL maps need about 280 MB more, so `PDF_MAPS=0` on
-the free tier. Room WebSockets run on the API; clients reconnect and replay missed versions after a restart.
+One image, three roles (`ROLE=all|api|worker`). Northflank's free Sandbox runs the API and the worker as separate
+always-on services with a Redis add-on. Render's free tier is the no-card fallback: it has no free background
+workers, so `ROLE=all` runs the worker inside the web service, which sleeps when idle.
+
+Supabase details that shape the code:
+
+- The free direct database host is IPv6-only, so the app connects through the IPv4 session pooler.
+- Every table gets row-level security with no policies, so Supabase's auto-generated REST API can't read them. The
+  app connects as the tables' owner and isn't affected.
+- Free projects pause after a week without database activity; a scheduled workflow calls `/health/db`.
+
+Room WebSockets run on the API; clients reconnect and replay missed versions after a restart.

@@ -1,5 +1,6 @@
-# Render Blueprint: the free deploy of Wayfare's backend. Web app: Vercel (apps/web). Postgres: Neon. Photos: any
-# free S3-compatible store (Supabase Storage / Backblaze B2). See README "Deploy for free".
+# Render Blueprint: the no-card alternative to Northflank (docs/DEPLOYMENT.md). Render has no free background
+# workers, so ROLE=all runs the worker inside the web service, which sleeps after 15 idle minutes.
+# Web app: Vercel (apps/web). Postgres and photos: Supabase.
 services:
   - type: web
     name: wayfare-api
@@ -7,14 +8,16 @@ services:
     plan: free  # 512 MB, sleeps after 15 idle minutes. API + job worker + optional Discord gateway in one container
     dockerContext: ./services
     dockerfilePath: ./services/Dockerfile
-    healthCheckPath: /health  # never touches Postgres, so pings don't spend Neon compute hours
+    healthCheckPath: /health  # never touches Postgres
     autoDeploy: true
     envVars:
+      - key: ROLE  # API + worker in one process (Render has no free workers)
+        value: all
       - key: SHARE_SECRET
         generateValue: true
       - key: REDIS_URL
         fromService: {type: keyvalue, name: wayfare-redis, property: connectionString}
-      - key: DATABASE_URL  # Neon *direct* connection string (not -pooler), as copied; ?sslmode=require is fine
+      - key: DATABASE_URL  # Supabase > Connect > Session pooler string, as copied (IPv4)
         sync: false
       - key: WEB_URL  # https://<your-app>.vercel.app (CORS, share links, PDF rendering)
         sync: false

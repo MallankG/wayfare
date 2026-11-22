@@ -140,8 +140,9 @@ Data that's only needed for a moment gets a short life:
 
 - **Live progress logs:** 15 minutes, long enough for a dropped connection to catch up.
 - **Job results:** 60 seconds; they're read immediately.
-- **Database connections:** none held while idle. Each request opens one and closes it. That costs a few
-  milliseconds, and it saves memory on the server and lets the free database go to sleep.
+- **Database connections:** on the smallest box, none are held while idle. Each request opens one and closes it,
+  which costs a few milliseconds and saves memory. On roomier hosts, a small pool recycles connections every few
+  minutes, so nothing piles up.
 
 ### 5. Bounded history and storage
 

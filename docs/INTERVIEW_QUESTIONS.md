@@ -52,8 +52,8 @@ The takeaway: once measurement shows a fixed cost you can't shrink, make it opti
   overlap. Fix: an `asyncio.Semaphore(1)` per process around heavy work only; I/O-bound chat turns stay concurrent.
 - **Blocking the event loop:** photo decoding ran on the event loop. Once the worker shared a process with the API,
   a big photo froze every request and WebSocket. Fix: `asyncio.to_thread`.
-- **Connection pool:** idle connections cost memory and kept Neon's scale-to-zero Postgres awake (see Q8). Fix:
-  `NullPool` in the deploy image.
+- **Connection pool:** idle connections cost memory on a 512 MB box (see Q8). Fix: `NullPool` on the smallest
+  host (`DB_POOL=off`), and a small recycled pool where memory allows.
 - **Unbounded growth:** an in-memory PDF cache with no cap, hour-long event logs in a 25 MB Redis, and PDF bytes
   kept as job results. Fix: an 8-entry cap, a 15-minute TTL, and a 60-second result lifetime.
 - **Allocator:** `MALLOC_ARENA_MAX=2`, because glibc's default of up to 8 arenas per core fragments RSS once threads
@@ -74,6 +74,12 @@ Map, route, weather and FX replies go through two layers:
 Signed photo links are reused while they have an hour left, so browsers keep their cached copy instead of
 re-downloading every image on refresh.
 
+### Q5c. Does Render give a worker for free?
+
+No. Render's free plan has web services only, so on Render the worker runs inside the web service (`ROLE=all`), and
+both sleep after 15 idle minutes. The recommended host is Northflank's free Sandbox: two always-on services (API and
+worker) and a Redis add-on, within $20/month of resources. The same image runs either way.
+
 ### Q6. Why not just pay for a bigger instance?
 
 The free-tier constraint was deliberate, and it forced fixes that matter at any size. A pipeline that holds three
@@ -91,19 +97,25 @@ paid host you drop `RUN_WORKER`, run the API and worker as two services, and tur
 
 ## Part 2. Free-tier quotas
 
-### Q8. Why does a connection pool matter for cost?
+### Q8. How does the database choice interact with memory and free limits?
 
-Neon scales compute to zero after about 5 idle minutes, and the free plan has 100 compute-hours a month. Idle
-connections held by a pool count as activity. With an uptime ping keeping the API awake, the database would also stay
-awake around the clock: ~0.25 CU × 744 h ≈ 186 CU-hours, which exceeds the allowance mid-month. NullPool trades one
-extra connection setup per request for a database that actually sleeps. `/health` never touches Postgres, so pings
-don't wake it.
+The database is Supabase's free Postgres, which shapes three things:
 
-### Q9. Why Render Key Value instead of Upstash for Redis?
+- **Networking:** the direct host is IPv6-only on the free plan, so the app connects through the IPv4 session
+  pooler (Supavisor), which also supports prepared statements.
+- **Connections:** idle connections cost memory, so the smallest single-container deploy uses `NullPool` (one
+  connection per request). The always-on deploy uses a small recycled pool, because the pooler closes idle
+  clients.
+- **Pausing:** free projects pause after a week with no database activity. `/health` never touches the database,
+  but `/health/db` does, and a GitHub workflow calls it every 3 days.
+
+Storage is bounded to stay under 500 MB (see Q12).
+
+### Q9. Why not Upstash for Redis?
 
 arq polls Redis about twice a second, which is ~170K commands a day. Upstash's free tier is 500K commands a month, so
-it would run out in about four days. Render's free Key Value has no command cap. It's only 25 MB, which is why event
-TTLs and result lifetimes were cut.
+it would run out in about four days. The deploy uses Northflank's Redis add-on (or Render's Key Value, 25 MB) instead.
+Neither has a command cap, but both are small, which is why event TTLs and result lifetimes were cut.
 
 ### Q10. How do you keep users from burning the LLM free tier?
 

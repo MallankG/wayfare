@@ -1,7 +1,17 @@
 #!/bin/sh
-# Container entrypoint: the API (with the job worker in-process) and, if configured, the Discord gateway.
+# Container entrypoint. ROLE picks what this container runs:
+#   all    (default) API + job worker in one process + Discord relay: one small free instance (Render)
+#   api    API + Discord relay; the worker runs as its own service (Northflank)
+#   worker the arq job worker only
 set -e
 PORT="${PORT:-8000}"
+ROLE="${ROLE:-all}"
+
+if [ "$ROLE" = "worker" ]; then
+  exec /app/api/.venv/bin/arq api.worker.WorkerSettings
+fi
+[ "$ROLE" = "api" ] && export RUN_WORKER=0
+
 if [ -n "$DISCORD_BOT_TOKEN" ] && [ -n "$DISCORD_GATEWAY_SECRET" ]; then
   # restarted if it drops (token revoked, network blip); it waits for the API to come up on its own
   (while true; do

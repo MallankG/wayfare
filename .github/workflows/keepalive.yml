@@ -1,0 +1,19 @@
+name: keepalive
+# Supabase pauses free projects after a week without database activity. This touches the database through the
+# API every 3 days. Needs the API_URL repository secret (e.g. https://wayfare-api--xxxx.code.run).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 7 */3 * *"
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Touch the database
+        env:
+          API_URL: ${{ secrets.API_URL }}
+        run: |
+          if [ -z "$API_URL" ]; then echo "::warning::API_URL secret not set, skipping"; exit 0; fi
+          curl -fsS --retry 3 --retry-delay 30 --max-time 120 "$API_URL/health/db"
