@@ -67,7 +67,7 @@ def score(opt: Option, depart: datetime, ctx: LegContext) -> float:
 
 
 def _money(x: float, ctx: LegContext) -> str:
-    return f"{x:.2f} {ctx.currency}"
+    return "free" if x < 0.005 else f"{x:.2f} {ctx.currency}"
 
 
 def choose(options: list[Option], depart: datetime, ctx: LegContext) -> tuple[Option, str]:

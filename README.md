@@ -14,21 +14,29 @@ Multi-agent travel planner you chat with: on the web, or by adding it to a **Tel
 - [System architecture & diagrams](docs/ARCHITECTURE.md)
 
 
-## Run the planner (M1)
+## Run it locally
 
 ```bash
-cp .env.example .env        # add GROQ_API_KEY (and WAYFARE_CONTACT)
-cd services/agents && uv sync
-uv run python -m agents.cli "5 days in Lisbon and Porto in March, mid budget, €1200 each, love food" \
-  --origin "London, United Kingdom" --json trip.json
+cp .env.example .env              # GROQ_API_KEY for chat; WAYFARE_CONTACT for OSM services
+docker compose up -d              # Postgres + Redis
+cd services/api && uv sync && uv run playwright install chromium
+uv run uvicorn api.main:app --port 8000        # API
+uv run arq api.worker.WorkerSettings           # worker (another terminal): chat turns, PDF export
+cd apps/web && pnpm install && pnpm dev        # web app on http://localhost:3000
 ```
 
-Checks: `uv run pytest` (offline, no keys) · `uv run ruff check . && uv run mypy agents` · live evals: `uv run python ../../evals/run.py`.
+No LLM key yet? `uv run python -m api.seed itinerary.json` (in `services/api`) loads a saved itinerary and prints a
+workspace link, so the canvas, maps and PDF export can be tried without chat.
+
+Planner only, from the terminal: `cd services/agents && uv run python -m agents.cli "4 days in Lisbon, mid budget"`.
+
+Checks: `uv run pytest` in `services/agents` and `services/api` (offline, no keys) · `pnpm lint && pnpm build` in
+`apps/web` · live evals: `uv run python ../../evals/run.py` from `services/agents`.
 
 ## Status
 
-- [x] **M1 Core planner**: LangGraph agents, open-data tools (OSM, Valhalla, Transitous, Wikidata, Open-Meteo), Duffel/LiteAPI with estimate fallbacks, deterministic scheduler + validator with a fix loop, CLI, evals
-- [ ] M2 API + web chat + canvas
+- [x] **M1 Core planner**: LangGraph agents on open data (OSM, Valhalla, Transitous, Wikidata, Open-Meteo), Duffel/LiteAPI with estimate fallbacks, deterministic scheduler + validator with a fix loop, CLI, evals
+- [x] **M2 API + web**: FastAPI + Postgres + arq worker, SSE progress, Concierge chat (ask / answer / plan / refine), Claude-style canvas with versioned patch ops and undo, day route maps in 2D/3D (MapLibre + OpenStreetMap), share links, PDF export
 - [ ] M3 Groups: rooms + Telegram / Discord / iMessage
 - [ ] M4 3D scrapbook
 - [ ] M5 Hardening + deploy

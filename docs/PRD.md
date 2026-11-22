@@ -497,6 +497,19 @@ docker-compose.yml        postgres, redis, api, worker
 | **M4 Scrapbook** | R2 uploads, EXIF + place matching, photos from chat bots, 3D map with interactive markers + popover galleries, fly-through replay, scrapbook PDF | Upload 20 trip photos → they appear on the 3D map at the right landmarks |
 | **M5 Hardening + deploy** | Langfuse, rate limits, caching, CI evals, Cloud Run + Vercel, demo video | Public demo URL; CI green |
 
+## 13a. Implementation notes (as built)
+
+- **M2 progress streaming** uses plain SSE from FastAPI with typed events (`progress`, `message`, `itinerary`, `done`,
+  `error`) replayed from a Redis list, instead of the Vercel AI SDK protocol. LLM output is structured (not token
+  streams), so the AI SDK added nothing, and replay-from-offset makes reconnects and multi-instance APIs trivial.
+- **Durable agent state** is the itinerary itself: every version stores its `PlanContext` (windows, cities, candidates,
+  offsets), so refinements re-enter the graph at the day planner and canvas edits re-time days without re-running
+  research. A LangGraph checkpointer is not needed for that; add one if runs ever need mid-graph resume.
+- **One itinerary per trip** with an append-only version history (agent replans, refinements, canvas edits and
+  restores are all versions). Variant comparison lands with group planning in M3.
+- **Auth before accounts:** a per-trip edit key (hashed at rest, sent as `X-Trip-Key`, handed between browsers via the
+  URL fragment) and HMAC-signed read-only share links. Real accounts arrive with rooms in M3.
+
 ## 14. Risks
 
 | Risk | Mitigation |

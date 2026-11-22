@@ -4,6 +4,7 @@ All money is a plain float in the trip currency (`TripBrief.currency`); tools co
 boundary. Times are trip-local and naive.
 """
 
+from dataclasses import dataclass
 from datetime import date, datetime, time
 from typing import Literal
 
@@ -12,7 +13,35 @@ from pydantic import BaseModel, Field
 Comfort = Literal["budget", "mid", "luxury"]
 Pace = Literal["relaxed", "balanced", "packed"]
 LegMode = Literal["walk", "transit", "taxi", "train", "bus", "flight", "ferry"]
+SlotSource = Literal["must_visit", "suggested", "user_edit", "system"]
 NodeName = Literal["route_plan", "transport", "lodging", "day_plan", "schedule"]
+
+
+@dataclass(frozen=True)
+class City:
+    name: str  # the brief's label, "City, Country"
+    lat: float
+    lng: float
+    country_code: str
+
+    @property
+    def point(self) -> tuple[float, float]:
+        return (self.lat, self.lng)
+
+
+@dataclass(frozen=True)
+class DayWindow:
+    """The free time on one trip day, after arrivals and before departures."""
+
+    index: int
+    date: date
+    city: str
+    earliest: datetime
+    latest: datetime
+
+    @property
+    def hours(self) -> float:
+        return (self.latest - self.earliest).total_seconds() / 3600
 
 
 class TripBrief(BaseModel):
@@ -97,12 +126,13 @@ class Slot(BaseModel):
     place: PlaceRef | None = None
     cost: float | None = None
     cost_is_estimate: bool = True
-    source: Literal["must_visit", "suggested", "user_edit", "system"] = "suggested"
+    source: SlotSource = "suggested"
     description: str = ""
     tips: list[str] = []
     booking: str | None = None
     leg_in: Leg | None = None
     locked: bool = False
+    pinned_start: time | None = None  # set by a person on the canvas: don't start before this
     notes: str | None = None
     warnings: list[str] = []
 
@@ -186,6 +216,16 @@ class Itinerary(BaseModel):
     cost_breakdown: dict[str, float]  # per person: transport, lodging, activities, meals, local_transport
     validation: ValidationReport
     attributions: list[str] = []
+    context: "PlanContext | None" = None  # what the canvas and refinements need to re-plan without the graph
+
+
+class PlanContext(BaseModel):
+    usd_rate: float
+    cities: dict[str, City]
+    offsets: dict[str, int]
+    windows: list[DayWindow]
+    candidates: dict[str, list[PlaceRef]]
+    must_visit: dict[str, str | None]
 
 
 # ---- LLM output schemas (kept flat and fully required: easier for open models) ----
@@ -208,3 +248,6 @@ class DayDraft(BaseModel):
 
 class DayPlanDraft(BaseModel):
     days: list[DayDraft]
+
+
+Itinerary.model_rebuild()

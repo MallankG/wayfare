@@ -2,13 +2,12 @@
 
 import logging
 import math
-from dataclasses import dataclass
 from typing import Any
 from urllib.parse import quote
 
 import httpx
 
-from agents.schemas import PlaceRef
+from agents.schemas import City, PlaceRef
 from agents.tools.http import Http
 
 DAY = 86_400
@@ -27,18 +26,6 @@ _KEPT_TAGS = (
     "addr:street",
     "description",
 )
-
-
-@dataclass(frozen=True)
-class City:
-    name: str  # the brief's label, "City, Country"
-    lat: float
-    lng: float
-    country_code: str
-
-    @property
-    def point(self) -> tuple[float, float]:
-        return (self.lat, self.lng)
 
 
 async def geocode_city(http: Http, base: str, query: str) -> City | None:
@@ -83,10 +70,16 @@ def _to_place(el: dict, city: str) -> PlaceRef | None:
         city=city,
         wikidata=tags.get("wikidata"),
         opening_hours=tags.get("opening_hours"),
-        website=tags.get("website") or tags.get("contact:website"),
+        website=_http_url(tags.get("website") or tags.get("contact:website")),
         tags={k: tags[k] for k in _KEPT_TAGS if k in tags},
         popularity=_osm_popularity(tags),
     )
+
+
+def _http_url(url: str | None) -> str | None:
+    """OSM tags are free text: keep only http(s) links, never javascript:, data: or bare text."""
+    url = (url or "").strip()
+    return url if url.lower().startswith(("https://", "http://")) and " " not in url else None
 
 
 def _osm_popularity(tags: dict[str, str]) -> float:
@@ -243,3 +236,32 @@ async def find_place(http: Http, photon: str, overpass: str, name: str, city: Ci
     await _enrich_wikidata(http, [place])
     place.popularity = max(place.popularity, 0.5)
     return place
+
+
+async def search(http: Http, photon: str, query: str, city: City, limit: int = 6) -> list[PlaceRef]:
+    """Typeahead for the canvas "add a stop" box: Photon, biased to the day's city, POIs only."""
+    data = await http.request(
+        "GET",
+        f"{photon}/api/",
+        params={"q": query, "lat": city.lat, "lon": city.lng, "limit": limit * 2},
+        ttl=7 * DAY,
+    )
+    out: list[PlaceRef] = []
+    for f in data.get("features") or []:
+        props = f["properties"]
+        osm_type = _OSM_TYPES.get(props.get("osm_type", ""))
+        if not osm_type or props.get("osm_key") == "place" or "name" not in props:
+            continue
+        lng, lat = f["geometry"]["coordinates"]
+        out.append(
+            PlaceRef(
+                place_id=f"osm:{osm_type}/{props['osm_id']}",
+                name=props["name"],
+                category=props.get("osm_value", "place"),
+                lat=lat,
+                lng=lng,
+                city=city.name,
+                tags={"addr:street": props["street"]} if props.get("street") else {},
+            )
+        )
+    return out[:limit]

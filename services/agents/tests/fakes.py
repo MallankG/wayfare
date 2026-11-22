@@ -1,5 +1,6 @@
 """Offline stand-ins for the LLM and the map/travel services."""
 
+import inspect
 from collections.abc import Callable
 from datetime import date, datetime, timedelta
 
@@ -59,6 +60,9 @@ class FakeTools(Tools):
     async def find_place(self, name: str, city: City) -> PlaceRef | None:
         return None
 
+    async def search_places(self, query: str, city: City) -> list[PlaceRef]:
+        return [p for p in SIGHTS + FOOD if query.lower() in p.name.lower()]
+
     async def route(self, a: LatLng, b: LatLng, costing: str) -> RouteResult | None:
         d = haversine_m(a, b) * 1.3
         speed = 1.3 if costing == "pedestrian" else 7.0  # m/s
@@ -97,7 +101,8 @@ class FakeLLM:
 
     async def structured(self, size, schema, system, user):
         self.prompts.append((schema.__name__, user))
-        return self.handlers[schema](user)
+        out = self.handlers[schema](user)
+        return await out if inspect.isawaitable(out) else out
 
 
 def lisbon_brief(**kw):

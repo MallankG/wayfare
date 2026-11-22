@@ -1,29 +1,15 @@
 """Turns an ordered list of stops into an hour-by-hour day. Timing is computed, never guessed by the LLM."""
 
-from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta
+from datetime import datetime, time, timedelta
 
 from opening_hours import OpeningHours
 
 from agents.legs import LegContext, Point, build_leg
-from agents.schemas import Day, DayDraft, PlaceRef, Slot, Stay, Weather
+from agents.schemas import Day, DayDraft, DayWindow, PlaceRef, Slot, SlotSource, Stay, Weather
 
 DAY_START = {"relaxed": time(10, 0), "balanced": time(9, 0), "packed": time(8, 30)}
 MEAL_EARLIEST = (time(12, 0), time(19, 0))  # lunch, dinner
 MAX_OPENING_WAIT = timedelta(minutes=90)
-
-
-@dataclass(frozen=True)
-class DayWindow:
-    index: int
-    date: date
-    city: str
-    earliest: datetime
-    latest: datetime
-
-    @property
-    def hours(self) -> float:
-        return (self.latest - self.earliest).total_seconds() / 3600
 
 
 def parse_hours(raw: str | None) -> OpeningHours | None:
@@ -71,13 +57,17 @@ async def schedule_day(
     must_visit_ids: set[str],
     pace: str,
     weather: Weather | None,
+    extras: dict[str, Slot] | None = None,
 ) -> Day:
+    """`extras` carries what people set on the canvas (lock, pin, notes) from the previous version, by place_id."""
+    extras = extras or {}
+    seen: dict[str, int] = {}
     now = max(window.earliest, datetime.combine(window.date, DAY_START[pace]))
     prev: Point = stay
     meals = 0
     slots: list[Slot] = []
     unscheduled: list[str] = []
-    for n, stop in enumerate(draft.stops):
+    for stop in draft.stops:
         place = places[stop.place_id]
         if now >= window.latest:
             unscheduled.append(place.name)
@@ -88,6 +78,9 @@ async def schedule_day(
             start = max(start, datetime.combine(window.date, MEAL_EARLIEST[min(meals, 1)]))
             meals += 1
         start = _opening_wait(place.opening_hours, start)
+        old = extras.get(place.place_id)
+        if old and old.pinned_start:
+            start = max(start, datetime.combine(window.date, old.pinned_start))
         if start >= window.latest:
             unscheduled.append(place.name)
             continue
@@ -96,15 +89,23 @@ async def schedule_day(
         if end.date() > window.date:
             end = datetime.combine(window.date, time(23, 59))
             warnings.append("runs past midnight")
+        k = seen[place.place_id] = seen.get(place.place_id, -1) + 1
+        source: SlotSource = "must_visit" if place.place_id in must_visit_ids else "suggested"
+        if old and old.source == "user_edit":
+            source = "user_edit"
         slots.append(
             Slot(
-                id=f"d{window.index}-s{n}",
+                # stable across reorders, so canvas ops and locks keep pointing at the same stop
+                id=f"d{window.index}:{place.place_id}" + (f"#{k}" if k else ""),
                 start=start.time(),
                 end=end.time(),
                 kind=stop.kind,
                 place=place,
                 cost=round(stop.est_cost, 2),
-                source="must_visit" if place.place_id in must_visit_ids else "suggested",
+                source=source,
+                locked=old.locked if old else False,
+                pinned_start=old.pinned_start if old else None,
+                notes=old.notes if old else None,
                 description=stop.description,
                 tips=stop.tips,
                 booking=place.website,

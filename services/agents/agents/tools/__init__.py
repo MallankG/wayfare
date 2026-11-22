@@ -33,6 +33,9 @@ class Tools:
     async def find_place(self, name: str, city: City) -> PlaceRef | None:
         return await osm.find_place(self.http, self.s.photon_url, self.s.overpass_url, name, city)
 
+    async def search_places(self, query: str, city: City) -> list[PlaceRef]:
+        return await osm.search(self.http, self.s.photon_url, query, city)
+
     async def route(self, a: LatLng, b: LatLng, costing: str) -> RouteResult | None:
         try:
             return await routing.valhalla_route(self.http, self.s.valhalla_url, a, b, costing)

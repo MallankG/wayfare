@@ -28,6 +28,8 @@ from agents.schemas import (
     Leg,
     LegMode,
     PlaceRef,
+    PlanContext,
+    PlannedStop,
     RouteSkeleton,
     Stay,
     TripBrief,
@@ -70,6 +72,8 @@ class PlanState(TypedDict, total=False):
     attempts: int
     report: ValidationReport
     itinerary: Itinerary
+    previous: Itinerary  # refinements: the version being changed
+    instruction: str  # refinements: what the travellers asked to change
 
 
 def _deps(config: RunnableConfig) -> tuple[Tools, Any]:
@@ -453,26 +457,84 @@ def clean_draft(draft: DayPlanDraft, windows: list[DayWindow], cands: dict[str, 
 async def day_plan(state: PlanState, config: RunnableConfig) -> dict:
     _, llm = _deps(config)
     windows = state.get("windows") or day_windows(state["brief"], state["skeleton"], state["legs"])
-    _progress("Fixing the plan" if state.get("attempts") else "Planning each day")
-    draft = await llm.structured("large", DayPlanDraft, DAY_SYSTEM, day_plan_prompt(state, windows))
-    return {"windows": windows, "draft": clean_draft(draft, windows, state["candidates"])}
+    _progress(
+        "Fixing the plan"
+        if state.get("attempts")
+        else "Changing the plan"
+        if state.get("instruction")
+        else "Planning each day"
+    )
+    prompt = day_plan_prompt(state, windows) + refine_prompt(state)
+    draft = clean_draft(await llm.structured("large", DayPlanDraft, DAY_SYSTEM, prompt), windows, state["candidates"])
+    if state.get("previous"):
+        draft = keep_locked(draft, state["previous"])
+    return {"windows": windows, "draft": draft}
+
+
+def refine_prompt(state: PlanState) -> str:
+    """For a refinement: show the current plan and the change the travellers asked for."""
+    prev, instruction = state.get("previous"), state.get("instruction")
+    if not prev or not instruction:
+        return ""
+    lines = ["\nCurrent plan (place ids; 🔒 = locked by the travellers, keep it on that day):"]
+    for i, d in enumerate(prev.days):
+        stops = ", ".join(f"{'🔒' if s.locked else ''}{s.place.place_id} {s.place.name}" for s in d.slots if s.place)
+        lines.append(f"- day_index {i}: {stops or 'nothing'}")
+    lines.append(f"\nChange requested by the travellers: {instruction}")
+    lines.append("Change only what the request needs; keep everything else as it is.")
+    return "\n".join(lines)
+
+
+def keep_locked(draft: DayPlanDraft, prev: Itinerary) -> DayPlanDraft:
+    """Locked stops survive any refinement, at their old position, whatever the model returned."""
+    for i, day in enumerate(prev.days):
+        locked = [(n, s) for n, s in enumerate(day.slots) if s.locked and s.place]
+        if not locked or i >= len(draft.days):
+            continue
+        for d in draft.days:  # a locked place may not appear on another day
+            d.stops = [st for st in d.stops if st.place_id not in {s.place.place_id for _, s in locked if s.place}]
+        for n, s in locked:
+            assert s.place
+            stop = PlannedStop(
+                place_id=s.place.place_id,
+                kind="meal" if s.kind == "meal" else "activity",
+                duration_min=minutes_between(s.start, s.end),
+                est_cost=s.cost or 0,
+                description=s.description,
+                tips=s.tips,
+            )
+            draft.days[i].stops.insert(min(n, len(draft.days[i].stops)), stop)
+    return draft
+
+
+def minutes_between(a: time, b: time) -> int:
+    return max(15, (b.hour * 60 + b.minute) - (a.hour * 60 + a.minute))
 
 
 # ---------------------------------------------------------------- Scheduler & Validator
 
 
-def _stay_for(stays: list[Stay], w: DayWindow, city: City) -> Stay:
+def stay_for(stays: list[Stay], w: DayWindow, city: City) -> Stay:
     for s in stays:
         if s.city == w.city and s.check_in <= w.date <= s.check_out:
             return s
     return Stay(
-        city=w.city,
-        name=w.city.split(",")[0],
-        lat=city.lat,
-        lng=city.lng,
-        check_in=w.date,
-        check_out=w.date,
-        nightly=0,
+        city=w.city, name=w.city.split(",")[0], lat=city.lat, lng=city.lng, check_in=w.date, check_out=w.date, nightly=0
+    )
+
+
+def leg_context(b: TripBrief, city: City, usd_rate: float, offset: int, wx: Weather | None, n_days: int) -> LegContext:
+    return LegContext(
+        comfort=b.comfort,
+        pace=b.pace,
+        travellers=b.travellers,
+        mobility_limited=b.mobility_limited,
+        rainy=bool(wx and wx.rainy),
+        usd_rate=usd_rate,
+        currency=b.currency,
+        country_code=city.country_code,
+        utc_offset_s=offset,
+        budget_left=b.budget_pp * 0.1 / n_days if b.budget_pp else None,
     )
 
 
@@ -481,68 +543,101 @@ async def schedule(state: PlanState, config: RunnableConfig) -> dict:
     b = state["brief"]
     _progress("Timing every stop and route")
     must_ids = {v for v in state["must_visit"].values() if v}
-    daily_transport = b.budget_pp * 0.1 / len(state["windows"]) if b.budget_pp else None
+    prev = state.get("previous")
+    extras = {s.place.place_id: s for d in prev.days for s in d.slots if s.place} if prev else {}
 
     async def one(w: DayWindow, d: DayDraft) -> Day:
         city = state["cities"][w.city]
         wx = state["weather"].get(w.city, {}).get(w.date)
-        ctx = LegContext(
-            comfort=b.comfort,
-            pace=b.pace,
-            travellers=b.travellers,
-            mobility_limited=b.mobility_limited,
-            rainy=bool(wx and wx.rainy),
-            usd_rate=state["usd_rate"],
-            currency=b.currency,
-            country_code=city.country_code,
-            utc_offset_s=state["offsets"].get(w.city, 0),
-            budget_left=daily_transport,
-        )
+        ctx = leg_context(b, city, state["usd_rate"], state["offsets"].get(w.city, 0), wx, len(state["windows"]))
         return await schedule_day(
-            tools, w, d, state["places"], _stay_for(state["stays"], w, city), ctx, must_ids, b.pace, wx
+            tools, w, d, state["places"], stay_for(state["stays"], w, city), ctx, must_ids, b.pace, wx, extras
         )
 
     days = await asyncio.gather(*(one(w, d) for w, d in zip(state["windows"], state["draft"].days, strict=True)))
     return {"days": list(days)}
 
 
-def compose(state: PlanState) -> Itinerary:
-    b = state["brief"]
-    slots = [s for d in state["days"] for s in d.slots]
+def assemble(b: TripBrief, legs: list[Leg], stays: list[Stay], days: list[Day], context: PlanContext) -> Itinerary:
+    """Totals + deterministic validation. Used by the graph, refinements and canvas edits alike."""
+    slots = [s for d in days for s in d.slots]
     local = sum((s.leg_in.cost or 0) for s in slots if s.leg_in) + sum(
-        (d.leg_home.cost or 0) for d in state["days"] if d.leg_home
+        (d.leg_home.cost or 0) for d in days if d.leg_home
     )
     breakdown = {
-        "transport": sum(leg.cost or 0 for leg in state["legs"]),
-        "lodging": sum(s.total for s in state["stays"]) / b.travellers,
+        "transport": sum(leg.cost or 0 for leg in legs),
+        "lodging": sum(s.total for s in stays) / b.travellers,
         "activities": sum(s.cost or 0 for s in slots if s.kind == "activity"),
         "meals": sum(s.cost or 0 for s in slots if s.kind == "meal"),
         "local_transport": local,
     }
     breakdown = {k: round(v, 2) for k, v in breakdown.items()}
-    return Itinerary(
+    it = Itinerary(
         brief=b,
-        legs=state["legs"],
-        stays=state["stays"],
-        days=state["days"],
+        legs=legs,
+        stays=stays,
+        days=days,
         total_pp=round(sum(breakdown.values()), 2),
         cost_breakdown=breakdown,
         validation=ValidationReport(),
         attributions=ATTRIBUTIONS,
+        context=context,
+    )
+    for s in slots:  # warnings are recomputed from scratch on every version
+        s.warnings = [w for w in s.warnings if w == "runs past midnight"]
+    it.validation = validate(it, context.windows, context.must_visit)
+    by_id = {s.id: s for s in slots}
+    for issue in it.validation.issues:
+        if issue.slot_id in by_id:
+            by_id[issue.slot_id].warnings.append(issue.message)
+    return it
+
+
+def context_of(state: PlanState) -> PlanContext:
+    return PlanContext(
+        usd_rate=state["usd_rate"],
+        cities=state["cities"],
+        offsets=state["offsets"],
+        windows=state["windows"],
+        candidates=state["candidates"],
+        must_visit=state["must_visit"],
+    )
+
+
+def state_from(it: Itinerary) -> PlanState:
+    """Rebuild graph state from a stored itinerary, so a refinement can re-enter at the day planner."""
+    ctx = it.context
+    if ctx is None:
+        raise ValueError("itinerary has no planning context")
+    weather: dict[str, dict[date, Weather]] = {}
+    for d in it.days:
+        if d.weather:
+            weather.setdefault(d.city, {})[d.date] = d.weather
+    return PlanState(
+        brief=it.brief,
+        usd_rate=ctx.usd_rate,
+        cities=ctx.cities,
+        offsets=ctx.offsets,
+        weather=weather,
+        candidates=ctx.candidates,
+        places={p.place_id: p for ps in ctx.candidates.values() for p in ps},
+        must_visit=ctx.must_visit,
+        legs=it.legs,
+        stays=it.stays,
+        windows=ctx.windows,
+        previous=it,
     )
 
 
 async def validate_node(state: PlanState, config: RunnableConfig) -> dict:
-    it = compose(state)
-    report = validate(it, state["windows"], state["must_visit"])
-    slots = {s.id: s for d in it.days for s in d.slots}
-    for issue in report.issues:
-        if issue.slot_id in slots:
-            slots[issue.slot_id].warnings.append(issue.message)
-    it.validation = report
-    errors = sum(i.severity == "error" for i in report.issues)
-    _progress("All checks passed" if report.ok else f"Found {errors} problem(s)")
-    return {"itinerary": it, "report": report, "attempts": state.get("attempts", 0) + (0 if report.ok else 1)}
+    it = assemble(state["brief"], state["legs"], state["stays"], state["days"], context_of(state))
+    errors = sum(i.severity == "error" for i in it.validation.issues)
+    _progress("All checks passed" if it.validation.ok else f"Found {errors} problem(s)")
+    return {
+        "itinerary": it,
+        "report": it.validation,
+        "attempts": state.get("attempts", 0) + (0 if it.validation.ok else 1),
+    }
 
 
 def after_validate(state: PlanState) -> str:

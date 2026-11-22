@@ -1,4 +1,4 @@
-"""The planning graph (PRD §3 / ARCHITECTURE §2).
+"""The planning graphs (PRD §3 / ARCHITECTURE §2).
 
 intake → research → route_plan → candidates → (transport ‖ lodging) → day_plan → schedule → validate
                                                                          ▲──────── fix (≤2) ────┘
@@ -29,6 +29,19 @@ def build_graph():
     g.add_edge("candidates", "transport")
     g.add_edge("candidates", "lodging")
     g.add_edge(["transport", "lodging"], "day_plan")  # waits for both
+    g.add_edge("day_plan", "schedule")
+    g.add_edge("schedule", "validate")
+    g.add_conditional_edges("validate", nodes.after_validate, {"day_plan": "day_plan", "done": END})
+    return g.compile()
+
+
+def build_refine_graph():
+    """Re-enter at the day planner with a stored itinerary (`nodes.state_from`) and an instruction."""
+    g = StateGraph(PlanState)
+    g.add_node("day_plan", nodes.day_plan)
+    g.add_node("schedule", nodes.schedule)
+    g.add_node("validate", nodes.validate_node)
+    g.add_edge(START, "day_plan")
     g.add_edge("day_plan", "schedule")
     g.add_edge("schedule", "validate")
     g.add_conditional_edges("validate", nodes.after_validate, {"day_plan": "day_plan", "done": END})
