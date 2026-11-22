@@ -5,6 +5,7 @@ boto3 is synchronous; calls run in a thread so they never block the event loop. 
 
 import asyncio
 import os
+import time
 from functools import cached_property
 from typing import Any
 
@@ -13,6 +14,7 @@ class Storage:
     def __init__(self) -> None:
         self.endpoint = os.environ.get("S3_ENDPOINT", "http://localhost:8333")
         self.bucket = os.environ.get("S3_BUCKET", "wayfare")
+        self._signed: dict[str, tuple[float, str]] = {}  # key -> (expires at, url)
 
     @cached_property
     def client(self) -> Any:
@@ -39,7 +41,12 @@ class Storage:
 
     async def put(self, key: str, data: bytes, content_type: str) -> None:
         await asyncio.to_thread(
-            self.client.put_object, Bucket=self.bucket, Key=key, Body=data, ContentType=content_type
+            self.client.put_object,
+            Bucket=self.bucket,
+            Key=key,
+            Body=data,
+            ContentType=content_type,
+            CacheControl="private, max-age=604800, immutable",  # a key's bytes never change
         )
 
     async def get(self, key: str) -> bytes:
@@ -49,12 +56,26 @@ class Storage:
     async def delete(self, *keys: str) -> None:
         for key in filter(None, keys):
             await asyncio.to_thread(self.client.delete_object, Bucket=self.bucket, Key=key)
+            self._signed.pop(key, None)
 
-    def url(self, key: str, seconds: int = 3600) -> str:
-        """A short-lived signed GET link: photos stay private to the trip, <img> tags need no CORS."""
-        return self.client.generate_presigned_url(
-            "get_object", Params={"Bucket": self.bucket, "Key": key}, ExpiresIn=seconds
+    SIGNED_FOR = 2 * 3600
+    REUSE_WHILE = 3600  # clients re-fetch links every 50 min, so a reused link always has time left
+    MAX_SIGNED = 5000
+
+    def url(self, key: str) -> str:
+        """A signed GET link: photos stay private to the trip, <img> tags need no CORS. The same link is handed out
+        while it has an hour left, so browsers cache the image instead of re-downloading it on every refresh."""
+        hit = self._signed.get(key)
+        if hit and hit[0] - time.time() > self.REUSE_WHILE:
+            return hit[1]
+        if len(self._signed) >= self.MAX_SIGNED:  # bounded: drop the soonest-to-expire half
+            for k, _ in sorted(self._signed.items(), key=lambda kv: kv[1][0])[: self.MAX_SIGNED // 2]:
+                del self._signed[k]
+        link = self.client.generate_presigned_url(
+            "get_object", Params={"Bucket": self.bucket, "Key": key}, ExpiresIn=self.SIGNED_FOR
         )
+        self._signed[key] = (time.time() + self.SIGNED_FOR, link)
+        return link
 
 
 class MemoryStorage(Storage):
@@ -77,5 +98,5 @@ class MemoryStorage(Storage):
         for k in keys:
             self.objects.pop(k, None)
 
-    def url(self, key: str, seconds: int = 3600) -> str:
+    def url(self, key: str) -> str:
         return f"https://storage.test/{key}"

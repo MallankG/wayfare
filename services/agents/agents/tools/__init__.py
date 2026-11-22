@@ -7,7 +7,7 @@ from agents.config import Settings
 from agents.schemas import Comfort, Leg, PlaceRef, Stay, Weather
 from agents.tools import booking, meteo, osm, routing
 from agents.tools.geo import LatLng
-from agents.tools.http import Cache, Http
+from agents.tools.http import Cache, Http, Store
 from agents.tools.osm import City
 from agents.tools.routing import RouteResult, TransitResult
 
@@ -17,9 +17,10 @@ __all__ = ["City", "RouteResult", "TransitResult", "Tools"]
 
 
 class Tools:
-    def __init__(self, settings: Settings | None = None, http: Http | None = None) -> None:
+    def __init__(self, settings: Settings | None = None, http: Http | None = None, store: Store | None = None) -> None:
+        """`store`: where the response cache persists (default: a local SQLite file)."""
         self.s = settings or Settings()
-        self.http = http or Http(self.s.user_agent, Cache(self.s.cache_path))
+        self.http = http or Http(self.s.user_agent, Cache(store or self.s.cache_path))
 
     async def geocode_city(self, query: str) -> City | None:
         return await osm.geocode_city(self.http, self.s.photon_url, query)

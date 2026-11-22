@@ -1,8 +1,9 @@
 """Settings, tables and sessions. Generic SQLAlchemy types, so tests run on SQLite and production on Postgres."""
 
+import logging
 import os
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -16,13 +17,18 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    delete,
+    func,
     inspect,
     make_url,
+    select,
     text,
 )
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.pool import NullPool
+
+log = logging.getLogger(__name__)
 
 
 class Settings:
@@ -208,6 +214,55 @@ class Export(Base):
     version: Mapped[int] = mapped_column(Integer, primary_key=True)
     pdf: Mapped[bytes] = mapped_column(LargeBinary)  # shortcut: in Postgres; move to R2 with the scrapbook (M4)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class HttpCache(Base):
+    """Cached open-data replies (OSM, routing, weather, FX), zlib-compressed. Lives in Postgres so the cache
+    survives the free instance sleeping (its disk is wiped) and API and worker share it."""
+
+    __tablename__ = "http_cache"
+    k: Mapped[str] = mapped_column(String(64), primary_key=True)
+    v: Mapped[bytes] = mapped_column(LargeBinary)
+    exp: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class PgStore:
+    """agents.tools.http.Store on Postgres. Never fails a plan: errors are a cache miss. Bounded: expired rows are
+    pruned, and past HTTP_CACHE_MAX_ROWS the soonest-to-expire go (free Postgres is 0.5 GB)."""
+
+    PRUNE_EVERY = 100
+
+    def __init__(self, sessions: async_sessionmaker, max_rows: int | None = None) -> None:
+        self.sessions = sessions
+        self.max_rows = max_rows or int(os.environ.get("HTTP_CACHE_MAX_ROWS", "3000"))
+        self._writes = 0
+
+    async def get(self, key: str) -> bytes | None:
+        try:
+            async with self.sessions() as s:
+                row = await s.get(HttpCache, key)
+                if row is None:
+                    return None
+                exp = row.exp if row.exp.tzinfo else row.exp.replace(tzinfo=UTC)  # SQLite drops tz
+                return row.v if exp > now() else None
+        except Exception:
+            log.warning("http cache read failed", exc_info=True)
+            return None
+
+    async def set(self, key: str, value: bytes, ttl: int) -> None:
+        try:
+            async with self.sessions() as s:
+                await s.merge(HttpCache(k=key, v=value, exp=now() + timedelta(seconds=ttl)))
+                self._writes += 1
+                if self._writes % self.PRUNE_EVERY == 0:
+                    await s.execute(delete(HttpCache).where(HttpCache.exp <= now()))
+                    extra = (await s.scalar(select(func.count()).select_from(HttpCache)) or 0) - self.max_rows
+                    if extra > 0:
+                        oldest = select(HttpCache.k).order_by(HttpCache.exp).limit(extra)
+                        await s.execute(delete(HttpCache).where(HttpCache.k.in_(oldest.scalar_subquery())))
+                await s.commit()
+        except Exception:  # e.g. two runs caching the same reply at once
+            log.warning("http cache write failed", exc_info=True)
 
 
 def database_url(url: str) -> URL:

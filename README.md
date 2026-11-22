@@ -12,7 +12,8 @@ Multi-agent travel planner you chat with: on the web, or by adding it to a **Tel
 
 - [Product requirements](docs/PRD.md)
 - [System architecture & diagrams](docs/ARCHITECTURE.md)
-- [Write-up: a multi-agent planner in 512 MB on free tiers](docs/BLOG.md)
+- [Deployment guide (free tier)](docs/DEPLOYMENT.md)
+- [Write-up: running in 512 MB, the memory management system](docs/BLOG.md)
 - [Interview questions & answers](docs/INTERVIEW_QUESTIONS.md)
 
 
@@ -69,15 +70,8 @@ Checks: `uv run pytest` in `services/agents` and `services/api` (offline, no key
 
 ## Deploy for free
 
-1. **Postgres:** create a Neon project and copy its *direct* connection string (not the `-pooler` one; the API
-   opens a connection per request instead of holding a pool). Migrations run on API startup.
-2. **Photos:** make a private bucket `wayfare` on Supabase Storage (Storage → S3 access keys) or Backblaze B2.
-3. **Backend:** Render → New → Blueprint → this repo. `render.yaml` creates the API (Docker, free) and Key Value
-   (free) and asks for `DATABASE_URL`, `WEB_URL`, `GROQ_API_KEY`, `WAYFARE_CONTACT` and the `S3_*` settings.
-4. **Web:** Vercel → import the repo, root directory `apps/web`, env `NEXT_PUBLIC_API_URL=https://<api>.onrender.com`.
-   Then set the API's `WEB_URL` to the Vercel URL.
-5. **Telegram (optional):** set the bot settings on Render, then point the webhook at the API:
-   `curl "https://api.telegram.org/bot$TOKEN/setWebhook?url=https://<api>.onrender.com/webhooks/telegram&secret_token=$TELEGRAM_WEBHOOK_SECRET"`.
+Step by step, with every account and key: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). In short: Neon (Postgres), Supabase
+Storage or B2 (photos), Render Blueprint from `render.yaml` (API + worker + queue), Vercel (`apps/web`).
 
 What the free tier means in practice:
 

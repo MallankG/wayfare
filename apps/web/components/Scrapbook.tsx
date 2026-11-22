@@ -44,7 +44,7 @@ export default function Scrapbook({ tripId, places, refreshKey }: Props) {
     return () => clearTimeout(t);
   }, [book, load]);
   useEffect(() => {
-    const t = setInterval(load, 50 * 60 * 1000); // signed photo URLs last an hour: refresh them before they expire
+    const t = setInterval(load, 50 * 60 * 1000); // signed photo links are reused while they have an hour left: refresh before that
     return () => clearInterval(t);
   }, [load]);
 

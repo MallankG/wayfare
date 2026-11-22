@@ -12,7 +12,7 @@ from agents.tools import Tools
 from arq.connections import RedisSettings
 
 from api.channels import build_channels
-from api.db import Settings, make_engine
+from api.db import PgStore, Settings, make_engine
 from api.events import ArqQueue, RedisEventLog
 from api.jobs import (
     chat_turn,
@@ -34,7 +34,7 @@ logging.basicConfig(level=logging.INFO)
 async def startup(ctx: dict[str, Any]) -> None:
     settings = Settings()
     engine, sessions = make_engine(settings.database_url)
-    tools = Tools()
+    tools = Tools(store=PgStore(sessions))  # response cache in Postgres: survives sleep, shared
     storage = Storage()
     await storage.ensure_bucket()
     try:

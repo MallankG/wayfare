@@ -62,6 +62,18 @@ The takeaway: once measurement shows a fixed cost you can't shrink, make it opti
 Result: under a stress test (48 MP upload plus both PDF renders at once), anonymous memory peaked at 163 MB with no
 OOM.
 
+### Q5b. How does caching fit the memory budget?
+
+Map, route, weather and FX replies go through two layers:
+
+- **Memory:** an LRU capped by bytes (8 MB) that stores zlib-compressed JSON. OSM replies shrink 5–10×. An entry
+  bigger than a quarter of the budget isn't kept in memory, so one huge reply can't flush everything else.
+- **Postgres:** a table with a row cap and expired-row pruning. It survives the free instance sleeping, which wipes
+  local disk, and the API and worker share it. A repeat lookup went from 836 ms to 26 ms.
+
+Signed photo links are reused while they have an hour left, so browsers keep their cached copy instead of
+re-downloading every image on refresh.
+
 ### Q6. Why not just pay for a bigger instance?
 
 The free-tier constraint was deliberate, and it forced fixes that matter at any size. A pipeline that holds three

@@ -45,6 +45,7 @@ from api.db import (
     LandmarkModel,
     Member,
     Message,
+    PgStore,
     Photo,
     Settings,
     Trip,
@@ -98,7 +99,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     engine, sessions = make_engine(settings.database_url)
     await migrate(engine)
     pool = await create_pool(RedisSettings.from_dsn(settings.redis_url))
-    tools = Tools()
+    tools = Tools(store=PgStore(sessions))  # response cache in Postgres: survives sleep, shared
     storage = Storage()
     await storage.ensure_bucket()
     app.state.deps = {
@@ -848,7 +849,9 @@ async def landmark_model(model_id: str, d: Deps) -> Response:
         data = await d["storage"].get(f"landmarks/3dmr-{model_id}.glb")
     except Exception as e:
         raise HTTPException(404, "no such model") from e
-    return Response(data, media_type="model/gltf-binary", headers={"Cache-Control": "public, max-age=604800"})
+    return Response(
+        data, media_type="model/gltf-binary", headers={"Cache-Control": "public, max-age=31536000, immutable"}
+    )
 
 
 # shortcut: per-instance cache, a handful of trips' PDFs in memory; move to object storage when scaling out (M5).
