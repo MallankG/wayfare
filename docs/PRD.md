@@ -526,6 +526,12 @@ docker-compose.yml        postgres, redis, api, worker
 - **Rate limits** are per client IP in Redis on every costly route; LLM quota exhaustion is reported to the chat.
 - **Langfuse** traces each agent graph run (session = trip) when its keys are set. Concierge calls outside the graph
   aren't traced yet.
+- **M6 ready-made trips feed:** curated templates live in git (`api/feed/data/*.json`) and are synced into a
+  `templates` table on API startup (content-hashed, advisory-locked), so every deploy carries the feed. Using one
+  copies the itinerary, planning context included, into a new trip, shifted to the chosen dates (default: three
+  weeks out on the same weekday, so opening hours still hold; other weekdays are re-validated). It then behaves like
+  any plan: canvas edits, refinements by chat, rooms. Templates come from the real planner (`python -m api.feed
+  generate`); publishing user trips to the feed (moderation) is not built.
 - **Evals** run weekly and on demand against the live LLM (they spend real quota), not on every push. The demo video
   waits for the public deploy.
 

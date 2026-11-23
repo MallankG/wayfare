@@ -18,6 +18,7 @@ type Props = {
   envelope: ItineraryEnvelope;
   onChange: (e: ItineraryEnvelope) => void;
   readOnly?: boolean;
+  preview?: boolean; // a feed template: no trip behind it, so no PDF, notes or scrapbook
   sig?: string | null;
   notes?: { text: string; version: number };
   photosKey?: number;
@@ -25,7 +26,7 @@ type Props = {
 
 type Tab = "timeline" | "map" | "costs" | "notes" | "scrapbook";
 
-export default function Canvas({ tripId, envelope, onChange, readOnly, sig, notes, photosKey = 0 }: Props) {
+export default function Canvas({ tripId, envelope, onChange, readOnly, preview, sig, notes, photosKey = 0 }: Props) {
   const it = envelope.data;
   const cur = it.brief.currency;
   const [dayIndex, setDayIndex] = useState(0);
@@ -154,10 +155,12 @@ export default function Canvas({ tripId, envelope, onChange, readOnly, sig, note
                 Share
               </button>
             )}
-            <button type="button" onClick={pdf} disabled={exporting}
-              className="rounded-lg bg-slate-900 px-3 py-1.5 font-medium text-white hover:bg-slate-700 disabled:opacity-50">
-              Export PDF
-            </button>
+            {!preview && (
+              <button type="button" onClick={pdf} disabled={exporting}
+                className="rounded-lg bg-slate-900 px-3 py-1.5 font-medium text-white hover:bg-slate-700 disabled:opacity-50">
+                Export PDF
+              </button>
+            )}
           </div>
         </div>
         {notice && <p className="mt-2 break-all rounded-lg bg-indigo-50 px-3 py-1.5 text-xs text-indigo-800">{notice}</p>}
@@ -167,7 +170,7 @@ export default function Canvas({ tripId, envelope, onChange, readOnly, sig, note
           </p>
         )}
         <nav className="mt-3 flex gap-1" aria-label="Canvas views">
-          {(["timeline", "map", "costs", "notes", ...(readOnly ? [] : ["scrapbook"])] as Tab[]).map((t) => (
+          {(["timeline", "map", "costs", ...(preview ? [] : ["notes"]), ...(readOnly ? [] : ["scrapbook"])] as Tab[]).map((t) => (
             <button key={t} type="button" onClick={() => setTab(t)} aria-current={tab === t}
               className={`rounded-lg px-3 py-1.5 text-sm capitalize ${tab === t ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}>
               {t}

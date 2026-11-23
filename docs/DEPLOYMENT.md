@@ -201,6 +201,15 @@ a trace, grouped by trip.
 | `HTTP_CACHE_MAX_ROWS` | 3000 | Map/route/weather cache rows in Postgres |
 | `TRUST_PROXY` | 1 | Use the proxy's client IP for rate limits |
 
+## Ready-made trips
+
+The feed ships with the code: the API loads `services/api/api/feed/data/*.json` on startup. To add the popular trips
+in `api/feed/popular.yaml`, plan them with the real agents (about a minute each), then commit and push:
+
+```bash
+cd services/api && uv run python -m api.feed generate
+```
+
 ## Updating
 
 Pushing to `main` rebuilds the backend (Northflank and Render both build on push) and the web app (Vercel).

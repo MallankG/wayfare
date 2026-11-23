@@ -1,4 +1,4 @@
-import type { ItineraryEnvelope, PatchOp, PlaceRef, Scrapbook, TripView } from "./types";
+import type { ItineraryEnvelope, PatchOp, PlaceRef, Scrapbook, TemplateCard, TemplateDetail, TripView } from "./types";
 
 export const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -31,6 +31,16 @@ async function call<T>(path: string, init: RequestInit & { tripId?: string } = {
 }
 
 type Joined = { trip_id: string; key: string; code?: string | null };
+export const getFeed = (q?: string, tag?: string) => {
+  const p = new URLSearchParams();
+  if (q) p.set("q", q);
+  if (tag) p.set("tag", tag);
+  return call<{ templates: TemplateCard[]; tags: string[] }>(`/feed${p.size ? `?${p}` : ""}`);
+};
+export const getTemplate = (slug: string) => call<TemplateDetail>(`/feed/${encodeURIComponent(slug)}`);
+/** Copy a ready-made trip into a new trip of your own (solo, or a room friends can join). */
+export const startFromTemplate = (slug: string, body: { name: string; room: boolean; start?: string }) =>
+  call<Joined>(`/feed/${encodeURIComponent(slug)}/use`, { method: "POST", body: JSON.stringify(body) });
 export const createTrip = () => call<Joined>("/trips", { method: "POST" });
 export const createRoom = (name: string) => call<Joined>("/rooms", { method: "POST", body: JSON.stringify({ name }) });
 export const joinRoom = (code: string, name: string) =>

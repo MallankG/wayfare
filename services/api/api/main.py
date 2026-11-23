@@ -14,6 +14,7 @@ import secrets
 from collections import defaultdict
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -35,7 +36,7 @@ from fastapi import (
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, select, text
+from sqlalchemy import delete, select, text, update
 
 from api.channels import build_channels
 from api.db import (
@@ -48,12 +49,14 @@ from api.db import (
     PgStore,
     Photo,
     Settings,
+    Template,
     Trip,
     make_engine,
     migrate,
     new_id,
 )
 from api.events import TERMINAL, ArqQueue, RedisEventLog
+from api.feed import cards, detail, matches, shifted, start_for, sync_templates
 from api.jobs import active_itinerary, emit, group_key, photo_quota_error, save_version, scrapbook_sig, share_sig
 from api.limits import limit
 from api.photos import MAX_BYTES as PHOTO_MAX_BYTES
@@ -98,6 +101,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = Settings()
     engine, sessions = make_engine(settings.database_url)
     await migrate(engine)
+    await sync_templates(sessions)  # the feed's ready-made trips, from api/feed/data
     pool = await create_pool(RedisSettings.from_dsn(settings.redis_url))
     tools = Tools(store=PgStore(sessions))  # response cache in Postgres: survives sleep, shared
     storage = Storage()
@@ -258,6 +262,76 @@ async def create_trip(d: Deps, body: NewTrip | None = None) -> dict:
 @app.post("/rooms", status_code=201, dependencies=[rate("create")])
 async def create_room(body: NewTrip, d: Deps) -> dict:
     return await _new_trip(d, body.name.strip(), room=True)
+
+
+# ---------------------------------------------------------------- feed: ready-made trips (M6)
+
+FEED_CACHE = {"Cache-Control": "public, max-age=300, stale-while-revalidate=3600"}  # same for everyone
+
+
+@app.get("/feed")
+async def feed(
+    d: Deps,
+    response: Response,
+    q: str | None = Query(None, max_length=80),
+    tag: str | None = Query(None, max_length=40),
+) -> dict:
+    """Cards only (no itinerary bodies), most used first, plus the tags to filter by."""
+    all_cards = await cards(d["sessions"])
+    response.headers.update(FEED_CACHE)
+    return {
+        "templates": [c for c in all_cards if matches(c, q, tag)],
+        "tags": sorted({t for c in all_cards for t in c["tags"]}),
+    }
+
+
+@app.get("/feed/{slug}", dependencies=[rate("edit")])
+async def feed_item(slug: str, d: Deps, response: Response) -> dict:
+    out = await detail(d["sessions"], slug)
+    if out is None:
+        raise HTTPException(404, "no such trip in the feed")
+    response.headers.update(FEED_CACHE)
+    return out
+
+
+class UseTemplate(BaseModel):
+    name: str = Field("You", min_length=1, max_length=40)
+    room: bool = False  # a shared room friends can join by code
+    start: date | None = None  # default: three weeks out, same weekday as the template
+
+
+@app.post("/feed/{slug}/use", status_code=201, dependencies=[rate("create")])
+async def use_template(slug: str, body: UseTemplate, d: Deps) -> dict:
+    """Copy a ready-made trip into a new trip of your own (dates moved), then edit it like any plan: on the canvas,
+    or by asking Wayfare to change it."""
+    today = date.today()
+    if body.start and not today - timedelta(days=1) <= body.start <= today + timedelta(days=365):  # 1 day: time zones
+        raise HTTPException(422, "pick a start date within the next year")
+    async with d["sessions"]() as s:
+        row = await s.get(Template, slug)
+        if row is None:
+            raise HTTPException(404, "no such trip in the feed")
+        title, template = row.title, Itinerary.model_validate(row.data)
+    start = body.start or start_for(template.brief.start, today)
+    it = await asyncio.to_thread(shifted, template, start)  # deep copy + re-check: keep it off the event loop
+    made = await _new_trip(d, body.name.strip(), room=body.room)
+    async with d["sessions"]() as s:
+        trip = await s.get(Trip, made["trip_id"])
+        trip.title = title
+        await save_version(s, trip, it, {"type": "template", "slug": slug}, "template")
+        s.add(
+            Message(
+                trip_id=trip.id,
+                role="assistant",
+                author="Wayfare",
+                text=f"Here's the {title} plan, moved to start {start:%a %d %b}. Change anything on the canvas, or "
+                "tell me what to adjust.",
+                blocks={"quick_replies": ["Make it cheaper", "Slower mornings", "Add a food tour"]},
+            )
+        )
+        await s.execute(update(Template).where(Template.slug == slug).values(uses=Template.uses + 1))
+        await s.commit()  # counted only once the trip exists
+    return made  # the feed's order (use counts) catches up within its 60 s cache
 
 
 class JoinRoom(BaseModel):

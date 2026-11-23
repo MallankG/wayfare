@@ -11,6 +11,7 @@ from sqlalchemy import (
     JSON,
     URL,
     DateTime,
+    Float,
     ForeignKey,
     Integer,
     LargeBinary,
@@ -214,6 +215,27 @@ class Export(Base):
     version: Mapped[int] = mapped_column(Integer, primary_key=True)
     pdf: Mapped[bytes] = mapped_column(LargeBinary)  # shortcut: in Postgres; move to R2 with the scrapbook (M4)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class Template(Base):
+    """A ready-made itinerary in the feed (M6). Source of truth: api/feed/data/{slug}.json, synced on startup."""
+
+    __tablename__ = "templates"
+    slug: Mapped[str] = mapped_column(String(80), primary_key=True)
+    title: Mapped[str] = mapped_column(String(200))
+    summary: Mapped[str] = mapped_column(Text)
+    tags: Mapped[list[Any]] = mapped_column(default=list)
+    destinations: Mapped[list[Any]] = mapped_column(default=list)
+    days: Mapped[int] = mapped_column(Integer)
+    total_pp: Mapped[float] = mapped_column(Float)
+    currency: Mapped[str] = mapped_column(String(8))
+    comfort: Mapped[str] = mapped_column(String(16))
+    pace: Mapped[str] = mapped_column(String(16))
+    cover_url: Mapped[str | None] = mapped_column(String(1000))
+    data: Mapped[dict[str, Any]] = mapped_column()
+    content_hash: Mapped[str] = mapped_column(String(64))
+    uses: Mapped[int] = mapped_column(Integer, default=0)  # trips started from it: the feed's sort order
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
 
 
 class HttpCache(Base):

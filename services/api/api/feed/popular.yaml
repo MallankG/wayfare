@@ -1,0 +1,38 @@
+# Popular trips for the feed. `python -m api.feed generate` plans each with the real agents (Groq key needed)
+# and writes data/{slug}.json; commit the files to publish them. Requests are what a traveller would type.
+- slug: paris-3-days-classic
+  request: "3 days in Paris in late spring for two, mid budget, the big museums, a Seine walk and great bistros"
+  tags: [europe, city, culture, food, couples]
+- slug: rome-4-days-history
+  request: "4 days in Rome in April, mid budget, ancient history, the Vatican, and long Italian dinners, balanced pace"
+  tags: [europe, city, history, food]
+- slug: lisbon-4-days-food-views
+  request: "4 days in Lisbon in May, mid budget, pastries, seafood, viewpoints and trams, slow mornings"
+  tags: [europe, city, food, budget-friendly]
+- slug: barcelona-3-days-gaudi-beach
+  request: "3 days in Barcelona in June, mid budget, Gaudí buildings, tapas and an afternoon at the beach"
+  tags: [europe, city, beach, architecture]
+- slug: amsterdam-3-days-canals
+  request: "3 days in Amsterdam in spring, mid budget, canals, the Rijksmuseum and Van Gogh, cycling, cosy cafés"
+  tags: [europe, city, culture]
+- slug: london-4-days-first-time
+  request: "4 days in London for a first visit, mid budget, free museums, markets, a West End evening"
+  tags: [europe, city, culture, first-trip]
+- slug: istanbul-4-days-bazaars
+  request: "4 days in Istanbul in autumn, budget, mosques and bazaars, a Bosphorus ferry, street food"
+  tags: [europe, asia, city, food, budget-friendly]
+- slug: tokyo-5-days-first-time
+  request: "5 days in Tokyo for a first visit, mid budget, temples, neighbourhood food, a day trip feel, packed pace"
+  tags: [asia, city, food, first-trip]
+- slug: kyoto-3-days-temples
+  request: "3 days in Kyoto in autumn, mid budget, temples and gardens, early starts to beat the crowds, relaxed"
+  tags: [asia, culture, relaxed]
+- slug: new-york-4-days-classic
+  request: "4 days in New York in October, mid budget, the classic sights, Central Park, pizza and a jazz bar"
+  tags: [americas, city, food, first-trip]
+- slug: agra-delhi-3-days-heritage
+  request: "3 days: Delhi then Agra by train, budget, the Taj Mahal at sunrise, Agra Fort, Old Delhi street food"
+  tags: [asia, history, budget-friendly, multi-city]
+- slug: lisbon-porto-5-days-rail
+  request: "5 days, Lisbon then Porto by train, mid budget, food, port wine cellars and viewpoints"
+  tags: [europe, multi-city, food, rail]

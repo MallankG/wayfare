@@ -224,3 +224,20 @@ export type ScrapbookPlace = {
 };
 
 export type Scrapbook = { places: ScrapbookPlace[]; unplaced: PhotoCard[]; pending: PhotoCard[] };
+
+export type TemplateCard = {
+  slug: string;
+  title: string;
+  summary: string;
+  tags: string[];
+  destinations: string[];
+  days: number;
+  total_pp: number;
+  currency: string;
+  comfort: string;
+  pace: string;
+  cover_url: string | null;
+  uses: number;
+};
+
+export type TemplateDetail = TemplateCard & { itinerary: Itinerary };

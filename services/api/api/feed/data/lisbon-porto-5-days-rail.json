@@ -1,0 +1,4680 @@
+{
+ "title": "Lisbon → Porto by train",
+ "tags": [
+  "europe",
+  "multi-city",
+  "food",
+  "rail"
+ ],
+ "itinerary": {
+  "brief": {
+   "label": "Balanced",
+   "destinations": [
+    "Lisbon, Portugal",
+    "Porto, Portugal"
+   ],
+   "origin": "Madrid, Spain",
+   "start": "2026-12-01",
+   "end": "2026-12-05",
+   "travellers": 2,
+   "currency": "EUR",
+   "budget_pp": 1500.0,
+   "comfort": "mid",
+   "pace": "balanced",
+   "interests": [
+    "food",
+    "history"
+   ],
+   "dietary": [
+    "vegetarian"
+   ],
+   "must_visit": [
+    "Livraria Lello"
+   ],
+   "avoid": [],
+   "mobility_limited": false,
+   "notes": ""
+  },
+  "legs": [
+   {
+    "mode": "flight",
+    "from_name": "Madrid, Spain",
+    "to_name": "Lisbon, Portugal",
+    "depart": "2026-12-01T08:00:00",
+    "arrive": "2026-12-01T08:19:00",
+    "distance_m": 502908,
+    "cost": 104.93,
+    "cost_is_estimate": true,
+    "polyline": null,
+    "steps": [],
+    "provider": null,
+    "deep_link": "https://www.google.com/travel/flights?q=Flights+from+Madrid%2C+Spain+to+Lisbon%2C+Portugal+on+2026-12-01",
+    "why": "estimated fare: no live flight price available"
+   },
+   {
+    "mode": "train",
+    "from_name": "Lisbon, Portugal",
+    "to_name": "Porto, Portugal",
+    "depart": "2026-12-03T09:37:00",
+    "arrive": "2026-12-03T13:02:00",
+    "distance_m": 341093,
+    "cost": 28.05,
+    "cost_is_estimate": true,
+    "polyline": "mbpyhAvzslPyCpE??_EdG??aEfG??rAtI??pAtI??h@lD??b@rC??NfA??uA`@??yFnB??aA\\??kGnA??}F`B??qPzE??wCx@iRpF??f@|C??s@R??KD??G_@IMMA??oPxE??MLAPDT??MB??YH??YH??YH??WH??MD??E[??[Gc@L??of@lN??kj@|O??F^??`D~S??T|@??^fBOFceEkGwxDogEwrIoZ_pGwPukL{b@gkFyU??????}wBkjSguOy~HqvMurGquJcbC}vBqoNeaHcmG~Cuh@_CKmdAiE}@EmNk@qTaAsU_AoUs@wBCqQ]gTM_n@C_h@BsLHoLNcLTaL^wKb@wKj@sKt@kKv@ms@nF{NrA}Hr@ukAlKa|@rH{|@zGk_AvHmv@`G_\\`CitAdKmpA|JgrAdJkl@xEaE\\ca@bD}~@`H_f@fCk`@tAy`@h@oR?ii@_Aca@{AmXoBoUoBaKqA_R_C}_@{F}s@aNyy@cPeVeF{y@iPgh@sKef@{J{Cm@oe@mJiCi@}dAcUcm@mOyWiIiGsBwO{E_f@_Q}b@aQaOeGkT}Icj@aU_vA}j@moA{h@oNaGuPcHuWwKm]oNch@cTyQuHuo@qWyJ_EuvAgl@wrAaj@imA}f@ub@gQcvAcl@qg@uSsOmGocA{_@ovAwc@aiAsYedAiWefAsXcdAiXoLuCwD_Aw}@uTgjAmYseAqXcG}AmsA{[afAcWeVeGa_AsUc{@eUuY{H_mAiZedAiVsYuHo|@_YsbAe^}bA{_@erAyg@eXiKuMeFaWoJsQkHoPgGug@{SoMuFePgHqM{FuoAmp@}~@ue@e`Agg@}`Akg@kBaAeO{Hic@cTyi@oW}o@y\\gcAwj@ccAsm@m|@gj@is@af@ua@o\\o@m@sXiWm[g\\_d@ei@{Wu^e`@ym@g]an@mUya@a_A{eBqU_^mXob@_L_QqB_Du[gb@aV}YoWuYgO_PaW{VuOmN{SgR{l@wf@icAiy@ez@aq@cf@e`@kCuBslAi`AiqA}cA}k@sd@koAocAaoAqbAuDwCcx@go@gV}T_c@ac@ea@}c@{PmRe\\{^{mA_uAiw@i|@eDsDmi@gm@w@{@s_B_iBciBqqBgOqQuPkQ_SoTcRiT{b@af@_BaBkDqDyfAkiAqd@cd@y|@q}@y^u`@eKsLwQ_Sa}@ceA}s@ez@ib@qe@w`AufAe`AefA}c@sf@}AeBqGoHyH{IkSuTk_@ga@sMaN{B_CyLuM}u@uy@}Yq\\k`@mc@mrBa}BoNwOuMyNmYkZ_XgWiPaOwE_Ew`@c\\gIeGcE{CgKyHsSoNeDuBaSeMk\\kRag@iW}YcNaZoMgw@wZctBg_AwCoA_i@mU}~BecAyXyLcnBsy@yQ}HcY}LedGqjCagBov@s@[iTiJ_f@}Su}@k`@_]_Oa{@__@_eBku@mNgGuJeEan@cX{ReI_JiD}GkC}T{Hc^uKgWyGaOyD}@Ue]yG}HaBoLcCwkAgR}lBsZgU{EcW}GmWsI}UaKsZwOyWePsVsQeUuR{QwQsJwKkCuCoB{ByReWgMeRuC{DoWae@oV_i@y\\aw@_OgZw@yAiAuBqS_`@qKmPaToYcTyWwToU{]m^at@us@gyBoxBkeCodCyV_VaM{KeFqEsTuQ_f@{]ec@}X}c@iWaB_A}_D{gBehEcbCkNmIeMkIcLqHgXyRgZ_VeZkWuYsXgo@gn@{GyGsNaP}VaT}UqRiGgE{GsE_N_IgNoH_MiF{MyFcd@aQuk@sTmj@_TqCeAoTkHeXuHkXwFq[aFg\\{C}WsCwXsA}^oAmQkAkVkDuViDyW{EaW_GoN{EgL{DcYiMoWuM}V{NcLiGwkBemAsA{@{iDevByqBspAa|@}i@{DcCgeB{fAgdDysBqw@_g@}LyHiAu@iLkHs@c@mLoHyo@oa@sEuCw\\_TmEqC_BcAah@}\\mx@oj@eVuPuf@i]yeA}t@sk@_a@gW}P{VePkU_Oap@ka@cj@o]oG_Ew_BmcAspAwx@{Y{QiHoEebAun@woA{w@ckAwt@yXuPo[aRc{@kg@uhAyq@}EyCyXiQsGaEinGk_Ewn@}a@a[oS{]}Um]kUk^uUmPkK{wAy}@adAyo@wR_MqRwLoW}Oe`Acj@gWuOwW_PiRsLoSmMsiBcjAuvCyiBwdCs}AmrAaz@kHsEcqAcy@uiEsnCyxDsbCkG_EgfBchAwDaCicBcfAqWoP{TwNyTcOsVaQoXySuW{TwVqUyMyMyUmVuT}ViIuJwTcYwEoGwMuQySwZ{Ry[gRm\\oQg]iQq]cK_TaEoI}lAegCmu@c~AcBmDso@mrAo]wq@_GgLsf@}aA_Ssa@akGqsMujEecJmP_^cSqc@iP__@qRad@io@s|Aws@geBqk@}uAk\\ix@wq@k`Bsw@ggBmQua@_Qcb@}Pwb@}Tuk@cp@}bBcxFyaOefBktEufCsvGyi@iwAcMc\\qBmFuV_p@kO}`@ux@qvBmYsu@u[_|@}Twp@gBoFkv@e`CoO_c@_O}_@sDcJgKaWsDoIgLuWqR{a@uOu[sNwXqNuWmOcXi`@qo@oq@mgAqAwBws@qkAyi@e_AkpAs~Bko@yjA_k@mdAwfAooBmlAgyB}rB{vDs_@ur@aRm]aS_`@}Ow[{Qca@aQab@iPac@gOkc@qNad@iMsd@sJo_@sJyb@wJgf@yIsf@qH_g@eGqd@yF{g@SoBkEsd@mEkh@}F_t@iB{T_Fgm@}Emh@iFch@uGah@}Gad@}H{c@wJwf@{Kmf@aVs_Aqq@oiCsA}EkPom@aSep@ud@epAkb@yfAgPec@yOsc@aNeb@cMqb@oLqc@{Kee@}Jmf@iIse@{G_e@qFmb@eD_[m@{FwEai@kD_i@kCci@iBai@qImjDuBeg@wCeh@}Deh@gFih@aGyf@mHug@sIag@cJqd@uJqb@cCoKuDaOmb@syAg\\aeAcc@etAoOqc@eNm^gOq^iPi^eP{[wPg[}NwViOiV_Ug\\mTgWwHaLcOsRefC}cD_n@{s@q]cc@i_@ma@uWyWuXuVuWsUax@gq@am@sf@gIeHkUgS__@s]}WuWa`@ca@_T_Uyf@mh@ks@{t@{j@}m@qj@yr@g]{g@en@m|@}]yg@}m@{|@{rBsvCw^oh@sNyR_PqTuP}SyU}Y{GgImTkWgQaS{H}IstAyuAwAwAkDqDcl@en@sOiPqOePwOsOkMuLqMuLyOaNkI}GqHwFcIkGyNmKwLeIyo@_d@ecBecAqCaBqp@u`@}z@wg@{CkBakCo~A}gJstFchAwp@}tBibAq{Byi@eUsEySeEq]yD{XcD{ZwB}ZwAk]w@_[S}E@wSH}GPa\\x@oO^uH\\k|@`E{gAfGu^lA{_@Ro]CkIMkU]w_@sAy_@cCw_@kDc_@qE{^oFs\\iGoQwDaMiCy]gJw]mKs`@eNga@cPy\\iOqX{M}xHqdEay@qc@sk@k\\e^iUs]{Vm_@e[g]g\\iCkC}Za]eZi^ep@qz@w~AwrByRcUkQqScf@eh@y{Eq`FuJwJqQcRwb@oc@_jA{kAgPwPkv@ww@oTgVgT}VsXa^wXm`@_Xka@kQaY_jDgrFwQeZcIsNcIqN}Qa_@uOe]_P_a@}KqZs[w}@mT_n@aKiWaLwViMwUkNmTqa@{e@eQsOkRkNyS_MiTyJ{TaIoVmGqTyDkTyBaLm@{Hc@sR_@s~AqBqd@m@ixCuDc]aAg]aCcVaCaVgDsa@_IkWgGkUkGeUeHkUgIgGcC{L}Ea[mNwZqOaXaOyWkPuUsP}TiR}VcW{UaXqyB{lC_P{SeKgOoHgMuH}NiHoOcLoXmIkTaKyW_]u|@ut@}mB}Paf@cPsf@wO}g@cOeh@wMug@{Myh@kMcj@sw@wxDw`B}_IgUcfA_[otAc]qtAy^qsAmFoQgHcViIwXyZ_bA_pA}tDuKo[_KmXiKuWsLqVsN}UqNiRaPuQkQ}OwRwN{S}LeUgKeS}G{VwGoA]qOuD_b@_KyRuFcRwG_P}H}OgKeQyOiNiP}LwQqKwRuI{S{HgUiEwMq@cC}Mwd@oHmTkKyWwLcVkNgU_QwUwMmOuRwSkQmPwQeOgSuMgTmLiBy@sS_J{lBit@m`@}Ls`@cKqyB_d@cXyFqWaHoPuF{PyGsPgIyRwK_}@aj@eSqKy@_@gW}KkX_JuBm@e\\_J_[aHe\\oG}_BgXeXmE{UwCiR{AsTe@uRNkQbAeK`AeNbBsNfC}GfBqJxCaJhDeGbCiFzBmh@jW_NzGqHfDiIhDwGdCqGtB}DfA}HhBkJxAaKbAs`@jEg]bDqQ~AeEXuDRqG^cFRmEL}EHmHFiF@qE@uRCsSRetAw@igB_@uFA_FAuYEspAq@eNSoFQsFY}G_@_[iBc\\wEki@mLa|GseBs]oJ_JqCaHiCy_@aNoXiMsTyL}XaQwXwQoxAuaAkQwMaQsN{NwMoNmNkUaWwTiXydBgyBafCi`DuUcZelAu{AgBaC_a@_j@iQiX{PyZyPw]{Mc\\iN{^i}CkuIsc@aoAerAmqDkNi]cOy[oU_c@k_@ok@gr@o_AqBiCgzE}sG_B}BsHwJodDynEm]ie@kOqQcQgQuQkOiR}M}T_MkR_IeT_HaZwHs`@eJmDu@o~@mRcdAyUucAkTsfB}`@afBm_@arCup@{Cu@msAcWs\\oGq]wEw\\qC__ByIuhB_KwhB{H{lCkPkiBqIy`F_XYA}nCiNkr@yDatAuH}r@eEaEYcG]_WqC{U}Cgx@{Laj@mI}cEwn@ecB_RoUcBc`@oDm\\yDei@iG_UmEkTqFeWoIyVkKwUcLimCyuAqSiJuN}F}NiFmSmF_SuD_XyC_XgB_kDiMqYqAoY_DiVqDkWyGeUaI_TcKkQqKgQgMyP}NwOePeOuQkNqSiMmUyLcWkKuXmJiZuJ}_@yJob@kf@cxBcJw]wIuYmK_Z{L_ZoNsX{PuYed@cs@cQeYkOgXsLsV_KyVsJkY}HgYkGqZyEmYuDi[iCw[cBa\\eAe_@cAcj@aHwtDyAai@sBcd@eCie@kIubA{Eck@iHot@uIcs@aNycAmEw^eEma@}Dud@e@gFieBcvS{l@}bHiFea@sFe]cHi\\}Lyb@mUaq@}Nq\\yRc_@aYsc@k[s`@sc@od@_mFsgFsaB}`Bgx@ev@{\\k\\}c@cf@wi@cp@ez@cgAgkB}bCyQyUqQqUcC}CekBocCacHicJal@yu@yR{UmToUkFiF}KuKkWkTaPgMuQiMeEkCmVmOah@cX_k@}WceAwf@}IgE{tAkp@ajKcaFitMskGwC{A}g@cVq^aOu_@aNobIkgCoeDseAqXyI{V_HuTyEyTaDuWiBq\\eAazAuAuZw@wU{AwUyCsU{EyK}CkMqE}MuFoSiK}RkM_R{NeQiPsRwTwR{VeOmSwZab@uf@aq@kc@{l@{pAseBspCuuDsjCqmDsrAogB{u@_dAgv@qcAio@m{@wm@uy@we@gp@{KiOgV_\\kk@iv@mj@st@am@}s@aXuYop@kr@gEkE{}C}bDqPcQcjH_tH}kAcoAii@ek@mHuHoc@ae@wn@gp@gPeQ{XyYamBgqBahEyoEwiAslAsiAulAqjB{nB}[c]q`@{a@m~DefEo`AgcAcdBkhBc{Ay~AyrAcvAkgAsjAoLsLwO}PmN}NqIcJeKuKau@iw@miAqlAaa@ib@gZk\\eVg\\wLgQ_Y_`@c\\g_@{e@{g@ut@sw@uV_Wij@il@i\\y]eRmRuO_OaMqJyK}IoScPwc@a^wI{HyFqFaFgFiDgDcb@yc@yLkMo[{\\{\\k]mN{L_BkA{G_F{AiAmOoJkPuIoNaGkN_FsRqFmh@kMqp@gPaeE{cAcf@qLotByg@ekCuo@aZyHyY{IuX{JwX{LwWqN}W{PuVkRaUsS{ToU_VwX{z@sdAsRaTaQqPaGgFmIkHkR}NyT{NcXkOoXmMaYgKuv@cUk~Aya@gyEuoAs\\{Ik|@oUs\\cI{Y}FsZsEqZiCwWmA{]s@k{BkAmZcAq\\aCsXqDqZwF{b@cKcf@uMkFwAmPgEgpC}r@g`@}H}RuCcYwCqY}Ag[g@_[Va[xAmZxCeZnEmZrGuXzH}YrKgVzKcWhNuOvJuGdEgYxRs\\vUgcL|aIqzEvgDk\\pUcw@xi@eVhOuYnPmgC`tA}cGvaD_qCxyAet@f`@uLnGq]~Qqn@r\\gVtLkUdKeYjKmYlIeZrGwW`E}Z`DoZ`BoZr@yt@v@upBtAyZSwZoAkZgCsSyCwJyAs_@mIqEoAiQqFcl@}TwcC_eA_y@e]cvEwnB{aAya@g]{O{\\cQs\\oRy[gSquBwsA_YoOqVcLaVgJ{VyHgw@}Pa{@yOgkAiTcbAkPq]eEg]yC{^_CcgBiHc]w@a[G}Zp@qZpBiZfD_XjEkX|FoV`HoAb@yVrI_KzDqEhBg_EldB}XrM{XhOiVrOkVvQoVpSuX`Wis@zp@e}@hy@abHroGgS~QunC~eC]X}@z@sQjQ_S~S_SvVqPbVcPxWskBbiDcOtUwN~RsOnQyQbQ{QvNyRnMqSnKyQlHkRfGsVxG}M`D}OhDa_Bd]_v@hP}s@lO_vFtlAwY~G_ZfIyXzJsXvLuXzNoW~OyUpPgUhRu|@vy@gi@|f@gR|OwRfNqRzKqR|IeMdFmXpH}SdEsYdD_\\hBi^|Aa[fBqXlCeS`DuF|@kUfGsVzIkVbKao@b[gj@pXwBhAo^|Pm~Cx|AsXjNiXjMyk@pUgPbGgYvFwQhB}BVeUz@iXJmOW{Pk@it@_By[s@un@oAib@eAo~@_Aq]l@a`@xA{_@hCkb@pDkb@nEekAbOoXlDo_@lF{_AlOu_@bEoZbEsZzCqZjCoZ|@{ZXyZYoZ_BkZyBa]oDkHaAuNuCkYoGoYkIgYcKgY{KwP{GeDsAav@wZuYoKcWyHqWqGcXaEcX}BgXq@kXAsX|@iXrB}WjDkeAtOcU|BuSxA}Pl@aDCkTcAeUsAqUiD}TmEyLoDmGkBcFeB_LgEkj@}[ycA{r@cSkLsSqJiTmHaUeGqUaEqU{B}Uw@sXIgZb@sgBrEwThAsUpBmU`D{NpCeHrAeWbGqS|Ea_Czi@whAnW}hBlb@s}@~SejBfb@{D|@_H`BwhAzWoUtEgUnH{j@rQaQvHuStIifIpjDcJ`EmL|Eyx@z]kAh@uCpA}JrE_QtJyPvKwUtPg[fWiUdT_nCx`CcoBneByNfLiHvFcj@~e@wb@|`@gTlQmPzL}PpKmPnIoQ|GaT`GwIpBuIpAkEl@wMzAeJh@kJf@kJZmKJuTq@eUmCgUsEwTqGkTwIsSsKmRmMkRaPcPoPmReU{ByCgMyPqOeSsnEgbGqPoRaQaQgRoOmRwMaSoKqS_JyTgHgUqFsUoDq[uBuP[oU\\_VtAkUnCaUvEaUbGeTjI{SdK}RbMeR|NmQ~OoP|QyOpSqNxUeMnVkJfSqIxSgHbUkFlSmEdTaF~Z}Dp[uDh_@kLxpAob@rwEu@bJkGht@mEte@yD~^}Ep^sFpZgH`ZgFjQ{AnE{HvTuHbRyKjVgf@hbA_j@rhAis@xxAmCrFgVpf@gOh[_Urg@iS`g@kMr\\oQlh@_gBroFsGpRePxf@yrAnaEs_AptCqMf`@_L~ZeMlZqOb\\sPxZeGxJsJtOio@``A{MdSmMnRihBlmCoe@pr@uIhM{@pAyB`Dk}@nrAgR~YiQtZuPvZ_V~c@c{@r~A_D`GiPvZuiBdjDkb@pw@evArjCmj@~dAaSx`@yNj\\gLdZsGjRcCdHaC|H}FbRuMhe@uM~e@sMzd@}`@`xAqAnEe[reA_Ml^_LtY{MjZsNpXqO~VcQpVsQtTyPjQmQlP_RzNoRzMgRjLaTfLyk@`VsTbGgUfEiVrCmVnBaGZqKTyUCcXo@wWkAyUaCiZeFq_@oGsz@}LqZeDyXoBcXu@oXPkXv@wZlBq}@tIadAtJs`@bEy_@hE_b@|F{a@rGoyBz_@oWdDqWjB_X|@qXCiXy@aXcB{WuCa[iF}[_H}`Be_@c_AqR}^cH}_@kGiiCwd@}|AkXu_@gFa]{Ce]mBm]aAu^Ys^\\_`@lAu_@jC}_@`E}_@dG__@tHq^~Iu^hKm]|La^|Nk]lPe\\fQ{YpQuYdRgyAraAexBlwAw\\tTmXpRiVnRuUbTsTrUgTnVcS~VsU~Y{o@jy@iQdToTlViU`UqUhSwVfR}VfPaXbOwWzMghJxpEuNtHwIzE{BnAyMdI_R~LsMxJaMpKyZbYwUvTukHlyGm^d\\unBtgBoYlYu}@|y@qe@zb@sPhOmOdMiPdLaI|E_FnCiXtM}UtIsUlGyTdEaUrCoUlA}ULyTm@eSgBcTeDaNuCkVkHsFyBsHuCaRaJ{QyKoRkNaSoQeRwSyOuSco@u~@e^uh@k_@gj@yNgS_MaP{JsLoFsGwSgTaR{PwS}PqVoRo\\sTyE}CaoAuy@_]}TiXwRmXgQgWoPkWmOkZoO_[iNo[yLmTeH}TaGeUeFoUgEqYaE_[wCozByOmXqBqWsC}SiDqTcGoTyGsToI}RyKqRuMuRkPsPuQ}PgSod@cm@wD_Fi[k`@_Y{^ij@it@k`@qh@yQaVgO{Q_OgPiQ_Q{Q_OyRsLiTkKcTiHiTcFoUoDmUwBaViAiSOuU`A}UpC}TjEoT~GuTdJeSdLgR|M_RtPaQ|QwOnRwQvUsj@nu@aQtTqSbUcQvPyStPeUlOeUbNyQzJ{QdJacAjg@a]zOs_Adf@oZ|O{p@z^qWpPiVdRgUbSyS~SyT|VcSxW_RjX_R|Zkc@bx@uIbPc{@d_Bmh@daAgOjZwNxZeTdi@sQbh@_FlPcKz^sKfc@oJvc@_Ifd@}Gzd@wFld@cFvj@aEpo@wA~\\_Af]_@dTUhTAlf@\\bc@rBv|@vB~w@rQljGfNv}E~KbvDvCxjAr@r`@Rjb@Mhc@w@~b@_B`c@uBpa@}Ctb@eRz|B_pAbnOuRd}BcVduCsDrc@iH~}@gGffAg]r|HuD`l@_E~h@{Ere@wFde@{Gvd@{Htd@oIpc@}Jlc@{Kdc@mLxa@aS~m@qYjv@wOb_@}Pl^gPr[_QtZaRlZ_Tn[oTjZySnWySdV_TfUaUvToUtSoUzRoU`Rym@ve@_l@td@e\\rUyS`Qc[hUaNpJ_NzIs`@|UyKtGkyBdnAyqEflCsn@n^iLvGaW|N_ZnP_YbOsYjNw]|NuZxKy[|Jk[hIa]fHk]|Fk\\lEa]|Ck]nBe]hAg]Va]Qs]_Am]gBya@sC_`Jeq@i^kDe^cE{YaFaZyGyYiIeZmKmYaMsVcMqWqO{VgQ}VaSwTsSgU}UqSgVsSuXeT{Zam@__A{{Aq`C{eA{bBoTu[}RaXcLiN_JaKaUaVsRqQa[_WaUgPoUkOwm@w_@}_@cVkOaKiOqKyVsRsJiIqJuIaUcUiTqViSgW}_@qi@e{HehLsr@odAmKuOoc@ep@kPqU_UsZ}SsWwU{WkGgGsMqMgXkVyUeRmYmS{WePsZsPqZkNm[_MqYoJeY}Hu\\qH}\\}F_]iEgNkAcN{@q]wAq]_@{\\Ve^dAy_@|B{ZfCwU|Bkl@`GiZxCsg@`F_g@bF}YbCkWlA}VVqX_@gw@kEg^sCuIi@sOaAwXuAiUk@}SL{Rx@m^zCwQpCaNfBsUjDwIbB_q@tMkp@jLewA|VeY`EeYtCeZjBgZp@kS@}S_@qUeAqUgBeQqBaQoC}gBu_@kVsF_h@mLwe@sIoRqCqRuB}W_BsIUwO_@a\\Ie_@R_a@b@iv@|@qdJnL{fI~I_gI`Ku_HbHs_HjIciBfBePn@}_B|Bc\\zAsb@tCob@jEma@nFob@jHi`@fIea@|IefBh`@stFjoAik@jMkc@`K}nCtm@oa@nIoa@|H}a@bHab@dGc\\jEyr@lI{r@vGkaAlG_f@~Bqq@xBkj@bA{r@d@_c@J{b@Scb@s@ab@gAypVip@izGkRazGqSa|Mu]kLUsa@u@gh@aAwe@TiQp@cQtA_RhBgZnEqYnG_ZzHgXzJ{YvL{XnNmWzOqZhUoZzV{[d[uvD|uD}v@`w@sd@`d@mb@tb@oPfO{\\`YwWjR{VrOyWnNuXhMyXjKoY|I{YfH{YpFuZ~DsZhCiZnAsZXqZ[wZoAmZiC{a@aFya@_Gya@mGua@yG}bGi_AwyDkm@qs@qKu\\oD}d@gDce@s@aXHk_@~@o_DhNiyApHqfA~DsW^qWA{PU{N]qN_Ao`@qD{X}DwVwEsVsFkdAkWoJaCyUaGoIuBywC_u@mbA{Vg{Buj@{eB_d@eG_Bsf@{MazByh@izBuk@syA}^cWkFaWeEa]yD_]gBkUg@o_@Ao_@hA{m@jFi]rGaOpCkYrHkYfJexBbw@_y@dZoh@|P}RjFsRnEiRfDgRfCcf@zDq_@hAo_@Do_@sAgOmAeOaByOoBsOsC}_@qIg`@_Le_@cNoo@_Xsp@mVweCccAiy@s]waBqp@o^uMc_@aLq]mIsWaFmUuD{XoDgVyByHg@qV}Ag`@oAySMaDAoNIad@`Akx@tDuiBxHkb@jB{jChLcb@fC}ZbDkZvEwYjGqZfIke@xPya@~PwnEjrBo^jPci@pTyZbLsFpBob@pNab@rLeLbDmNlEe[`Ha_@bI_W`Fc`@vGu`@pFk`@`FsnDt\\qb@xDib@lE}a@nDyy@rI{uC`X}`@tDmn@tF{VrCg]lEeYbF{ZhHwXlI}XzJiYjMqV~LkXxOuiDdvBcFzCeJfGi^dUa]bT{ZlRk^dU}^rToWtNaTlKsBbAqYtLmXhJqYdIe[tGe]lFyd@tEsf@hDkz@|E{sFl[o|AlIo|AxIm|AtIo|AnJ}wCdPiq@`Ds[n@eZ?cXa@wVcAa\\yBiZ}Cwb@mGeYsFsy@aTsx@oZqUeKkOwIeYePcYeQqUiP{[eWc\\gYyyBczB}}A{~Aea@wa@uV}VkXuY}IiKuLyNaSmWgTuZoPwU}a@co@mJuNcBgCwNqWaKaRkM_X{LeX{Py`@qMoZa`@g~@mDkIqA}C{^s{@mr@w{AyQgb@mGcOqVuk@wM}XmXko@cd@weA{AoDazAqlD}qB_yE{kBymEq}A}qD}Yer@{Pca@y_@w}@{jCahGmQg`@aV}e@{U_c@aPsWm@cAwM}TaRaYiRmX{gAy}Aub@mm@u\\ue@cCoDgTk]{M{V}J{UqJgXeI}XkD_OkBmIkEqVyDwX}Emg@aCag@kCct@aHyrB[_JwBmd@sCmc@yDud@sM}hAkGeh@aSs}A_@_D_MccAyF}d@cFgf@cDmb@aCsi@u@ga@y@un@e@}^QuL_Qe`NwAem@sBic@mCe]oDu^}_@wbDuIor@qG}j@gIuz@cCw`@c@qKm@oOiAcb@]w\\kFqmJ{@a`Cg@s\\iAu\\}Ba]iDm\\yEu[yGs[qHqYcJaYkKyWwL_XwWyh@{Vmh@oLuX}Lo\\qJa\\mIe\\}F_YqH_c@{f@sfDuFya@mDm[kCc\\aBe\\cAo_@aAax@CiDQsPaBwyAiEcmEeGi~FuCm{CqD}tDIqEaGk}FY_Xa@cQa@eQmB_d@uAg[eDi_@}Ds^eGca@qHmc@mIs_@_Jg]yLea@cA}CoPce@yOw^gPw[uQi[yP{WqQsWuo@o~@qgAg}AeDsEc[ad@cpCo|Dck@cy@gu@ieAmk@ux@qTk[sQuXqNmV}MeWeMcXoKuV{KiZ}IgXeJc\\qIu]{H{_@e@oC{DcU_Fm\\sAsIoAwKiBiQkAcMsD_a@aDm]wCi\\aEsd@eKcjA_B}T{Cac@eBk]oAcW}@y^[qd@Jo_@r@}b@lBed@vCsb@`Egb@hFya@hHmd@`[}iB`Ike@dFaZ~Gwd@|Fse@jEof@xC{e@`Bi`@l@qd@TkYAqZGiKGcIOmJOeIw@uYeBse@aEsi@kE_c@_Gud@yFm]_Iga@wFgVkGwVyLcb@mPch@}Pqg@}Smp@}o@uoBsa@coAsm@siBkF}OiNgb@_H{SmwA_lEyu@a~Bes@svBgr@_wB}Kc_@eKs_@qIw`@uIug@cG}c@aEab@c@gGyC}c@e@}Je@gMg@mSy@{i@Yeq@_BqpD{@ofBQg^_@sg@uAy\\iCm]qBcQoEyWaHa[qIiY{JcXcNkYoNqUaPkSsQkRm\\_ZmQ}OkaBkyAy`@a^wKsJej@of@iTsQeSsKkSiH{QmDkH}@kF_@{F[sFKqEAuEHiCLgBJuG\\iCPiBLeF^mMrCkoAhJ}XrBUBwE\\onCxRcHh@qGh@{Fh@cFj@yH~@wFx@{HrAeJtBoL~CuDlAwE`ByEbBuEnBqMbGeD`BmDhBgE|Bw\\|Re`@dUi`@xUiSxJySxIwh@lOco@hQoPdFePzFkOfHsPzImMvIsNvKcVzUwLnMyYza@{g@vz@wf@py@ki@x{@eU|\\qQtTkR~RcS~PoSfO_VbNuT~JuTnI{PbFyPzDcQnC_QnBoMdAeFTgFTsj@zAgBBaxAvCg}@lBg^~@uNTsQFeDBuUY}CMqWoBcWoDqcAwQkp@oLkp@iLkHmAkLcCmQoCuJsBcX{Ee{@_OcWkFuMiDsMaEiMcFaMwFmNuHmPwKmMyJqPkOcNgOwNwQyNuTgLsRcDsFqn@qhAw_@sp@kRoZqLiPoLiNsMkMqN_L{NqJir@o]mXcKij@_Sm}CmjAsSwHk[cMeDkAg}Buz@cp@sVeLqE}Z_LyZoMyc@ySkQqIeQuJ_RqKuQqLcd@uZa|AehAw~A{iAqtCytBmqDokC_MeJyIuGah@{_@oE_Dyg@s^{uA{bAsiAsy@wj@oa@iT_OmTkMoE}BaTeL_H{C{JmEwl@sScf@wM{fAsYep@qPaKiCe]wIqIwByH{BiQeFapAm\\}RyFw{Bom@{}Cez@{i@_MsSkDySmCyScBcZkAcZi@qu@MaqAm@{Wg@yWkBsa@sEcXuE}\\gHq\\uIywCow@{o@uOcHiBe`@aIoO{BoOeBsR{AsRaAsR_AyRwAgSgCwReEmQgFuIcDmHqCsTmKuS_M_OcLwPaPyu@sx@w[s[gMmKsMuJeOoJqOmIgPaHcPaGwUsFsTmCgUu@yQAcThAcQvByRpEqRnG_RjI}QxKuSlPsSjRaSpTwSlVoe@zi@qRhTgPxO{LhKyQ|LsSjKkYjKwZnGa[|C{Nt@yNZi[x@qa@Pi^v@w_@zBiOdBgO|BsVnFwPhFsVtIyOlHwO`IiOrJeOrKs^l[q^j\\oxFziFuTjS{`Ad}@u[`ZeiAvbAe@`@qLnK_z@fu@_vAfqA_MdLkAhA{M`M}h@rf@e]dZa]pWi{@rl@iSdNu\\|Twi@n^uqAvx@me@bZoR|KiRdJyYnMoZrKaFfBosAne@qKvD}h@hRyh@tS{SxIyS|JyShKsSnL{_@rVo_@xXo_@t[}^n]_[x^{Z``@{Yxb@mYjd@cm@bgAc`BrxCmd@~x@qRn[_SfZiTtY{TpXiUnWaVlVk[dYc\\tWc]|Us]`Tyc@tUed@xR_b@`O{a@lLcWdGq]tGeYbEoZjDi]hCe[rAm`@lAwg@x@svFhIu`ClDwiA`Bse@p@kd@l@}n@|@}uApBgjFnHy_B~Bqo@^kWCcWc@oQm@mQ}@mQoAkQ_BeQmBgQ{Bkc@qGa~AqVwz@yMwg@yHybDyg@{XoDyVoCyVwByVyAwVw@}V_@}VC}V\\{Vz@y_@lCy_@zDs_@`Go_@pHgd@hL{c@xNcn@|UkyFz`Cii@bUii@lTwi@zRoT|GqT`Gm\\~Hk\\bGkWrDqb@lEqb@fCac@dAac@?g[k@e[aAgw@uD}sA{Gsy@cE_c@wB{{@iEcy@cEcbBmIqp@{Cop@oBmaEqFmEMmOa@aQm@_Q}@_UcByL_Aub@{Dyp@{G{g@kFyg@aEkn@cDgn@cBy}AmD}`@y@_NYml@oAM?eP]e]u@kn@_Bq\\eAi@Aw]mB}]_Cu]eDqt@qIit@kJ{a@uEys@aFmEMoh@sAgf@N{`@pAu`@nC}WnC}WlDmTxDsSjEei@bN{n@fT}VlKoVzK_g@tVkf@xWs~Anz@w[|PmZhPmk@~Z{f@`Xwh@bYqxA`w@}d@pUmc@vRcSxHaSbHkSbGgStFq^dIo^dHe~@zNkcAzOin@tJen@rKkWfFkWdGeW`HcWfIcTzHcTvI}SnJwShK_WtNyVpOsr@fg@_aBdqAk_CpjBcuH`cGkyCn`CwvAxhAgaA|w@q_DhiCkz@jr@}h@~b@ec@h]kVjQa^|UmYxPoDvBga@jRga@dPe]vKi]pJs]|Hs]fG}^zE__@dDi_@vBo_@`AoXJkXIwq@_AmdBgBwd@r@yd@~Bmd@fEmd@rG}XlFyXlGgXvHeXvIif@nRme@lUce@dXmd@zZe\\vWa\\fYq[lZi[b[qpBjoBemCblCib@pc@o`@zd@eaAloAqp@d{@oRpWehCtfD{m@by@_n@zx@}gBx_CqKrN_s@t_Aa_AdpAeLhPehE~fGkQhWg|@joAasCjaEaiA``Bac@xo@cb@dq@q^do@q]fp@y|@~`Bah@taAuRda@aR~a@{Pbc@uO~c@wNxd@gM|e@{b@hnB{b@htBmq@pdDqLjm@aMdm@aMtm@aNdm@sUr~@aXj}@}z@lkCs\\jcAaN`a@qNn`@yT`j@sVph@_b@dv@aVf_@eW~]u_@`e@sUdWsVzUcVdTqVfSon@xe@gmDdjC{sAxbAck@`b@sn@|d@uxB|`Bou@vj@qZpTsZxS}YrRmZzQw}Ax{@mVpNgVlOaVnOqUvPsVbSgVfTqUfUyTlVcTjWoSdXaSnYgR`ZcT~_@qSz`@cRhb@uXdr@eUts@iQ`n@yNfo@sZh`By^psBeUbqAoUvrAcFnY}r@raEy\\hmBaMbv@qKrv@qMdkAwJdkAqIblAqJpkAmQlaC_Hf{@kI|{@qKbu@sJpi@cL`i@kMnh@{Nrg@aNfa@{Nt`@yOz_@{Pd_@qTjb@uUha@yVx_@{Wr^}[f`@yM~NmNnN{NfNcOvMiOjMsOtLkX~RwXhRyqAl|@kqGjiEmrAr|@c[~S_[pTga@r[y`@n]u_@p^a_@v_@_lAxmAue@jf@if@fe@_d@r_@se@j]qf@nZwg@rWwq@hZ{q@`YqdBns@ijCvfA{_At`@q[xMap@rXmq@|XonB~x@sgCteAkcAvb@w`@bRk`@rSu_@bU{^bW}}@lr@q{BlhBq_CxkBu~@~v@u|@d{@qr@b_Aaq@z`Aiq@baA_t@n}@ex@dx@yy@jq@suBhcByyGzmF_~CddCalCzuBuyCjbCkeBlvAm\\xWku@nk@mb@dXyb@jTqf@nRwf@jMog@fJei@|Esi@hAgZ@iZaAmWuBkW{CkWiEgWeGqUiGmUeHuk@_R_SqG_M}Dme@mPae@oN{YmJ{c@uNae@cPwi@mPy{@_W}s@gSgF{AcZkJ_UgHuDmA_JqCgDeAmEuAMGkIoCiKmDkC{@wVkI{X{IoHeCmb@aPk[qPyYoQsP{LsUkRcJ{HwP_QyR}SeT_X_SkYeSc\\cVmd@{Reb@mt@adB{Xyo@yIqSaIeRcb@y`AkPw_@mDgIonAmuCijAqmCw|@gtB_GeN_F_Lu`A{yB_[io@s\\an@m]_j@e_@wg@q`@me@qb@kc@_b@w^{b@w\\gi@y]sj@_[_i@uUej@_Sak@iPok@_NcjB_`@uUaFysBic@{v@kQiv@}Tyu@}Yit@w^wo@oa@qn@{d@c}A}lAmgAo{@uYiUol@wd@ih@sa@g_Akw@a}@y}@un@}z@ul@g_AceAwrBoRq_@cq@qrA}g@{cAib@sy@{aB_dDwl@akAom@yiAa]wk@{IsNyRiZ_PcV{GuJoGgJ}k@ow@asB_mC{}@_kAgr@i{@gs@uy@ks@iy@_s@kz@_nA__B}EmGurBglC}EmGcq@a|@kgBe~Boj@gt@w{@miAeFwG}nEc|FyEiGi{@khAiRoVmf@_l@yc@ob@sd@_]{i@uZoVyKep@uS_r@wK}a@aDub@eAsb@r@c^vBg]pDas@pHsQnBa_A|J_b@fD{a@lAke@Awn@mCapD_ReEOga@aBy[u@gZHs\\`Aw[rCa_@pF}^`HuNjCe{@xO_Q`DoVpEoh@rJo`BpZg_@hIqo@jQsh@zQkb@rQwa@hS}dEd}B}mDbnBov@z]i}@p\\}{Bbt@ioBvn@_W`Im}Apg@_cCtw@wz@xW_]fJy\\~Hym@lLym@~Icc@`EgQbBeq@xDk_BhHwb@lB{lAhFgqFhUguArGwkEjRubDhMmeGvXai@~BurB|Iu|BzJghD`OgcClKc`@~A_]zAg^~A_zCxM}y@jDsqKxd@{lCrL_HTsyA`Hoo@hF_o@pIgs@zNoj@xO_t@|Wwg@pUkjAhm@}{Fd~Co`OfaIyaD~dBecHluDmfBd_Agt@``@ujJbaFo~@lf@er@t^aFlCyg@rWme@bSiVlHwd@~Kke@|Go^bD{s@bCmlCbF_xAnCiJPctCpFg}IlP_Vb@_ZdBg]nEy\\hI}VnK_]tR}ZdVwYp\\qe@bp@kgFfjHsv@bgAubAvvAwC`E{]je@{RzUy[r\\eJxIaQ~NwRfOeN~JsMpImFhDaP~IeLhGyN`GgMfFcQlHgHlCsPvEoLhCkLxBgO|B_N~A{Jz@sW|AyDVyP`A_h@nCu_@bBuc@pBq_@fBgo@rCc|A|Hq}AbIm|DhSc`A~HaCTeeC`TcnG|i@kcFdd@srOrsA_fKb~@{BTupHvp@y_C~SuAJe|N|qAqtCjWu{ChXwwBxRyKbAiZlCcAJuy@rHiX~B}RhBwf@nE{BT_zGbm@stDt]ur@|Kmr@dOgw@bUqpEbzAoo@`Tq`@pMwAb@_jEdvAujBdn@aiBvl@sEvAgt@zTkt@~Qsn@zMmq@tLww@~Kmw@xHwu@dFos@tCssDfHapCnF}HNgUb@sZl@w{@`Bwr@tA{IPwiBlDkvAnCeWVwuBjEqmCjFou@hCms@xEcW`Dye@~FqcBdYkARmk@zJge@vHeqChe@wDp@wzA~VspB|\\}tEbw@osCte@}@La~Br`@}AT_@HuWbEqbArPupAfTsdAvQ}XjGam@rN}YjG}e@|IqxB~^orEbv@ijBvYup@jIgaAbFmrANuaFoFkhBm@uZGeS{@aXeCeTcD_WeGuWkI_TsI_UiKiUwL}LqGoJaFwL_GeQsHuOwFeY_IiRyDiU{CuVkBeVq@cVNoVbAiV`CsVbEeVpF{gAn[eXlGcXzE{fDxc@qTnC_TnBuSfAePh@ka@Bqj@o@qm@?gWZkVdAyZvB{ZxCaYxD{YlF_m@vMupDjz@_TbFeaAhUmbCbk@{iAdXev@nQ{qAxZ}_@lJaPvD}|EriAijHtcBkf@dLix@hRcoJ|zB}S`Fer@jOoGfA}HpAgQxBgX|A}TJgTc@{SsAcReC}QyD_SqFyRiHgY{M{X_Pg}BguAsbBscA}|@ui@kJeFeSyKwi@kVoj@{PcTyEgUaEgU}CqUuBkUoAwUe@qQA{STgmAdDsvAjEi{AlEsVDyVw@_PwA_UuCqN_CshBq[qq@uKkb@_Icf@aJ{QsDyMkC{KiCoXgJwScJ_T}LaS}N}SwRuSmU_qA{`BooA__BcaDcaEsRoVuRgX{PoXwLmTiBaEeq@evAyOg\\yZcm@uS_]uReWaT{T{QsOyWeQkXiNeX_KwQ{EqQsDoj@oIukAyPg^iFk|@gMga@oF{SgDaMcBwe@wGq_@kDmV}@eJEuKEeWh@}WvBeZnEuTfF}XdKyOdHqUbNeOtLeNjNePlQcVb\\sUx]wh@|w@w\\td@sQnSuRtQoVrQoYbPgTzIuTxGsT|E{TbDqh@hEql@`EI?uVdB{Ij@qv@xFuKx@ecAxGayErZkPfA}nAjIkPn@oRXaU[cXcBqRgCgPuCkLoCiT{GmJoDoQeI_NyHkTsNyRoPwMwMwJqLiJqMmJyOcJcQ{AmDuIgSqEoKmKy]cI{ZkHg_@wCcQuEy]eZmxCiKa_AmC{RS{Am@mEKo@iFgZ{EoT_Lma@iJqXaKmWeRkc@mk@csAgJsT{Qkb@uL_YgOw]eh@ykAkVol@uUwi@}JoUmDeIcVgj@wKiW_BwDeg@yjAaKyUiF}LsHoQoMo`@mMce@cDkMgCkLsCkN}@{E}@{EeCqNgBgLeBkMyBoQ{BcUkBcT}RmxCiAoPuHwgAcFkt@aPqeBgSuxBiQsrAcLgf@sK{_@oLe^mOu_@aP_]{W_f@gx@}vAi]}n@__@}n@ah@{_AstA_`CcYye@_j@ky@keAu`Be]oj@wh@w|@gDwFye@ew@_Z}f@eHiLk@cAwKyOeMcOuHuI{GuHyEcFaEcEuGwFkG{Es@e@sRoNcIsEmGaDeOiH{ScKeDcB_IiDaBq@cJwD{DoAkEkAoKwBiEy@e~@{Lp@@ShD??q@nK??o@zJ??qFq@??{Ai@??k^uE??wT_D??Et@??m@zJ??g@lJ??[jF??H^??ObB??_@lA??Q~A??c@`I??oBQ??QM??QJ??gBU??AL??a@tGkZiE??@xE??aEUsAX}@\\}@t@??bAR??~Bj@hAN]bFF?znFxcLcbCtnIw|@~vM_{CjsE?CnBU??@P??vCWlAfFPr@??Lf@??H\\??H^??pAvF??xSkIpLmA??fB@??`EtC??XN??fCnAdA^rK`JvD~DrAnB??dED??Lj@??l@v@??d@lA??t@dB??s@~A??|HvG??o@~A??`DvBdEbA`DZ??xAOvCg@",
+    "steps": [
+     {
+      "mode": "WALK",
+      "line": null,
+      "color": null,
+      "from_name": "START",
+      "to_name": "Baixa / Chiado",
+      "depart": "2026-12-03T09:37:00",
+      "duration_min": 7
+     },
+     {
+      "mode": "SUBWAY",
+      "line": "Vd",
+      "color": "#00cc99",
+      "from_name": "Baixa / Chiado",
+      "to_name": "Alameda",
+      "depart": "2026-12-03T09:44:00",
+      "duration_min": 8
+     },
+     {
+      "mode": "WALK",
+      "line": null,
+      "color": null,
+      "from_name": "Alameda",
+      "to_name": "Alameda",
+      "depart": "2026-12-03T09:52:00",
+      "duration_min": 3
+     },
+     {
+      "mode": "SUBWAY",
+      "line": "Vm",
+      "color": "#ff3366",
+      "from_name": "Alameda",
+      "to_name": "Oriente",
+      "depart": "2026-12-03T09:57:00",
+      "duration_min": 9
+     },
+     {
+      "mode": "WALK",
+      "line": null,
+      "color": null,
+      "from_name": "Oriente",
+      "to_name": "Lisboa Oriente",
+      "depart": "2026-12-03T10:06:00",
+      "duration_min": 2
+     },
+     {
+      "mode": "REGIONAL_RAIL",
+      "line": "AP",
+      "color": null,
+      "from_name": "Lisboa Oriente",
+      "to_name": "Porto Campanha",
+      "depart": "2026-12-03T10:09:00",
+      "duration_min": 159
+     },
+     {
+      "mode": "WALK",
+      "line": null,
+      "color": null,
+      "from_name": "Porto Campanha",
+      "to_name": "Campanhã",
+      "depart": "2026-12-03T12:48:00",
+      "duration_min": 3
+     },
+     {
+      "mode": "SUBWAY",
+      "line": "C",
+      "color": "#a3be31",
+      "from_name": "Campanhã",
+      "to_name": "Trindade",
+      "depart": "2026-12-03T12:53:00",
+      "duration_min": 5
+     },
+     {
+      "mode": "WALK",
+      "line": null,
+      "color": null,
+      "from_name": "Trindade",
+      "to_name": "END",
+      "depart": "2026-12-03T12:58:00",
+      "duration_min": 4
+     }
+    ],
+    "provider": "Transitous",
+    "deep_link": "https://www.rome2rio.com/map/Lisbon%2C%20Portugal/Porto%2C%20Portugal",
+    "why": "train: 3.4 h, 3 change(s), fare estimated"
+   },
+   {
+    "mode": "flight",
+    "from_name": "Porto, Portugal",
+    "to_name": "Madrid, Spain",
+    "depart": "2026-12-05T15:00:00",
+    "arrive": "2026-12-05T17:12:00",
+    "distance_m": 421042,
+    "cost": 96.73,
+    "cost_is_estimate": true,
+    "polyline": null,
+    "steps": [],
+    "provider": null,
+    "deep_link": "https://www.google.com/travel/flights?q=Flights+from+Porto%2C+Portugal+to+Madrid%2C+Spain+on+2026-12-05",
+    "why": "estimated fare: no live flight price available"
+   }
+  ],
+  "stays": [
+   {
+    "city": "Lisbon, Portugal",
+    "name": "Mid hotel near Jardim Botânico de Lisboa",
+    "lat": 38.71841725,
+    "lng": -9.15411464,
+    "check_in": "2026-12-01",
+    "check_out": "2026-12-03",
+    "nightly": 109.19,
+    "rooms": 1,
+    "stars": null,
+    "rating": null,
+    "cost_is_estimate": true,
+    "provider": null,
+    "deep_link": "https://www.booking.com/searchresults.html?ss=Lisbon%2C+Portugal&checkin=2026-12-01&checkout=2026-12-03&group_adults=2",
+    "photo_url": null
+   },
+   {
+    "city": "Porto, Portugal",
+    "name": "Mid hotel near Lello & Irmao Bookstore",
+    "lat": 41.147084359999994,
+    "lng": -8.62143704,
+    "check_in": "2026-12-03",
+    "check_out": "2026-12-05",
+    "nightly": 109.19,
+    "rooms": 1,
+    "stars": null,
+    "rating": null,
+    "cost_is_estimate": true,
+    "provider": null,
+    "deep_link": "https://www.booking.com/searchresults.html?ss=Porto%2C+Portugal&checkin=2026-12-03&checkout=2026-12-05&group_adults=2",
+    "photo_url": null
+   }
+  ],
+  "days": [
+   {
+    "date": "2026-12-01",
+    "city": "Lisbon, Portugal",
+    "theme": "Gardens, old Lisbon and pastries",
+    "slots": [
+     {
+      "id": "d0:osm:way/40705510",
+      "start": "09:58:00",
+      "end": "11:28:00",
+      "kind": "activity",
+      "place": {
+       "place_id": "osm:way/40705510",
+       "name": "Jardim Botânico de Lisboa",
+       "category": "park",
+       "lat": 38.7185132,
+       "lng": -9.1488937,
+       "city": "Lisbon, Portugal",
+       "wikidata": "Q943407",
+       "popularity": 0.6,
+       "opening_hours": "09:00-20:00; Oct 01-Mar 31: 09:00-17:00",
+       "website": "https://museus.ulisboa.pt/",
+       "photo_url": null,
+       "tags": {
+        "fee": "yes",
+        "charge": "5 EUR",
+        "addr:street": "Rua da Escola Politécnica",
+        "description": "Foi plantado no séc. XIX, na antiga cerca do Colégio Real dos Nobres, para apoiar o ensino da Botânica e Princípios de Agricultura. Está integrado no Museu Nacional de História Natural da Universidade de Lisboa e constitui um valioso mostruário de"
+       }
+      },
+      "cost": 12.0,
+      "cost_is_estimate": true,
+      "source": "suggested",
+      "description": "Jardim Botânico de Lisboa",
+      "tips": [],
+      "booking": "https://museus.ulisboa.pt/",
+      "leg_in": {
+       "mode": "walk",
+       "from_name": "Mid hotel near Jardim Botânico de Lisboa",
+       "to_name": "Jardim Botânico de Lisboa",
+       "depart": "2026-12-01T09:49:00",
+       "arrive": "2026-12-01T09:58:00",
+       "distance_m": 656,
+       "cost": 0.0,
+       "cost_is_estimate": false,
+       "polyline": "wydzhAnivmPxSwKj@g@lKmP}f@ox@q@_Aa@i@zA}BlDaI|@kB|AiD~GmOfHcMtLwQtBwEfAiEp@yDz@_F|A_JjA{GlCmOhCkP[MwAc@SGOEuLwDeA]uDkAf@aDlAoHN{@BQBOLu@DUJaA?aAIaAQ}@[w@c@o@i@e@o@[aGqB}I}CoHgCpAwBwAaAUwB\\eA{HiRaCC",
+       "steps": [],
+       "provider": "Valhalla",
+       "deep_link": null,
+       "why": "walk: 9 min, under 800 m"
+      },
+      "locked": false,
+      "pinned_start": null,
+      "notes": null,
+      "warnings": []
+     },
+     {
+      "id": "d0:osm:node/376811896",
+      "start": "12:00:00",
+      "end": "13:15:00",
+      "kind": "meal",
+      "place": {
+       "place_id": "osm:node/376811896",
+       "name": "Hard Rock Cafe",
+       "category": "restaurant",
+       "lat": 38.7166133,
+       "lng": -9.141757,
+       "city": "Lisbon, Portugal",
+       "wikidata": "Q1092410",
+       "popularity": 0.778,
+       "opening_hours": "Mo-Su 11:30-02:00",
+       "website": null,
+       "photo_url": null,
+       "tags": {
+        "cuisine": "american",
+        "wheelchair": "yes",
+        "diet:vegetarian": "yes",
+        "addr:street": "Praça dos Restauradores"
+       }
+      },
+      "cost": 25.0,
+      "cost_is_estimate": true,
+      "source": "suggested",
+      "description": "Hard Rock Cafe",
+      "tips": [],
+      "booking": null,
+      "leg_in": {
+       "mode": "walk",
+       "from_name": "Jardim Botânico de Lisboa",
+       "to_name": "Hard Rock Cafe",
+       "depart": "2026-12-01T11:28:00",
+       "arrive": "2026-12-01T11:45:00",
+       "distance_m": 1328,
+       "cost": 0.0,
+       "cost_is_estimate": false,
+       "polyline": "abezhAj}kmP`CBzHhR]dATvBvA`AqAvBnHfC|I|C`GpBn@Zh@d@b@n@Zv@P|@H`A?`AK`AETMt@CNCPOz@mAnHg@`DtDjAdA\\tLvDNDRFDy@BIfMus@j@qCz@oCt@sBfWyq@BIJo@?WAWOk@Ya@}KeHKOIUAWDY~Oen@BWESaDaCSG]NGMi@cAk@iAEGJu@`A}ERc@~CoFDKDW@WCW}EcZsCeNEKECG@GHqRl^IKQQm@m@GIs@GMTo@jAo@lAMTmHcHECE?E?CDOPGEy@u@RoDsFaKsJoQu@aB~@_APOe@_AEMAQ?ODO~AmCpFkJfVwa@KOm@o@OSII`AaB@IAOmCoJkP{k@[[JId@a@b@_@LKbSqPFEH?F@FDFLDEn@g@qAmCbKqI}F{MyBcFrIeHpm@ug@m@yFDsDvA_IWm@O[?e@A}B?oAJOm@Aw@Qq@_@IKe@j@_@d@IJgAeB",
+       "steps": [],
+       "provider": "Valhalla",
+       "deep_link": null,
+       "why": "walk: 17 min, 0.00 EUR; saves 1.89 EUR vs transit"
+      },
+      "locked": false,
+      "pinned_start": null,
+      "notes": null,
+      "warnings": []
+     },
+     {
+      "id": "d0:osm:way/96319696",
+      "start": "13:31:00",
+      "end": "15:01:00",
+      "kind": "activity",
+      "place": {
+       "place_id": "osm:way/96319696",
+       "name": "Saint Anthony's Church",
+       "category": "attraction",
+       "lat": 38.7099745,
+       "lng": -9.1336632,
+       "city": "Lisbon, Portugal",
+       "wikidata": "Q2976487",
+       "popularity": 0.6,
+       "opening_hours": "Mo-Su 08:00-17:00",
+       "website": null,
+       "photo_url": null,
+       "tags": {
+        "addr:street": "Largo da Sé",
+        "description": "Igreja reconstruida, a partir de 1767, segundo risco de Mateus Vicente de Oliveira, sensivelmente no mesmo local do templo primitivo, destruído pelo terramoto. Monumento Nacional, é um edifício tardo-barroco de linhas sinuosas marcadas no desenho do f"
+       }
+      },
+      "cost": 12.0,
+      "cost_is_estimate": true,
+      "source": "suggested",
+      "description": "Saint Anthony's Church",
+      "tips": [],
+      "booking": null,
+      "leg_in": {
+       "mode": "walk",
+       "from_name": "Hard Rock Cafe",
+       "to_name": "Saint Anthony's Church",
+       "depart": "2026-12-01T13:15:00",
+       "arrive": "2026-12-01T13:31:00",
+       "distance_m": 1271,
+       "cost": 0.0,
+       "cost_is_estimate": false,
+       "polyline": "_iazhAb|}lPfAdBHK^e@d@k@HJp@^v@Pl@@KN?nAhDOvZwU~CsBvNwLpAeAbA]f@I|BHtBl@rAnA|EcAfEk@hAO`PsMf@k@d@o@Zg@t@iBn@{BxBuJ`CeKbAoEr@}CZqAd@qBRgAL}@Fy@B{@?{A~CaAv@UpCiHo@i@a@{@Ow@IgADiATcAb@}@p@m@v@YbVsHx@WtB{Db@g@fAq@rQy@x@[~@C|@Rt@uB^q@d@e@xBw@hAa@z@[nAc@lDcAmAeIJwCA_ASwA}CkSgAaDqBuMGc@SsAIi@O_AIi@Ko@a@cA{BcOKk@mBaMWiBN}AEUIi@EWG_@QoACOKq@IuAoCqQMy@EQI}@SiBxMaEnFaBbYsIhz@eWlM{D`EoAvBo@f]gKHGDK@QNE`A[^KZKf@NnM{DHGBIF]NEf@Q`AYVIj@TxJwCLKFSTaCXDj@Lh@sFHy@i@qCGaBhGwSZ_Aj@aB~CiKvCqJHWf@iBx@qCnBgHDM",
+       "steps": [],
+       "provider": "Valhalla",
+       "deep_link": null,
+       "why": "walk: 16 min, 0.00 EUR; taxi saves 6 min for 3.60 EUR more"
+      },
+      "locked": false,
+      "pinned_start": null,
+      "notes": null,
+      "warnings": []
+     },
+     {
+      "id": "d0:osm:way/97708551",
+      "start": "15:13:00",
+      "end": "16:43:00",
+      "kind": "activity",
+      "place": {
+       "place_id": "osm:way/97708551",
+       "name": "Museu Miguel Bombarda",
+       "category": "museum",
+       "lat": 38.7255214,
+       "lng": -9.1420993,
+       "city": "Lisbon, Portugal",
+       "wikidata": "Q9871495",
+       "popularity": 0.6,
+       "opening_hours": "We 11:30-13:00; Sa 14:00-18:00",
+       "website": "https://aparteoutsider.org/?page_id=74",
+       "photo_url": null,
+       "tags": {
+        "fee": "no"
+       }
+      },
+      "cost": 12.0,
+      "cost_is_estimate": true,
+      "source": "suggested",
+      "description": "Museu Miguel Bombarda",
+      "tips": [],
+      "booking": "https://aparteoutsider.org/?page_id=74",
+      "leg_in": {
+       "mode": "taxi",
+       "from_name": "Saint Anthony's Church",
+       "to_name": "Museu Miguel Bombarda",
+       "depart": "2026-12-01T15:01:00",
+       "arrive": "2026-12-01T15:13:00",
+       "distance_m": 2284,
+       "cost": 4.31,
+       "cost_is_estimate": true,
+       "polyline": "wbtyhAvjnlPELoBfHy@pCg@hBIVwCpJ_DhKk@`B[~@iGvSF`Bh@pCIx@i@rFi@~EeAf@iNjEwTtGq^xKwBn@aEnA}Bp@qIhCwGpBaEnAkk@`QcZ`JyDjAyMtD_@J_B`@g@Hc@@c@Ee@I]G}Du@iUoEkLsBy@KkIqAiHaA{LeByGMiEQcE{A{IaDkNeFaFy@iCy@mFiBmG{B_IoCcQiHaDiAqFg@gABw@Lu@Rw@f@u@t@kAfCy@hDoAbGYvAyA`GaAnAi@p@cCxCyDxGi@t@g@j@m@j@k@d@}G~FaKjHs@Vs@Hs@Am@Mw@KaA]eAm@mEeDyLmIg@Sc@O_@Eg@?i@L_@L]Pg@\\eGhF}KzJiF~DUPsRtLw@l@_@XYXYb@eNbTmOxU{EpH{BjDkBvCiSf[m@r@ar@vS{ATgQ~B_NfByM~A}Dh@_Cl@gMtCBt@R|FGlCU`JM~DC|AEtF}@lXEdIo@`Ok@vDkD|UMd@_@dAwGtM_Ft@wAb@yH`CwCfAwCnAoYfMmBz@gAPmCV_CNOG}H^iAEsDTcBBoAH}@Ng@LoCp@cBz@_BNq@e@GkA{Cql@m@kCiA_AiB?sJnAm@HoD`@m@Lq@r@ItAn@pS^|OmO~AsBh@sC`BwAuB",
+       "steps": [],
+       "provider": "Valhalla (fare estimate)",
+       "deep_link": null,
+       "why": "taxi: 12 min, 4.31 EUR; 13 min faster than transit for 2.42 EUR more"
+      },
+      "locked": false,
+      "pinned_start": null,
+      "notes": null,
+      "warnings": [
+       "Museu Miguel Bombarda is closed at 15:13 on Tue (hours: We 11:30-13:00; Sa 14:00-18:00)"
+      ]
+     },
+     {
+      "id": "d0:osm:node/489736331",
+      "start": "19:00:00",
+      "end": "20:15:00",
+      "kind": "meal",
+      "place": {
+       "place_id": "osm:node/489736331",
+       "name": "Pastelaria Bénard",
+       "category": "cafe",
+       "lat": 38.7107186,
+       "lng": -9.1418086,
+       "city": "Lisbon, Portugal",
+       "wikidata": "Q126903058",
+       "popularity": 0.778,
+       "opening_hours": "Mo-Sa 08:00-23:00",
+       "website": "https://www.benard.pt/",
+       "photo_url": null,
+       "tags": {
+        "wheelchair": "yes",
+        "diet:vegetarian": "yes",
+        "addr:street": "Rua Garrett"
+       }
+      },
+      "cost": 25.0,
+      "cost_is_estimate": true,
+      "source": "suggested",
+      "description": "Pastelaria Bénard",
+      "tips": [],
+      "booking": "https://www.benard.pt/",
+      "leg_in": {
+       "mode": "transit",
+       "from_name": "Museu Miguel Bombarda",
+       "to_name": "Pastelaria Bénard",
+       "depart": "2026-12-01T16:43:00",
+       "arrive": "2026-12-01T17:03:00",
+       "distance_m": 3198,
+       "cost": 3.79,
+       "cost_is_estimate": true,
+       "polyline": "uwszhAx``mP??zB`FkUdSSRMTGXAXBZFVpo@d~@V|B??a@j@??QV??SV??k@v@??RbA??oZxW??_@@aKzIKb@??qD~C??aAK??WV??yAxA??}A|A??SR??Q`A??sWdUHRhA~BCDcT|P_DbDsDtE~DrFv]jg@dJnMjFbIfJnMhDfFnUzZrDtEjHfLzBbDs@bAA@zCbEb@`APfAHhD??`CW??`AK??^E??rAO??TpAVr@^j@j@b@bA\\lBX??E~@??\\Df@H`ATjAVv@V~@^~@b@fAj@dAj@f@Zj@`@l@h@h@f@\\^p@t@t@|@v@`A??n@q@??vBvDzApC??fAnD\\lA??\\dBX~A\\dBV|AZpB??TjDDfDCjDOhDQfDo@fE??yFcC??_@rCcAbE??y@|B??sApD??qBvG_DhCKUvhHovHnyHoeGzrGg}CNEf@dE??MD??c@H??n@jF??XbC??n@jF??b@K??PE??rB`QNjAFt@HzABjAXn\\_G`S??MI??{EdO??a@rC??^bC??lAvN??G`A??Xx@??dAhM??IbA??i@jA??RfC",
+       "steps": [
+        {
+         "mode": "WALK",
+         "line": null,
+         "color": null,
+         "from_name": "START",
+         "to_name": "R. Luciano Cordeiro",
+         "depart": "2026-12-01T16:43:00",
+         "duration_min": 7
+        },
+        {
+         "mode": "BUS",
+         "line": "723",
+         "color": null,
+         "from_name": "R. Luciano Cordeiro",
+         "to_name": "Mq. Pombal - Av. Duque Loulé",
+         "depart": "2026-12-01T16:50:00",
+         "duration_min": 3
+        },
+        {
+         "mode": "WALK",
+         "line": null,
+         "color": null,
+         "from_name": "Mq. Pombal - Av. Duque Loulé",
+         "to_name": "Marquês de Pombal",
+         "depart": "2026-12-01T16:53:00",
+         "duration_min": 2
+        },
+        {
+         "mode": "SUBWAY",
+         "line": "Az",
+         "color": "#6699cc",
+         "from_name": "Marquês de Pombal",
+         "to_name": "Baixa / Chiado",
+         "depart": "2026-12-01T16:55:00",
+         "duration_min": 4
+        },
+        {
+         "mode": "WALK",
+         "line": null,
+         "color": null,
+         "from_name": "Baixa / Chiado",
+         "to_name": "END",
+         "depart": "2026-12-01T16:59:00",
+         "duration_min": 4
+        }
+       ],
+       "provider": "Transitous",
+       "deep_link": null,
+       "why": "transit: 20 min, 3.79 EUR; taxi saves 3 min for 1.78 EUR more"
+      },
+      "locked": false,
+      "pinned_start": null,
+      "notes": null,
+      "warnings": []
+     }
+    ],
+    "leg_home": {
+     "mode": "walk",
+     "from_name": "Pastelaria Bénard",
+     "to_name": "Mid hotel near Jardim Botânico de Lisboa",
+     "depart": "2026-12-01T20:15:00",
+     "arrive": "2026-12-01T20:36:00",
+     "distance_m": 1678,
+     "cost": 0.0,
+     "cost_is_estimate": false,
+     "polyline": "wwuyhAfa~lPj@fH~@v@VtCbAb@vClAv@^oAzHk@p@cD]CXGhAIhAC^o@rJMrCd@|@]dIKt@Sd@KJWTOHS?o@EGf@If@Gf@kEYeBKaOYiWQiLHyN|AkDr@yUjEiB^kWrFcD`AgBdA_FpC_Aj@yK|GgHnEiOtIkO`I}J`EmD`BwAv@yAv@eHvDeDhBoCtByBlAqJjFmARyGnDaJdEaAj@q@l@m@r@YhBIbCQtHEfAIj@aBxLMr@Up@Wj@aBpDq@`BeDrXGr@K~@kAnIyJzk@cClLaAtEeAhDgA~C{AzCaD~EiBbCqErFm@f@{C~BcAnAmBlDmBxEmAbDU`B?rA?XOzAsAnDuA`EkR~e@wAbD_DpKkHvb@k@fEcBfKiCjPmClOkAzG}A~I{@~Eq@xDgAhELNlAbBhYp`@`N`R~AzAf@nBk@z@g\\tg@iMjSyH~LmKlPk@f@ySvK",
+     "steps": [],
+     "provider": "Valhalla",
+     "deep_link": null,
+     "why": "walk: 21 min, 0.00 EUR; taxi saves 11 min for 3.78 EUR more"
+    },
+    "unscheduled": [],
+    "weather": null,
+    "subtotal": 94.1
+   },
+   {
+    "date": "2026-12-02",
+    "city": "Lisbon, Portugal",
+    "theme": "Old masters, cafés and palaces",
+    "slots": [
+     {
+      "id": "d1:osm:way/98656587",
+      "start": "10:00:00",
+      "end": "11:30:00",
+      "kind": "activity",
+      "place": {
+       "place_id": "osm:way/98656587",
+       "name": "National Museum of Ancient Art",
+       "category": "museum",
+       "lat": 38.7047843,
+       "lng": -9.161447,
+       "city": "Lisbon, Portugal",
+       "wikidata": "Q212459",
+       "popularity": 0.6,
+       "opening_hours": "Tu-Su 10:00-18:00",
+       "website": "http://museudearteantiga.pt",
+       "photo_url": null,
+       "tags": {
+        "addr:street": "Rua das Janelas Verdes",
+        "description": "Mandado edificar no séc. XVII por Francisco de Távora,1º Conde de Alvor,sofreu obras de adaptação e restauro nos sécs. XVIII e XIX.Traduz um dos mais perfeitos exemplares de palácio urbano barroco aristocrático..."
+       }
+      },
+      "cost": 12.0,
+      "cost_is_estimate": true,
+      "source": "suggested",
+      "description": "National Museum of Ancient Art",
+      "tips": [],
+      "booking": "http://museudearteantiga.pt",
+      "leg_in": {
+       "mode": "taxi",
+       "from_name": "Mid hotel near Jardim Botânico de Lisboa",
+       "to_name": "National Museum of Ancient Art",
+       "depart": "2026-12-02T09:00:00",
+       "arrive": "2026-12-02T09:11:00",
+       "distance_m": 2130,
+       "cost": 4.1,
+       "cost_is_estimate": true,
+       "polyline": "wydzhAnivmPxSwKj@g@lKmPxH_Mn`@rt@nGpl@zScDpSuDhHeAvBg@|Am@fOyHzC}AhL{HjFmDl@c@pFsDfC}Alq@wc@nFcCbLyEhCgAv[yH~Cw@bIsBz@Q~EkAvCu@fEcAj^}IrA]f@IdACp@@v@H~@Tp@Pz@\\~@b@fAb@j@Zn@d@dA~@f@l@xUrZ\\f@zAtBTXRVv@|@dCpCZZhSgDjXoEvGgAp{AwVdDi@hDk@R|@jCrFVh@hClFh@dBfJxYnHhR`Pr_@zFtRXbAlDja@jKl\\lOrP`EpB|CrLxDfMnEfRfCvN`@dBfAhC~H|TpAdCz@~ALVP^`@r@`BbDvFlKt@rAlGdMnHtOlP``@zMd\\vM|[j@xAfBlFRl@xCbJtAcAxDsCjA~C~DmCfVhs@",
+       "steps": [],
+       "provider": "Valhalla (fare estimate)",
+       "deep_link": null,
+       "why": "taxi: 11 min, 4.10 EUR; 7 min faster than transit for 2.21 EUR more"
+      },
+      "locked": false,
+      "pinned_start": null,
+      "notes": null,
+      "warnings": []
+     },
+     {
+      "id": "d1:osm:node/489736332",
+      "start": "12:00:00",
+      "end": "13:15:00",
+      "kind": "meal",
+      "place": {
+       "place_id": "osm:node/489736332",
+       "name": "A Brasileira",
+       "category": "cafe",
+       "lat": 38.7106819,
+       "lng": -9.1420119,
+       "city": "Lisbon, Portugal",
+       "wikidata": "Q2547006",
+       "popularity": 0.778,
+       "opening_hours": "Mo-Su 08:00-02:00",
+       "website": null,
+       "photo_url": null,
+       "tags": {
+        "cuisine": "portuguese;coffee_shop",
+        "wheelchair": "yes",
+        "diet:vegetarian": "yes",
+        "addr:street": "Rua Garrett"
+       }
+      },
+      "cost": 25.0,
+      "cost_is_estimate": true,
+      "source": "suggested",
+      "description": "A Brasileira",
+      "tips": [],
+      "booking": null,
+      "leg_in": {
+       "mode": "taxi",
+       "from_name": "National Museum of Ancient Art",
+       "to_name": "A Brasileira",
+       "depart": "2026-12-02T11:30:00",
+       "arrive": "2026-12-02T11:41:00",
+       "distance_m": 2571,
+       "cost": 4.35,
+       "cost_is_estimate": true,
+       "polyline": "ocjyhAbjdnPgVis@_ElCkA_DyDrCuAbAyCcJSm@gBmFk@yAwM}[{Me\\mPa`@oHuOmGeMu@sANaLHkGLmJDsB`@gPN}REmQi@iQeAwNuB_USkAg@sCcAcDeAkCeBgEsB}EoCsGVMpAu@d@[bCuAvEoCt@e@rAoAh@i@~@_B|AkCYuEa@eJSmLBwWb@_f@`@ms@Xch@hBufDR_[r@k|ABuGDo[Nax@Zww@?sCLgRZmHh@gIJyALyA~@cKHgABc@Da@`@gGNqFDoEMeESqC_@iDAIu@HqARuCt@kJlDaAh@w@`A]x@Kl@GtAIA}DKsBKqLs@uCSaNo@aEe@qBQeAIsE]qBOgOaAqb@oCaBKqp@gEyCQeSqA_DSw]}BsEk@[Gq@K_BYkBUyDSkEYeBKaOYiWQiLHyN|AE_@]wCWsD_@qUCsAAi@|MoDdAy@x@mAb@VfB|AdCXj@@`d@l@`RZ",
+       "steps": [],
+       "provider": "Valhalla (fare estimate)",
+       "deep_link": null,
+       "why": "taxi: 11 min, 4.35 EUR; 9 min faster than transit for 0.56 EUR more"
+      },
+      "locked": false,
+      "pinned_start": null,
+      "notes": null,
+      "warnings": []
+     },
+     {
+      "id": "d1:osm:way/145116280",
+      "start": "13:52:00",
+      "end": "15:22:00",
+      "kind": "activity",
+      "place": {
+       "place_id": "osm:way/145116280",
+       "name": "Fronteira Palace",
+       "category": "attraction",
+       "lat": 38.739969,
+       "lng": -9.1804531,
+       "city": "Lisbon, Portugal",
+       "wikidata": "Q1161724",
+       "popularity": 0.6,
+       "opening_hours": "Mo-Sa 11:00-12:00",
+       "website": "https://www.fronteira-alorna.pt/",
+       "photo_url": null,
+       "tags": {
+        "addr:street": "Largo São Domingos de Benfica",
+        "description": "Palácio construído no séc. XVII (1670-1673), por iniciativa de D. João de Mascarenhas, 1º Marquês de Fronteira, foi objeto de reconstrução e ampliação após o terramoto de 1755. Residência de campo dos marqueses de Fronteira..."
+       }
+      },
+      "cost": 12.0,
+      "cost_is_estimate": true,
+      "source": "suggested",
+      "description": "Fronteira Palace",
+      "tips": [],
+      "booking": "https://www.fronteira-alorna.pt/",
+      "leg_in": {
+       "mode": "transit",
+       "from_name": "A Brasileira",
+       "to_name": "Fronteira Palace",
+       "depart": "2026-12-02T13:15:00",
+       "arrive": "2026-12-02T13:52:00",
+       "distance_m": 8110,
+       "cost": 3.79,
+       "cost_is_estimate": true,
+       "polyline": "axuyhAvn~lP??`Dg@??{AeR??AO??IIq@{@??wBoW??}BiY??mBsU??a@}E??_BsR??IkA??QwBa@aF??{@_K??f]eJ??M{@qDqY??yDz@??^fBOF{rGf}CoyHneGwhHnvHymHe`@u~HxuF{oDbgGsxG`aSSe@RQ??kBgE??Qa@??t@k@??~CiC??`CtF??f@_@??dA{@??gDcI??bBsAfDdIbDtG|Az@jAPrAF|@C`BMhB_@dAg@p@WjDaCZ[xD}C`E{DlBqAtJaIpMeKtHmF|F}@lEg@nFg@`U_AhAhQXrLLxJ?`AvB|S`@~BXpAdMlz@pRxnA`ClSTdRsAtQiC`QaCfJoR`g@gWdq@?BgA`CyLrZqMz[e_@t_AeFjLEB}JnUyB~DuHjK}FbI}BbDwUdj@oQte@cBnE{@rCwBdG{IvWoJfY{Pph@iGbR?@uAjEkRtk@_GtRcDdL_BfFoC~JwHrYsVd{@wDnO?BkAnE{AhJcBzMs@bG_C~NuA`Ru@xOMxDYlFC`Gc@`e@YbPaEfRJzJFfDlDGGwDFk]XcP~Gub@bAiP\\}DxCie@vCaZrAqF`CcElI_DvNgApCMr[{ArFcB`HkDnHiTfHkVtUqz@dAeEjEeCpCuAtEuBFCbj@iWfT_TzP}XnZcWjH}CE{@bB_@lAYBV??nFsA??vFuA??PrA??rG}Ar@dGx@`H",
+       "steps": [
+        {
+         "mode": "WALK",
+         "line": null,
+         "color": null,
+         "from_name": "START",
+         "to_name": "Baixa / Chiado",
+         "depart": "2026-12-02T13:33:00",
+         "duration_min": 5
+        },
+        {
+         "mode": "SUBWAY",
+         "line": "Az",
+         "color": "#6699cc",
+         "from_name": "Baixa / Chiado",
+         "to_name": "Jardim Zoológico",
+         "depart": "2026-12-02T13:38:00",
+         "duration_min": 10
+        },
+        {
+         "mode": "WALK",
+         "line": null,
+         "color": null,
+         "from_name": "Jardim Zoológico",
+         "to_name": "Sete Rios",
+         "depart": "2026-12-02T13:48:00",
+         "duration_min": 2
+        },
+        {
+         "mode": "BUS",
+         "line": "770",
+         "color": null,
+         "from_name": "Sete Rios",
+         "to_name": "Palácio Marquês Fronteira",
+         "depart": "2026-12-02T13:50:00",
+         "duration_min": 0
+        },
+        {
+         "mode": "WALK",
+         "line": null,
+         "color": null,
+         "from_name": "Palácio Marquês Fronteira",
+         "to_name": "END",
+         "depart": "2026-12-02T13:50:00",
+         "duration_min": 2
+        }
+       ],
+       "provider": "Transitous",
+       "deep_link": null,
+       "why": "transit: 37 min, 3.79 EUR; taxi saves 14 min for 5.53 EUR more"
+      },
+      "locked": false,
+      "pinned_start": null,
+      "notes": null,
+      "warnings": [
+       "Fronteira Palace is closed at 13:52 on Wed (hours: Mo-Sa 11:00-12:00)"
+      ]
+     },
+     {
+      "id": "d1:osm:relation/15475185",
+      "start": "15:39:00",
+      "end": "17:09:00",
+      "kind": "activity",
+      "place": {
+       "place_id": "osm:relation/15475185",
+       "name": "National Coach Museum",
+       "category": "castle",
+       "lat": 38.6978109,
+       "lng": -9.1997093,
+       "city": "Lisbon, Portugal",
+       "wikidata": "Q107104537",
+       "popularity": 0.6,
+       "opening_hours": "Tu-Su 10:00-18:00; Jan 01,May 01,Dec 25; easter off",
+       "website": "www.museudoscoches.pt",
+       "photo_url": null,
+       "tags": {
+        "addr:street": "Avenida da Índia",
+        "description": "Edifício integrado na classificação como Monumento Nacional do Palácio Nacional de Belém e todo o conjunto intramuros.O edifício do actual Museu dos Coches ocupa o espaço do antigo Picadeiro Real de Belém,mandado construír,em 1787,por iniciativa"
+       }
+      },
+      "cost": 12.0,
+      "cost_is_estimate": true,
+      "source": "suggested",
+      "description": "National Coach Museum",
+      "tips": [],
+      "booking": "www.museudoscoches.pt",
+      "leg_in": {
+       "mode": "taxi",
+       "from_name": "Fronteira Palace",
+       "to_name": "National Coach Museum",
+       "depart": "2026-12-02T15:22:00",
+       "arrive": "2026-12-02T15:39:00",
+       "distance_m": 8337,
+       "cost": 8.48,
+       "cost_is_estimate": true,
+       "polyline": "ebo{hAv{ioPuRbFuBkRcAyJsH|CmZbW}P|XsDxDaLpLmBdBmo@jYiDzAgEdCwGzJwL~`@qBCcGKgB_Fe@}F\\{Hv@sUnHmXxM}b@~Oyc@`Ywo@j~@_jBfz@kdBve@gbAtXgh@|KwT`K}UpHuW~Ogt@dCmJ~A}GjAmD~AoDtByCfByBpCaChDyB`IaEtu@ab@lF_HhQyJzU_Sja@s]|XoVzOuMlLeIxNuItIeElOqF`S}DpUeCvUt@`YzDbXjJtWxNrc@vYto@dd@|OnNdc@bw@zR~TxKvHnUtHnGtHjWdU~VdXpMlG|Cn@zEh@xFLpHXxu@a[~KiEzCa@nE[rFQtD?jDXtEr@xG`B|FfCjFxDbEhDvDzEjGbK~K~VtT~f@dF~I~E|F~MlL~R|IlRlFbv@tRjTxDfG`@|Od@tNO~Io@jJ_BvM}ChVcHpOwExOeDdU{BzLKrEEpFH`HJnPjAhHjAvOjCdgApTlK|Bpb@pJro@pNjJlAlH~@zGb@hITjRw@xFg@|N}AbJaAl\\{KvE}Avd@iQbE_BfBw@lL_FlKwDjgAsa@b_@wNzIiD|M_GrT}IzJuBtJ_BrGk@hXi@rXh@fHThDBpD@lF@hd@hB`HlAzHzAbFl@hALtFp@pHjAbMdBlWnDtDrAfTlFjc@zIdNnC`Cf@hAT|A^nBd@vt@zPhEr@jDh@dElAtAf@jMhE~GnAxKhD~CrBvElDhR|N~@~@|MpNd[ra@~GpPdDdIpXlr@rKnXfCnGzFrNbDdIfCjGhU~m@lRll@|Kx_@dErN~Lnd@rEjUrQjz@p@pD`@vBnEhT|Gja@pKpt@rJpy@`Fpi@xAhWnD~e@^tEd@pGx@zJXjCdAjK`Dd[nD|Y`^l|DzEno@hCxb@rBtm@^tMjFnuBx@vZJzE~@pZbAfYl@lN`ArRj@dKbB~Ut@|HqFn@wUpCaI`Ac\\zDaCXq@Da@@a@BiETY?k@FyNxBoAR",
+       "steps": [],
+       "provider": "Valhalla (fare estimate)",
+       "deep_link": null,
+       "why": "taxi: 17 min, 8.48 EUR; 30 min faster than transit for 2.80 EUR more"
+      },
+      "locked": false,
+      "pinned_start": null,
+      "notes": null,
+      "warnings": []
+     },
+     {
+      "id": "d1:osm:node/2295966865",
+      "start": "19:00:00",
+      "end": "20:15:00",
+      "kind": "meal",
+      "place": {
+       "place_id": "osm:node/2295966865",
+       "name": "Encanto",
+       "category": "restaurant",
+       "lat": 38.7099386,
+       "lng": -9.1414711,
+       "city": "Lisbon, Portugal",
+       "wikidata": null,
+       "popularity": 0.667,
+       "opening_hours": "Tu-Sa 19:00-22:30",
+       "website": "https://www.encantojoseavillez.pt/",
+       "photo_url": null,
+       "tags": {
+        "cuisine": "fine_dining",
+        "diet:vegetarian": "yes",
+        "addr:street": "Largo de São Carlos"
+       }
+      },
+      "cost": 25.0,
+      "cost_is_estimate": true,
+      "source": "suggested",
+      "description": "Encanto",
+      "tips": [],
+      "booking": "https://www.encantojoseavillez.pt/",
+      "leg_in": {
+       "mode": "transit",
+       "from_name": "National Coach Museum",
+       "to_name": "Encanto",
+       "depart": "2026-12-02T17:09:00",
+       "arrive": "2026-12-02T17:35:00",
+       "distance_m": 6264,
+       "cost": 3.79,
+       "cost_is_estimate": true,
+       "polyline": "gv|xhAxvnpPjRuC??JC?M??@{B??jEU??`@C??`@A??p@E`CY??OeB??tCa@??jv@aJ??^KTM??OiE??KB???`@EXOTONYHU?QISSI]A]BUN_@NOXIR@VLNTFb@??vLyA??hEk@??]qK??WB_EcbA_@B_Dyu@aFumAeDuy@gDqy@eC}d@qBgX}BcXgNo}AaQsnBwDyb@aDs^ePyhBkKu`AoFca@yFs_@}Kyo@eMsn@{Ksf@mJg_@sF{S{DaNsMmc@}Kc]{Ko[yDaKcWep@{Vwn@wEmLqCgHoLcZgS}g@cVqn@oFeOm[u|@AAoIkUwJoXeEyMgGkU}EoSoBaKwB_MyC{T_CcU{AaYeAiZ_@yWOskBPu_B?oSD{{BKqXWeMk@cN{Be[}CyUaLg}@yH_j@iCoPoF{X_HkY}FeSmUip@yDgJgT{k@yZqz@KSuEcOuCiKgGiWoBkKoBkKqCyQGo@oBqPaAwJs@wJk@eJ{@sSY{OIgOCwKPkf@\\_r@PeUFiOJ_SHaRNo[?oN^mWNiNlAaRvBg]tBy\\^yH\\wId@eONgFFwE`@e]p@mwA@y@iFEBcFzA@???eA??_IKAfA??a@???@yA@}AR??]Bo@Hi@Vs@\\i@^c@^W?A@DgyGcrJNG_@gB??xD{@??pDpYLz@??lA]hAc@bE_B??Jx@BTfHnp@??BTLjA??zToEbCe@??BvBRdw@??FzW??oL|@",
+       "steps": [
+        {
+         "mode": "WALK",
+         "line": null,
+         "color": null,
+         "from_name": "START",
+         "to_name": "Belem",
+         "depart": "2026-12-02T17:10:00",
+         "duration_min": 6
+        },
+        {
+         "mode": "SUBURBAN",
+         "line": "Linha de Cascais",
+         "color": "#ffa500",
+         "from_name": "Belem",
+         "to_name": "Cais do Sodre",
+         "depart": "2026-12-02T17:16:00",
+         "duration_min": 8
+        },
+        {
+         "mode": "WALK",
+         "line": null,
+         "color": null,
+         "from_name": "Cais do Sodre",
+         "to_name": "Cais do Sodré",
+         "depart": "2026-12-02T17:24:00",
+         "duration_min": 2
+        },
+        {
+         "mode": "SUBWAY",
+         "line": "Vd",
+         "color": "#00cc99",
+         "from_name": "Cais do Sodré",
+         "to_name": "Baixa / Chiado",
+         "depart": "2026-12-02T17:29:00",
+         "duration_min": 1
+        },
+        {
+         "mode": "WALK",
+         "line": null,
+         "color": null,
+         "from_name": "Baixa / Chiado",
+         "to_name": "END",
+         "depart": "2026-12-02T17:30:00",
+         "duration_min": 5
+        }
+       ],
+       "provider": "Transitous",
+       "deep_link": null,
+       "why": "transit: 26 min, 3.79 EUR; taxi saves 7 min for 4.00 EUR more"
+      },
+      "locked": false,
+      "pinned_start": null,
+      "notes": null,
+      "warnings": []
+     }
+    ],
+    "leg_home": {
+     "mode": "walk",
+     "from_name": "Encanto",
+     "to_name": "Mid hotel near Jardim Botânico de Lisboa",
+     "depart": "2026-12-02T20:15:00",
+     "arrive": "2026-12-02T20:38:00",
+     "distance_m": 1754,
+     "cost": 0.0,
+     "cost_is_estimate": false,
+     "polyline": "{ityhAhp}lPoFb@ka@zCaCh@p@z@HH@NzAdRDzOe@r@CXGhAIhAC^o@rJMrCd@|@]dIKt@Sd@KJWTOHS?o@EGf@If@Gf@kEYeBKaOYiWQiLHyN|AkDr@yUjEiB^kWrFcD`AgBdA_FpC_Aj@yK|GgHnEiOtIkO`I}J`EmD`BwAv@yAv@eHvDeDhBoCtByBlAqJjFmARyGnDaJdEaAj@q@l@m@r@YhBIbCQtHEfAIj@aBxLMr@Up@Wj@aBpDq@`BeDrXGr@K~@kAnIyJzk@cClLaAtEeAhDgA~C{AzCaD~EiBbCqErFm@f@{C~BcAnAmBlDmBxEmAbDU`B?rA?XOzAsAnDuA`EkR~e@wAbD_DpKkHvb@k@fEcBfKiCjPmClOkAzG}A~I{@~Eq@xDgAhELNlAbBhYp`@`N`R~AzAf@nBk@z@g\\tg@iMjSyH~LmKlPk@f@ySvK",
+     "steps": [],
+     "provider": "Valhalla",
+     "deep_link": null,
+     "why": "walk: 23 min, 0.00 EUR; taxi saves 12 min for 3.95 EUR more"
+    },
+    "unscheduled": [],
+    "weather": null,
+    "subtotal": 110.51
+   },
+   {
+    "date": "2026-12-03",
+    "city": "Porto, Portugal",
+    "theme": "Train north: bookshops and Serralves",
+    "slots": [
+     {
+      "id": "d2:osm:node/12514092225",
+      "start": "13:59:00",
+      "end": "15:29:00",
+      "kind": "activity",
+      "place": {
+       "place_id": "osm:node/12514092225",
+       "name": "Lello & Irmao Bookstore",
+       "category": "attraction",
+       "lat": 41.1468317,
+       "lng": -8.6148485,
+       "city": "Porto, Portugal",
+       "wikidata": "Q3408689",
+       "popularity": 0.6,
+       "opening_hours": "Mo-Su 09:30-19:00",
+       "website": "https://www.livrarialello.pt/",
+       "photo_url": null,
+       "tags": {
+        "fee": "yes",
+        "charge": "12.00 EUR",
+        "wheelchair": "no",
+        "description": "you need a ticket to get in and wait in line starting from 12€ they want you to buy it online but if you ask you can pay at the venue (march 2026)"
+       }
+      },
+      "cost": 12.0,
+      "cost_is_estimate": true,
+      "source": "suggested",
+      "description": "Lello & Irmao Bookstore",
+      "tips": [],
+      "booking": "https://www.livrarialello.pt/",
+      "leg_in": {
+       "mode": "walk",
+       "from_name": "Mid hotel near Lello & Irmao Bookstore",
+       "to_name": "Lello & Irmao Bookstore",
+       "depart": "2026-12-03T13:47:00",
+       "arrive": "2026-12-03T13:59:00",
+       "distance_m": 866,
+       "cost": 0.0,
+       "cost_is_estimate": false,
+       "polyline": "gzknmAlyemOC`Bp@vD^~@d@lA~EhF`CdCjHxF`@NvC[dG`J\\Zp@@vIeAvGqA|@OREtAUwBiYoJkoAM_Bi@mHuAoPIcA}@iMUmD}AkUoJgrAIuA}@J_@DwESOgBKcAMqAdC_EeE_Ev@iJpC{UrCeMZcD\\gEeD}@mD{JIBmUiAZeNHwA{@KsB_B?}@Q{Aa@_B]i@EqAh@kCJsA?GHaFNa@NyA@a@HyAbGiEh@HxEd@`@e@HyAF_AHuAoAkI_AoAQW_@a@",
+       "steps": [],
+       "provider": "Valhalla",
+       "deep_link": null,
+       "why": "walk: 12 min, 0.00 EUR; taxi saves 3 min for 3.24 EUR more"
+      },
+      "locked": false,
+      "pinned_start": null,
+      "notes": null,
+      "warnings": []
+     },
+     {
+      "id": "d2:osm:node/7880640688",
+      "start": "15:47:00",
+      "end": "17:02:00",
+      "kind": "meal",
+      "place": {
+       "place_id": "osm:node/7880640688",
+       "name": "Antiqvvm",
+       "category": "restaurant",
+       "lat": 41.1474654,
+       "lng": -8.6285272,
+       "city": "Porto, Portugal",
+       "wikidata": "Q88801996",
+       "popularity": 0.778,
+       "opening_hours": null,
+       "website": "https://www.antiqvvm.pt/",
+       "photo_url": null,
+       "tags": {
+        "cuisine": "regional",
+        "diet:vegetarian": "yes",
+        "addr:street": "Rua de Entre Quintas"
+       }
+      },
+      "cost": 25.0,
+      "cost_is_estimate": true,
+      "source": "suggested",
+      "description": "Antiqvvm",
+      "tips": [],
+      "booking": "https://www.antiqvvm.pt/",
+      "leg_in": {
+       "mode": "walk",
+       "from_name": "Lello & Irmao Bookstore",
+       "to_name": "Antiqvvm",
+       "depart": "2026-12-03T15:29:00",
+       "arrive": "2026-12-03T15:47:00",
+       "distance_m": 1523,
+       "cost": 0.0,
+       "cost_is_estimate": false,
+       "polyline": "owknmAtaylO^`@PV~@nAnAjIItAG~@IxAa@d@yEe@i@IcGhEIxAA`@OxAO`@I`F?FKrAi@jCDpAkBzBsAxCrAlCa@HMtBKbC]xI_@nIEbA_@bGUCUAKAiAxQGbAMlCGn@En@In@Il@[jBBZDz@^hILvCf@zNHpBP|Dmn@~JwEt@_@BUv@J|A\\`FDj@`Gr_A`ApNRhCFz@n@xDp@tCx@jB`CnExEbJtFrEjBpAbApCp@nDt@bGoCjZaAjL{@xIaCxVcBhLo@tDkD`T_@vB_@pB_@rByAjISnAeMjs@iBnJaC|IoAlE|Ax@xAv@TH|P`J`YhN]bBG\\YhHiDtXsH|d@CNaApGrIlCjC|@eBpOqArJxJrCnF~AdBf@jD~@dCp@IfErApRBrAFnFA|BEr@O^c@Pk@?{@Eu@?k@@c@F[VWZYt@In@SjDO|@CV|NnBpDj@VnMKv@Sz@Wf@o@l@}@XoDh@{Cb@m@zAmDmCqJfW??",
+       "steps": [],
+       "provider": "Valhalla",
+       "deep_link": null,
+       "why": "walk: 18 min, 0.00 EUR; taxi saves 5 min for 4.53 EUR more"
+      },
+      "locked": false,
+      "pinned_start": null,
+      "notes": null,
+      "warnings": []
+     },
+     {
+      "id": "d2:osm:way/13621449",
+      "start": "17:16:00",
+      "end": "18:46:00",
+      "kind": "activity",
+      "place": {
+       "place_id": "osm:way/13621449",
+       "name": "Serralves Park",
+       "category": "park",
+       "lat": 41.1572891,
+       "lng": -8.6578004,
+       "city": "Porto, Portugal",
+       "wikidata": "Q10345496",
+       "popularity": 0.6,
+       "opening_hours": "Mo-Fr 10:00-18:00; Sa,Su,PH 10:00-19:00; Apr-Sep: Mo-Fr 10:00-19:00; Apr-Sep: Sa,Su,PH 10:00-20:00",
+       "website": "https://www.serralves.pt/",
+       "photo_url": null,
+       "tags": {}
+      },
+      "cost": 12.0,
+      "cost_is_estimate": true,
+      "source": "suggested",
+      "description": "Serralves Park",
+      "tips": [],
+      "booking": "https://www.serralves.pt/",
+      "leg_in": {
+       "mode": "taxi",
+       "from_name": "Antiqvvm",
+       "to_name": "Serralves Park",
+       "depart": "2026-12-03T17:02:00",
+       "arrive": "2026-12-03T17:16:00",
+       "distance_m": 3565,
+       "cost": 5.31,
+       "cost_is_estimate": true,
+       "polyline": "mmknmArxtmObFbAp@Aj@WtKiFnQyDXFh@Lb@XT\\q^tc@eArAk@jBM`ClAde@HjDVrMl@nS?|@@vANrDHhGB`A?hCE`B?hACrACxBKlLo[tr@k@pAaFpKyCnGcAvBuU|h@oAbEc@vAa@rAgKx^iH~_@eEfTcIxe@mFfe@gAhOOhBKxA_@fGgAz^{Bl~@EzBEfBsC|qAVnOx@vSvC~SfHpe@nCfSlBvR|@tNj@zPFjLSfLySh~CKzAQtBo@bHu@jMs@lNa@`]p@n[BfBP~B`@hFlBdV`G`_@zBhJf@tBZtAjBbJtGjWtBlK\\nJc@jM}B~W_Dfa@kBfWgCv_@e@jKs@tM}Dhl@GhAEd@C`@[rAS|@Qf@_@h@c@Z]VSNy@p@s@j@cAx@m@f@}AtAkJjIo@l@mHjG_E~CmFjEy@d@yDvC_BlA[VeCnC}DzEW^uIdMiGnIo@nAoDvGoB`FeApDq@vCMh@qEnYeApFuApGeCdGeAnBq@z@qBtB}AbBc@b@y@dAiDtEyEdGaD~DcClCmHxNgD|Og@vFk@dIf@`CdElSpClQrAdM_CrCuAnCyDjHGJiD|EuAvA{BpB_Ax@{CrBeUvJoMpCmM|A}Nr@uM[sL{AkFiAyDaAsG}CqEkCyKsI{CsHaFiKeDqHuCuGgEyK_BcFw@cFgDLw@DqDReEl@sCvAkI`I}NdM}HxGmCbCqBfBuj@b]m@tAg@zAc@pAWpAQ|Cm@lHaAfBy@dAg`@hU",
+       "steps": [],
+       "provider": "Valhalla (fare estimate)",
+       "deep_link": null,
+       "why": "taxi: 14 min, 5.31 EUR; 39 min faster than walk for 5.31 EUR more"
+      },
+      "locked": false,
+      "pinned_start": null,
+      "notes": null,
+      "warnings": [
+       "Serralves Park closes before the planned visit ends (18:46)"
+      ]
+     },
+     {
+      "id": "d2:osm:way/167487331",
+      "start": "18:52:00",
+      "end": "20:22:00",
+      "kind": "activity",
+      "place": {
+       "place_id": "osm:way/167487331",
+       "name": "Serralves Villa",
+       "category": "museum",
+       "lat": 41.1596061,
+       "lng": -8.6563384,
+       "city": "Porto, Portugal",
+       "wikidata": "Q2940773",
+       "popularity": 0.6,
+       "opening_hours": "Mo-Fr 10:00-18:00; Sa,Su,PH 10:00-19:00; Apr-Sep: Mo-Fr 10:00-19:00; Apr-Sep: Sa,Su,PH 10:00-20:00",
+       "website": "https://www.serralves.pt/en/foundation/serralves-villa/",
+       "photo_url": null,
+       "tags": {
+        "fee": "yes"
+       }
+      },
+      "cost": 12.0,
+      "cost_is_estimate": true,
+      "source": "suggested",
+      "description": "Serralves Villa",
+      "tips": [],
+      "booking": "https://www.serralves.pt/en/foundation/serralves-villa/",
+      "leg_in": {
+       "mode": "walk",
+       "from_name": "Serralves Park",
+       "to_name": "Serralves Villa",
+       "depart": "2026-12-03T18:46:00",
+       "arrive": "2026-12-03T18:52:00",
+       "distance_m": 419,
+       "cost": 0.0,
+       "cost_is_estimate": false,
+       "polyline": "{p`omAvploO`BwDhDq]mA]mB_@oJ_BvAwPVeIDgADqBkCqFeDMkCI_Df@qB`FsANuEiHuGo@}CvG_FeE][c@x@kt@sQuVcFmAtGsAfH??",
+       "steps": [],
+       "provider": "Valhalla",
+       "deep_link": null,
+       "why": "walk: 6 min, under 800 m"
+      },
+      "locked": false,
+      "pinned_start": null,
+      "notes": null,
+      "warnings": [
+       "Serralves Villa is closed at 18:52 on Thu (hours: Mo-Fr 10:00-18:00; Sa,Su,PH 10:00-19:00; Apr-Sep: Mo-Fr 10:00-19:00; Apr-Sep: Sa,Su,PH 10:00-20:00)"
+      ]
+     },
+     {
+      "id": "d2:osm:node/2207669776",
+      "start": "20:45:00",
+      "end": "22:00:00",
+      "kind": "meal",
+      "place": {
+       "place_id": "osm:node/2207669776",
+       "name": "Em Canto",
+       "category": "restaurant",
+       "lat": 41.1445673,
+       "lng": -8.6120774,
+       "city": "Porto, Portugal",
+       "wikidata": null,
+       "popularity": 0.667,
+       "opening_hours": "Tu-Sa 12:00-22:30; Su 12:00-15:30",
+       "website": "https://em-canto.pt/",
+       "photo_url": null,
+       "tags": {
+        "cuisine": "mediterranean",
+        "diet:vegetarian": "yes",
+        "addr:street": "Rua de Afonso Martins Alho"
+       }
+      },
+      "cost": 25.0,
+      "cost_is_estimate": true,
+      "source": "suggested",
+      "description": "Em Canto",
+      "tips": [],
+      "booking": "https://em-canto.pt/",
+      "leg_in": {
+       "mode": "taxi",
+       "from_name": "Serralves Villa",
+       "to_name": "Em Canto",
+       "depart": "2026-12-03T20:22:00",
+       "arrive": "2026-12-03T20:45:00",
+       "distance_m": 5928,
+       "cost": 7.84,
+       "cost_is_estimate": true,
+       "polyline": "gdeomA`tioOr[w|@zBiF|Tcj@pG}O`EwHjPa[|ReZr@eAvHcMrQsVbEkG`BeCxAjCr@lAnC|EtHdNrAtBtAlA`Dd@rCgApCkFbCaEzCoCzE{BrDa@PAhAGfA@l@DpAX`Bx@`A\\dJvElEhC`EdDfCpCvDlGrCvItAbMSrJaAdNqAjVU~J?zLFpF@hAVpIn@`IVxBrBhLfBhIx@xBfAnC|CtElCnCpMtH~FfBvGx@dG]tDy@`Cu@fCqAtEkDdG_FlC{BxFuE~J_HpJoH~C}BrBu@`BOdHGpGQfKc@hH}@tJqBdEkAnIoDxCMbCTzCd@l@|E`BzGbBxHvCpInDlIpAhCh@fAlDxGnBzDlDrHlFpMbE|@|EbA|BV~EThNYjUuG~M_KtF}FlD}DtAiBhAiCzEsNnI{ZpFuPlAeDtByEzD{HdGeLdCwDhB{BbAcAfBmAXOjBeAfBWjCCh@HrAPlAZrBdAl@zAVb@rAhAd@RZD^BZDd@If@Kd@S`@Yt@kAJqFXqFpBsY`@sFPwC\\qECgFBa@De@FiA|Dil@r@uMd@kKfCw_@jBgW~Cga@|B_Xb@kM]oJuBmKuGkWkBcJ[uAg@uB{BiJaGa_@mBeVa@iFQ_CCgBq@o[`@a]r@mNt@kMn@cHPuBJ{AxSi~CRgLGkLk@{P}@uNmBwRoCgSgHqe@wC_Ty@wSWoOrC}qADgBD{BzBm~@fA{^^gGJyANiBfAiOlFge@bIye@dEgThH_`@fKy^`@sAb@wAnAcEtU}h@bAwBxCoG`FqKj@qAn[ur@lEgIjAuBvAwB_CuCsA{Ae@u@o@o@m@c@CaAIiGOsDAwA?}@m@oSWsMIkDmAee@LaCj@kBdAsAp^uc@tFgHjA{ApHeMnB}CfBwCrGsJ~AsB~@}BNsBFsCIsBQ}D{HciBuDk~@YmH_@_Jo@yOY_HOiEc@sL[mIIwCOoDYiH{@oTK}BOkDcBu_@{Aq\\wBiYoJkoAM_Bi@mHuAoPIcA}@iMUmD}AkUoJgrAIuAU{FjBY~oA_SrASz@QrAyAxAmBbAaCb@uDKuE[yBm@kBwE{LqZax@_@gA}@yBwAsDeDmKIY{C_KgFkS_@{AiDwOqDiSaAmHU}Am@iECuAXqBrCcHhBeD`@gDEoAEoAmD{v@I}Ac@wKt@Pn@@lP[fACRMpEwCjAy@jCoB`@d@tCfD`O~PRV|@IbAI`RmAbAWj@o@f@k@l@i@~CeB",
+       "steps": [],
+       "provider": "Valhalla (fare estimate)",
+       "deep_link": null,
+       "why": "taxi: 23 min, 7.84 EUR; 40 min faster than walk for 7.84 EUR more"
+      },
+      "locked": false,
+      "pinned_start": null,
+      "notes": null,
+      "warnings": []
+     }
+    ],
+    "leg_home": {
+     "mode": "taxi",
+     "from_name": "Em Canto",
+     "to_name": "Mid hotel near Lello & Irmao Bookstore",
+     "depart": "2026-12-03T22:00:00",
+     "arrive": "2026-12-03T22:10:00",
+     "distance_m": 1949,
+     "cost": 3.86,
+     "cost_is_estimate": true,
+     "polyline": "_fgnmAvbslO}MaSeCqDaMeRm@_A{@sAkB}CyAcC_A_BmGOeDIeY{BoBQ_D}A_Bq@sAeAQOw@aBO[uBqEwEgKiA_CuS{_@sDuGmB}Fk@eJy@gNQmAc@w@uD}BaWaMwEmB_AdHS`B}Dn[OhA[nCqNfpASxBw@vHa@pFMbBi@xIObEM`EkAn`@I~BKzCuC~FaAvE{Gtb@i@rEm@fHy@vNcAbTaA`[[jQUpUCfPHvYLjLNlI`@hP^bLr@vP~@nPvBp\\vDlj@xBfd@rFxv@ZhCh@vCx@~BpAlCnDdHnEjCtFrEjBpAlE`BzFf@lE_@bKy@rAMdd@wGp@IpI_AfAMp@Ch@lHL~AnJjoAvBhYuATSD}@NwGpAwIdAq@A][eGaJwCZa@OkHyFaCeC_FiFe@mA_@_Aq@wDBaB",
+     "steps": [],
+     "provider": "Valhalla (fare estimate)",
+     "deep_link": null,
+     "why": "taxi: 10 min, 3.86 EUR; 7 min faster than walk for 3.86 EUR more"
+    },
+    "unscheduled": [],
+    "weather": null,
+    "subtotal": 103.01
+   },
+   {
+    "date": "2026-12-04",
+    "city": "Porto, Portugal",
+    "theme": "Cathedral, port wine and the Baixa",
+    "slots": [
+     {
+      "id": "d3:osm:way/210461448",
+      "start": "09:21:00",
+      "end": "10:51:00",
+      "kind": "activity",
+      "place": {
+       "place_id": "osm:way/210461448",
+       "name": "Porto Cathedral",
+       "category": "attraction",
+       "lat": 41.1428015,
+       "lng": -8.6112145,
+       "city": "Porto, Portugal",
+       "wikidata": "Q1441255",
+       "popularity": 0.6,
+       "opening_hours": "Apr-Oct 09:00-18:30; Nov-Mar 09:00-17:30",
+       "website": null,
+       "photo_url": null,
+       "tags": {
+        "fee": "yes",
+        "wheelchair": "no"
+       }
+      },
+      "cost": 12.0,
+      "cost_is_estimate": true,
+      "source": "suggested",
+      "description": "Porto Cathedral",
+      "tips": [],
+      "booking": null,
+      "leg_in": {
+       "mode": "walk",
+       "from_name": "Mid hotel near Lello & Irmao Bookstore",
+       "to_name": "Porto Cathedral",
+       "depart": "2026-12-04T09:00:00",
+       "arrive": "2026-12-04T09:21:00",
+       "distance_m": 1596,
+       "cost": 0.0,
+       "cost_is_estimate": false,
+       "polyline": "gzknmAlyemOC`Bp@vD^~@d@lA~EhF`CdCjHxF`@NvC[dG`J\\Zp@@vIeAvGqA|@OREtAUwBiYoJkoAM_Bi@mHuAoPIcA}@iMUmD}AkUoJgrAIuA}@J_@DwESOgBKcAMqAM{A|Ew@w@gNx@KVEbC[JqBjAsUB[R{C`@Ar@AV?zAoBjAcB`GoIFy@JsA^gBFeAFeAB[`@kH\\kGp@JRyDr@Ut@m@h@o@^o@tAaCrAoCf@sAb@wAR{BFuABm@Dm@JqAP{BFaAF{@aCyKcFqUn@UdAi@iDwOqDiSaAmHU}Am@iECuAXqBrCcHuAoARc@r@{BAyEuDkz@dAGfAIc@wKt@Pn@@lP[fACRMpEwCjAy@jCoBrAw@hN{H|@g@l@[xHqEtI}EoAaBi@w@lBsBpAaBLUuPqVKON}BFw@nBQ|DKbd@wJdDq@lARfGuA\\GrOmDlHaBNtAv@fKZvBfAnC^d@\\Xh@VbAPx@?xHa@z@Md@En@Id@nERvBvB|Aa@dA@^CpBK~DDP~Be@TAX?Ag@A}@?[P?",
+       "steps": [],
+       "provider": "Valhalla",
+       "deep_link": null,
+       "why": "walk: 21 min, 0.00 EUR; taxi saves 6 min for 5.41 EUR more"
+      },
+      "locked": false,
+      "pinned_start": null,
+      "notes": null,
+      "warnings": []
+     },
+     {
+      "id": "d3:osm:node/3695905667",
+      "start": "12:00:00",
+      "end": "13:15:00",
+      "kind": "meal",
+      "place": {
+       "place_id": "osm:node/3695905667",
+       "name": "Cult of Pita",
+       "category": "restaurant",
+       "lat": 41.1499677,
+       "lng": -8.6062058,
+       "city": "Porto, Portugal",
+       "wikidata": null,
+       "popularity": 0.667,
+       "opening_hours": "Mo-Su 11:00-23:00",
+       "website": "https://www.cultofpita.com/",
+       "photo_url": null,
+       "tags": {
+        "cuisine": "middle_eastern",
+        "diet:vegetarian": "yes",
+        "diet:vegan": "yes",
+        "addr:street": "Rua de Fernandes Tomás"
+       }
+      },
+      "cost": 25.0,
+      "cost_is_estimate": true,
+      "source": "suggested",
+      "description": "Cult of Pita",
+      "tips": [],
+      "booking": "https://www.cultofpita.com/",
+      "leg_in": {
+       "mode": "walk",
+       "from_name": "Porto Cathedral",
+       "to_name": "Cult of Pita",
+       "depart": "2026-12-04T10:51:00",
+       "arrive": "2026-12-04T11:05:00",
+       "distance_m": 1057,
+       "cost": 0.0,
+       "cost_is_estimate": false,
+       "polyline": "{hdnmAf|qlOQ??Z@|@@f@Y?U@_CB]eFo@_GSwBiDFaLFiBa@qA[mBmAaC}CcB}AyA[aIf@mDl@oLpB]A_@SUk@a@yESkBSgBUoBog@hKcAT{FzAyAVs@Jq@@mGOeDIeY{BoBQ_D}A_Bq@sAeAQOw@aBO[uBqEwEgKiA_CuS{_@sDuGmB}Fk@eJy@gNQmAc@w@uD}BaWaMwEmBs@_@iCqAqPsI}@e@}GiDaNcHkDgBgMoGaJyDs@[oB{@uCiA`@sBDQsAi@id@}Q__@eO{@_@MKIM?c@^oCKEcC{@mAa@bJ_p@",
+       "steps": [],
+       "provider": "Valhalla",
+       "deep_link": null,
+       "why": "walk: 14 min, 0.00 EUR; taxi saves 7 min for 2.97 EUR more"
+      },
+      "locked": false,
+      "pinned_start": null,
+      "notes": null,
+      "warnings": []
+     },
+     {
+      "id": "d3:osm:way/210461454",
+      "start": "13:29:00",
+      "end": "14:59:00",
+      "kind": "activity",
+      "place": {
+       "place_id": "osm:way/210461454",
+       "name": "Casa-Museu Guerra Junqueiro",
+       "category": "museum",
+       "lat": 41.1424467,
+       "lng": -8.6107939,
+       "city": "Porto, Portugal",
+       "wikidata": "Q5047775",
+       "popularity": 0.6,
+       "opening_hours": "Tu-Su 10:00-17:30; PH off",
+       "website": "https://museudoporto.pt/estacao/museu-guerra-junqueiro/",
+       "photo_url": null,
+       "tags": {
+        "addr:street": "Rua de Dom Hugo"
+       }
+      },
+      "cost": 12.0,
+      "cost_is_estimate": true,
+      "source": "suggested",
+      "description": "Casa-Museu Guerra Junqueiro",
+      "tips": [],
+      "booking": "https://museudoporto.pt/estacao/museu-guerra-junqueiro/",
+      "leg_in": {
+       "mode": "walk",
+       "from_name": "Cult of Pita",
+       "to_name": "Casa-Museu Guerra Junqueiro",
+       "depart": "2026-12-04T13:15:00",
+       "arrive": "2026-12-04T13:29:00",
+       "distance_m": 1163,
+       "cost": 0.0,
+       "cost_is_estimate": false,
+       "polyline": "k}qnmAz_hlOcJ~o@lA`@bCz@JD_@nC?b@HLLJz@^~^dOhd@|QrAh@EPa@rBtChAnBz@r@Z`JxDfMnGjDfB`NbH|GhD|@d@pPrIhCpAr@^vElB`W`MtD|Bb@v@PlAx@fNj@dJlB|FrDtGtSz_@hA~BvEfKtBpENZv@`BPNrAdA~Ap@~C|AnBPdYzBdDHlGNp@Ar@KxAWzF{APlBHlA|DKbd@wJdDq@lARfGuA\\GrOmDlHaBfEaA`B[xG_B`@Gv@KvAWdAlIhE~\\~@WF}@AmAk@aAa@gASyE\\wBfDgCbDgCjGeDtC[|KxCbCz@OnAOfA",
+       "steps": [],
+       "provider": "Valhalla",
+       "deep_link": null,
+       "why": "walk: 14 min, 0.00 EUR; taxi saves 4 min for 3.69 EUR more"
+      },
+      "locked": false,
+      "pinned_start": null,
+      "notes": null,
+      "warnings": []
+     },
+     {
+      "id": "d3:osm:way/210571326",
+      "start": "15:10:00",
+      "end": "16:40:00",
+      "kind": "activity",
+      "place": {
+       "place_id": "osm:way/210571326",
+       "name": "Museu do Vinho do Porto",
+       "category": "museum",
+       "lat": 41.1401097,
+       "lng": -8.6152998,
+       "city": "Porto, Portugal",
+       "wikidata": "Q81792536",
+       "popularity": 0.6,
+       "opening_hours": "Tu-Su 10:00-17:30; PH off",
+       "website": "https://www.cm-porto.pt/cultura/museus-e-arquivos/museu-do-vinho-do-porto",
+       "photo_url": null,
+       "tags": {
+        "fee": "yes",
+        "charge": "4 EUR",
+        "addr:street": "Rua da Reboleira"
+       }
+      },
+      "cost": 12.0,
+      "cost_is_estimate": true,
+      "source": "suggested",
+      "description": "Museu do Vinho do Porto",
+      "tips": [],
+      "booking": "https://www.cm-porto.pt/cultura/museus-e-arquivos/museu-do-vinho-do-porto",
+      "leg_in": {
+       "mode": "walk",
+       "from_name": "Casa-Museu Guerra Junqueiro",
+       "to_name": "Museu do Vinho do Porto",
+       "depart": "2026-12-04T14:59:00",
+       "arrive": "2026-12-04T15:10:00",
+       "distance_m": 932,
+       "cost": 0.0,
+       "cost_is_estimate": false,
+       "polyline": "gfcnmApxplONgANoAcC{@}KyCuCZkGdDcDfCgDfC]vBRxE`@fAj@`A@lAG|@?rAK\\i@v@a@dA@^CpBK~DDPh@~Bf@lC?NdAtAVRJxAkAjAs@vDmAtCO\\}D_FaFqSuAwC^`HAtBWnBeI|Vn@vApH~OVhAbA`FtAzI\\nSLbCtBtE^|Bx@xAjBlDvGxIzA|BxBfExBbCCdAOxQGvAC\\U|B~MbEp@RrR`F~RhFfEpAzFf@nMQpCCzBC|AF|G^tBbJxErQzBrITv@`C}@RKfHeCyAyLxEk@fG{CpAoExAu@d@Yb@UlDuBtG~[fAtILvA",
+       "steps": [],
+       "provider": "Valhalla",
+       "deep_link": null,
+       "why": "walk: 11 min, 0.00 EUR; taxi saves 3 min for 3.07 EUR more"
+      },
+      "locked": false,
+      "pinned_start": null,
+      "notes": null,
+      "warnings": []
+     },
+     {
+      "id": "d3:osm:node/5832101685",
+      "start": "19:00:00",
+      "end": "20:15:00",
+      "kind": "meal",
+      "place": {
+       "place_id": "osm:node/5832101685",
+       "name": "Al Forno da Baixa",
+       "category": "restaurant",
+       "lat": 41.1476472,
+       "lng": -8.6120864,
+       "city": "Porto, Portugal",
+       "wikidata": null,
+       "popularity": 0.667,
+       "opening_hours": "12:00-23:00",
+       "website": "https://www.facebook.com/francesinhasalfornodabaixa",
+       "photo_url": null,
+       "tags": {
+        "cuisine": "regional",
+        "wheelchair": "limited",
+        "diet:vegetarian": "yes",
+        "diet:vegan": "yes",
+        "addr:street": "Rua do Almada",
+        "description": "Restaurant serving traditional sandwiches in sauce and pizza with vegan and vegetarian offerings."
+       }
+      },
+      "cost": 25.0,
+      "cost_is_estimate": true,
+      "source": "suggested",
+      "description": "Al Forno da Baixa",
+      "tips": [],
+      "booking": "https://www.facebook.com/francesinhasalfornodabaixa",
+      "leg_in": {
+       "mode": "walk",
+       "from_name": "Museu do Vinho do Porto",
+       "to_name": "Al Forno da Baixa",
+       "depart": "2026-12-04T16:40:00",
+       "arrive": "2026-12-04T16:57:00",
+       "distance_m": 1168,
+       "cost": 0.0,
+       "cost_is_estimate": false,
+       "polyline": "gq~mmAnuylOMwAgAuIuG_\\mDtBc@Te@XyAt@qAnEgGzCyEj@xAxLgHdCSJaC|@Uw@{BsIyEsQuBcJ}G_@}AG{BBqCBoMP{Fg@ErAPbAwE]g@}AeQiDEDg@y@mRwEXcC^wCo@U[YUc@Gk@@e@H_@R_@YuAUmAqIhDa@Li@I_@SaDuEOUec@up@ROjDqBKo@uAsKPqCYgEy@gEe@cCqBaFScAc@k@kB{A_AbAiCv@CC{@p@KJq@sA_AoCkBoFaDJkIb@oFwHo@VWZ{@hAy@tAyH}LqN}SyBzAuI|EyHpEm@Z}@f@iNzHsAv@kCnBkAx@qEvCSLgABmPZo@Au@QmAYgAQu@KwbAi@q\\a@",
+       "steps": [],
+       "provider": "Valhalla",
+       "deep_link": null,
+       "why": "walk: 17 min, 0.00 EUR; taxi saves 8 min for 3.38 EUR more"
+      },
+      "locked": false,
+      "pinned_start": null,
+      "notes": null,
+      "warnings": []
+     }
+    ],
+    "leg_home": {
+     "mode": "walk",
+     "from_name": "Al Forno da Baixa",
+     "to_name": "Mid hotel near Lello & Irmao Bookstore",
+     "depart": "2026-12-04T20:15:00",
+     "arrive": "2026-12-04T20:31:00",
+     "distance_m": 1220,
+     "cost": 0.0,
+     "cost_is_estimate": false,
+     "polyline": "aomnmApsslO_NO_AAGn@ItBmCfu@EvAbBTjXrKqEtYiC`OqF~Vk@jC|C|AxE`CjShOf@^tCvB~@pAf@`BPdCChA_@rDf@Hr@JPH{@nMo@~KWpE[zG~DdDtB`Btk@rHjE`FqBbIGV]TcAhF[bDsCdMqCzUw@hJdE~DeC~DLpAJbANfBvER^E|@KHtAnJfrA|AjUTlD|@hMHbAtAnPh@lHL~AnJjoAvBhYuATSD}@NwGpAwIdAq@A][eGaJwCZa@OkHyFaCeC_FiFe@mA_@_Aq@wDBaB",
+     "steps": [],
+     "provider": "Valhalla",
+     "deep_link": null,
+     "why": "walk: 16 min, 0.00 EUR; taxi saves 8 min for 3.18 EUR more"
+    },
+    "unscheduled": [],
+    "weather": null,
+    "subtotal": 86.0
+   },
+   {
+    "date": "2026-12-05",
+    "city": "Porto, Portugal",
+    "theme": "Clérigos Tower and a last look",
+    "slots": [
+     {
+      "id": "d4:osm:way/211337881",
+      "start": "09:13:00",
+      "end": "10:43:00",
+      "kind": "activity",
+      "place": {
+       "place_id": "osm:way/211337881",
+       "name": "Clérigos Church and Tower",
+       "category": "church",
+       "lat": 41.1457709,
+       "lng": -8.6142504,
+       "city": "Porto, Portugal",
+       "wikidata": "Q54802080",
+       "popularity": 0.6,
+       "opening_hours": "Mo-Su 09:00-19:00; Dec 24 09:00-14:00; Dec 31 09:00-14:00; Dec 25 11:00-19:00; Jan 01 11:00-19:00",
+       "website": "https://www.torredosclerigos.pt/",
+       "photo_url": null,
+       "tags": {
+        "addr:street": "Rua de São Filipe de Nery"
+       }
+      },
+      "cost": 12.0,
+      "cost_is_estimate": true,
+      "source": "suggested",
+      "description": "Clérigos Church and Tower",
+      "tips": [],
+      "booking": "https://www.torredosclerigos.pt/",
+      "leg_in": {
+       "mode": "walk",
+       "from_name": "Mid hotel near Lello & Irmao Bookstore",
+       "to_name": "Clérigos Church and Tower",
+       "depart": "2026-12-05T09:00:00",
+       "arrive": "2026-12-05T09:13:00",
+       "distance_m": 914,
+       "cost": 0.0,
+       "cost_is_estimate": false,
+       "polyline": "gzknmAlyemOC`Bp@vD^~@d@lA~EhF`CdCjHxF`@NvC[dG`J\\Zp@@vIeAvGqA|@OREtAUwBiYoJkoAM_Bi@mHuAoPIcA}@iMUmD}AkUoJgrAIuA}@J_@DwESOgBKcAMqAM{A|Ew@w@gNx@KVEbC[JqBjAsUB[R{C`@Ar@AV?zAoBjAcB`GoIFy@JsA^gBFeAFeAv@It@]NMXU@a@xAwUh@o@^o@tAaCrAoCf@sAb@wAR{BFuAZi@Qq@JqAP{BFaAF{@aCyKcFqUn@UdAi@|BiALI^hBxC`A{BgDyC_Lg@gC_BoI",
+       "steps": [],
+       "provider": "Valhalla",
+       "deep_link": null,
+       "why": "walk: 13 min, 0.00 EUR; taxi saves 6 min for 2.92 EUR more"
+      },
+      "locked": false,
+      "pinned_start": null,
+      "notes": null,
+      "warnings": []
+     },
+     {
+      "id": "d4:osm:way/224769221",
+      "start": "11:00:00",
+      "end": "12:30:00",
+      "kind": "activity",
+      "place": {
+       "place_id": "osm:way/224769221",
+       "name": "Teatro Municipal Rivoli",
+       "category": "attraction",
+       "lat": 41.1478201,
+       "lng": -8.6099981,
+       "city": "Porto, Portugal",
+       "wikidata": "Q3826131",
+       "popularity": 0.6,
+       "opening_hours": "Tu-Sa 11:00-20:00",
+       "website": "https://www.teatromunicipaldoporto.pt/",
+       "photo_url": null,
+       "tags": {
+        "fee": "yes",
+        "charge": "7.00 EUR",
+        "wheelchair": "yes",
+        "addr:street": "Praça de Dom João I"
+       }
+      },
+      "cost": 12.0,
+      "cost_is_estimate": true,
+      "source": "suggested",
+      "description": "Teatro Municipal Rivoli",
+      "tips": [],
+      "booking": "https://www.teatromunicipaldoporto.pt/",
+      "leg_in": {
+       "mode": "walk",
+       "from_name": "Clérigos Church and Tower",
+       "to_name": "Teatro Municipal Rivoli",
+       "depart": "2026-12-05T10:43:00",
+       "arrive": "2026-12-05T10:51:00",
+       "distance_m": 573,
+       "cost": 0.0,
+       "cost_is_estimate": false,
+       "polyline": "o}inmApwwlOy@kEm@s@oAwGGiCg@}Cb@OnAe@`@MS_AjBs@pBiANG_AsFUwASBo@KcBc@`@gDEoAEoAiAReANuDkz@e@wKE}@EaBY_LGiB}IaC_AIh@eJNeBNoBDo@wNkBq@{DiNwAs@Ie@EyAQwAKi@Gi@GoHkAmBlBqAqCaVmCqAsCmBlBo@Ic@EuDe@ZmFLmBgCUv@wHRyBbGki@",
+       "steps": [],
+       "provider": "Valhalla",
+       "deep_link": null,
+       "why": "walk: 8 min, under 800 m"
+      },
+      "locked": false,
+      "pinned_start": null,
+      "notes": null,
+      "warnings": []
+     }
+    ],
+    "leg_home": {
+     "mode": "walk",
+     "from_name": "Teatro Municipal Rivoli",
+     "to_name": "Mid hotel near Lello & Irmao Bookstore",
+     "depart": "2026-12-05T12:30:00",
+     "arrive": "2026-12-05T12:47:00",
+     "distance_m": 1374,
+     "cost": 0.0,
+     "cost_is_estimate": false,
+     "polyline": "upmnmA|nolOcGji@SxBw@vHa@pFMbBi@xIObEM`EkAn`@I~BKzC|@@Gn@ItBmCfu@EvAbBTjXrKqEtYiC`OqF~Vk@jC|C|AxE`CjShOf@^tCvB~@pAf@`BPdCChA_@rDf@Hr@JPH{@nMo@~KWpE[zG~DdDtB`Btk@rHjE`FqBbIGV]TcAhF[bDsCdMqCzUw@hJdE~DeC~DLpAJbANfBvER^E|@KHtAnJfrA|AjUTlD|@hMHbAtAnPh@lHL~AnJjoAvBhYuATSD}@NwGpAwIdAq@A][eGaJwCZa@OkHyFaCeC_FiFe@mA_@_Aq@wDBaB",
+     "steps": [],
+     "provider": "Valhalla",
+     "deep_link": null,
+     "why": "walk: 17 min, 0.00 EUR; taxi saves 9 min for 3.27 EUR more"
+    },
+    "unscheduled": [
+     "Boa Bao",
+     "Igreja de Santa Clara",
+     "ViêtView"
+    ],
+    "weather": null,
+    "subtotal": 24.0
+   }
+  ],
+  "total_pp": 865.71,
+  "cost_breakdown": {
+   "transport": 229.71,
+   "lodging": 218.38,
+   "activities": 168.0,
+   "meals": 200.0,
+   "local_transport": 49.62
+  },
+  "validation": {
+   "issues": [
+    {
+     "code": "closed",
+     "severity": "error",
+     "message": "Museu Miguel Bombarda is closed at 15:13 on Tue (hours: We 11:30-13:00; Sa 14:00-18:00)",
+     "owner": "day_plan",
+     "day_index": 0,
+     "slot_id": "d0:osm:way/97708551"
+    },
+    {
+     "code": "closed",
+     "severity": "error",
+     "message": "Fronteira Palace is closed at 13:52 on Wed (hours: Mo-Sa 11:00-12:00)",
+     "owner": "day_plan",
+     "day_index": 1,
+     "slot_id": "d1:osm:way/145116280"
+    },
+    {
+     "code": "closes_early",
+     "severity": "warning",
+     "message": "Serralves Park closes before the planned visit ends (18:46)",
+     "owner": "day_plan",
+     "day_index": 2,
+     "slot_id": "d2:osm:way/13621449"
+    },
+    {
+     "code": "closed",
+     "severity": "error",
+     "message": "Serralves Villa is closed at 18:52 on Thu (hours: Mo-Fr 10:00-18:00; Sa,Su,PH 10:00-19:00; Apr-Sep: Mo-Fr 10:00-19:00; Apr-Sep: Sa,Su,PH 10:00-20:00)",
+     "owner": "day_plan",
+     "day_index": 2,
+     "slot_id": "d2:osm:way/167487331"
+    },
+    {
+     "code": "didnt_fit",
+     "severity": "error",
+     "message": "day 5: Boa Bao, Igreja de Santa Clara, ViêtView did not fit before 12:00; drop them or move them to another day",
+     "owner": "day_plan",
+     "day_index": 4,
+     "slot_id": null
+    },
+    {
+     "code": "too_long",
+     "severity": "error",
+     "message": "day 5 ends at 12:47, after the 12:00 limit (transport or check-out)",
+     "owner": "day_plan",
+     "day_index": 4,
+     "slot_id": null
+    },
+    {
+     "code": "must_visit_missing",
+     "severity": "error",
+     "message": "must-visit 'Livraria Lello' (osm:node/4398508489) is not in the plan",
+     "owner": "day_plan",
+     "day_index": null,
+     "slot_id": null
+    }
+   ]
+  },
+  "attributions": [
+   "Map data © OpenStreetMap contributors (ODbL)",
+   "Public transport: Transitous, https://transitous.org/sources/",
+   "Routing: Valhalla",
+   "Weather: Open-Meteo",
+   "Place info: Wikidata / Wikimedia Commons"
+  ],
+  "context": {
+   "usd_rate": 0.90992,
+   "cities": {
+    "Lisbon, Portugal": {
+     "name": "Lisbon, Portugal",
+     "lat": 38.7077507,
+     "lng": -9.1365919,
+     "country_code": "PT"
+    },
+    "Porto, Portugal": {
+     "name": "Porto, Portugal",
+     "lat": 41.1502195,
+     "lng": -8.6103497,
+     "country_code": "PT"
+    }
+   },
+   "offsets": {
+    "Lisbon, Portugal": 0,
+    "Porto, Portugal": 0,
+    "Madrid, Spain": 3600
+   },
+   "windows": [
+    {
+     "index": 0,
+     "date": "2026-12-01",
+     "city": "Lisbon, Portugal",
+     "earliest": "2026-12-01T09:49:00",
+     "latest": "2026-12-01T22:30:00"
+    },
+    {
+     "index": 1,
+     "date": "2026-12-02",
+     "city": "Lisbon, Portugal",
+     "earliest": "2026-12-02T09:00:00",
+     "latest": "2026-12-02T22:30:00"
+    },
+    {
+     "index": 2,
+     "date": "2026-12-03",
+     "city": "Porto, Portugal",
+     "earliest": "2026-12-03T13:47:00",
+     "latest": "2026-12-03T22:30:00"
+    },
+    {
+     "index": 3,
+     "date": "2026-12-04",
+     "city": "Porto, Portugal",
+     "earliest": "2026-12-04T09:00:00",
+     "latest": "2026-12-04T22:30:00"
+    },
+    {
+     "index": 4,
+     "date": "2026-12-05",
+     "city": "Porto, Portugal",
+     "earliest": "2026-12-05T09:00:00",
+     "latest": "2026-12-05T12:00:00"
+    }
+   ],
+   "candidates": {
+    "Lisbon, Portugal": [
+     {
+      "place_id": "osm:way/40705510",
+      "name": "Jardim Botânico de Lisboa",
+      "category": "park",
+      "lat": 38.7185132,
+      "lng": -9.1488937,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q943407",
+      "popularity": 0.6,
+      "opening_hours": "09:00-20:00; Oct 01-Mar 31: 09:00-17:00",
+      "website": "https://museus.ulisboa.pt/",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "charge": "5 EUR",
+       "addr:street": "Rua da Escola Politécnica",
+       "description": "Foi plantado no séc. XIX, na antiga cerca do Colégio Real dos Nobres, para apoiar o ensino da Botânica e Princípios de Agricultura. Está integrado no Museu Nacional de História Natural da Universidade de Lisboa e constitui um valioso mostruário de"
+      }
+     },
+     {
+      "place_id": "osm:way/96319696",
+      "name": "Saint Anthony's Church",
+      "category": "attraction",
+      "lat": 38.7099745,
+      "lng": -9.1336632,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q2976487",
+      "popularity": 0.6,
+      "opening_hours": "Mo-Su 08:00-17:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Largo da Sé",
+       "description": "Igreja reconstruida, a partir de 1767, segundo risco de Mateus Vicente de Oliveira, sensivelmente no mesmo local do templo primitivo, destruído pelo terramoto. Monumento Nacional, é um edifício tardo-barroco de linhas sinuosas marcadas no desenho do f"
+      }
+     },
+     {
+      "place_id": "osm:way/97708551",
+      "name": "Museu Miguel Bombarda",
+      "category": "museum",
+      "lat": 38.7255214,
+      "lng": -9.1420993,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q9871495",
+      "popularity": 0.6,
+      "opening_hours": "We 11:30-13:00; Sa 14:00-18:00",
+      "website": "https://aparteoutsider.org/?page_id=74",
+      "photo_url": null,
+      "tags": {
+       "fee": "no"
+      }
+     },
+     {
+      "place_id": "osm:way/98656587",
+      "name": "National Museum of Ancient Art",
+      "category": "museum",
+      "lat": 38.7047843,
+      "lng": -9.161447,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q212459",
+      "popularity": 0.6,
+      "opening_hours": "Tu-Su 10:00-18:00",
+      "website": "http://museudearteantiga.pt",
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Rua das Janelas Verdes",
+       "description": "Mandado edificar no séc. XVII por Francisco de Távora,1º Conde de Alvor,sofreu obras de adaptação e restauro nos sécs. XVIII e XIX.Traduz um dos mais perfeitos exemplares de palácio urbano barroco aristocrático..."
+      }
+     },
+     {
+      "place_id": "osm:way/145116280",
+      "name": "Fronteira Palace",
+      "category": "attraction",
+      "lat": 38.739969,
+      "lng": -9.1804531,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q1161724",
+      "popularity": 0.6,
+      "opening_hours": "Mo-Sa 11:00-12:00",
+      "website": "https://www.fronteira-alorna.pt/",
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Largo São Domingos de Benfica",
+       "description": "Palácio construído no séc. XVII (1670-1673), por iniciativa de D. João de Mascarenhas, 1º Marquês de Fronteira, foi objeto de reconstrução e ampliação após o terramoto de 1755. Residência de campo dos marqueses de Fronteira..."
+      }
+     },
+     {
+      "place_id": "osm:relation/15475185",
+      "name": "National Coach Museum",
+      "category": "castle",
+      "lat": 38.6978109,
+      "lng": -9.1997093,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q107104537",
+      "popularity": 0.6,
+      "opening_hours": "Tu-Su 10:00-18:00; Jan 01,May 01,Dec 25; easter off",
+      "website": "www.museudoscoches.pt",
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Avenida da Índia",
+       "description": "Edifício integrado na classificação como Monumento Nacional do Palácio Nacional de Belém e todo o conjunto intramuros.O edifício do actual Museu dos Coches ocupa o espaço do antigo Picadeiro Real de Belém,mandado construír,em 1787,por iniciativa"
+      }
+     },
+     {
+      "place_id": "osm:relation/11699003",
+      "name": "Roman Theatre Museum",
+      "category": "museum",
+      "lat": 38.7105167,
+      "lng": -9.1323876,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q11780",
+      "popularity": 0.6,
+      "opening_hours": "Tu-Su 10:00-18:00; Jan 01 off; May 01 off; Dec 25 off",
+      "website": "https://museudelisboa.pt/pt/about/venues/teatro-romano/",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "charge": "3.00 EUR",
+       "wheelchair": "yes",
+       "addr:street": "Rua de São Mamede",
+       "description": "Construído na época de Augusto e inaugurado oficialmente na de Nero, ocupa a vertente sul da colina do Castelo. Abandonado no séc. IV d.C., as suas ruínas foram descobertas, em 1798, como consequência da reconstrução pombalina."
+      }
+     },
+     {
+      "place_id": "osm:node/3128158245",
+      "name": "Museu da Marioneta",
+      "category": "museum",
+      "lat": 38.7080039,
+      "lng": -9.1557935,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q10333706",
+      "popularity": 0.55,
+      "opening_hours": "Tu-Su 10:00-18:00",
+      "website": "https://museudamarioneta.pt",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "charge": "5.00 EUR",
+       "addr:street": "Rua da Esperança"
+      }
+     },
+     {
+      "place_id": "osm:node/4419041593",
+      "name": "Museu do Aljube - Resistência e Liberdade",
+      "category": "museum",
+      "lat": 38.7101798,
+      "lng": -9.1325527,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q17389986",
+      "popularity": 0.55,
+      "opening_hours": "Tu-Su 10:00-19:00; Jan 01,May 01,Dec 25 off",
+      "website": "http://www.museudoaljube.pt",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "charge": "3.00 EUR",
+       "wheelchair": "yes",
+       "addr:street": "Rua Augusto Rosa"
+      }
+     },
+     {
+      "place_id": "osm:node/4711868424",
+      "name": "Rafael Bordalo Pinheiro Museum",
+      "category": "museum",
+      "lat": 38.7588988,
+      "lng": -9.154147,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q7282050",
+      "popularity": 0.55,
+      "opening_hours": "Tu-Su 10:00-18:00",
+      "website": "http://museubordalopinheiro.cm-lisboa.pt/",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "addr:street": "Campo Grande"
+      }
+     },
+     {
+      "place_id": "osm:node/4788155560",
+      "name": "Scientific and Cultural Macao Museum",
+      "category": "museum",
+      "lat": 38.700849,
+      "lng": -9.1824432,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q17167651",
+      "popularity": 0.55,
+      "opening_hours": "Tu-Su 10:00-17:00",
+      "website": "http://www.cccm.pt/",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "addr:street": "Rua da Junqueira"
+      }
+     },
+     {
+      "place_id": "osm:node/5068486965",
+      "name": "Museu Arqueológico do Carmo",
+      "category": "museum",
+      "lat": 38.712006,
+      "lng": -9.1405862,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q1146790",
+      "popularity": 0.55,
+      "opening_hours": "Oct-May: Tu-Su 10:00-18:00; Jun-Sep: Tu-Su 10:00-19:00; Jan 01,May 01,Dec 25 off",
+      "website": "https://www.museuarqueologicodocarmo.pt/",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "charge": "7.00 EUR",
+       "wheelchair": "limited",
+       "addr:street": "Largo do Carmo",
+       "description": "O espólio museológico da Associação dos Arqueólogos Portugueses, que deu origem ao Museu Arqueológico do Carmo (MAC), encontra-se instalado, desde 1864, nas denominadas Ruínas do Carmo, classificadas como Monumento Nacional, correspondendo à anti"
+      }
+     },
+     {
+      "place_id": "osm:node/5089643622",
+      "name": "Museu da Farmácia Lisboa",
+      "category": "museum",
+      "lat": 38.7100683,
+      "lng": -9.1472474,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q9299839",
+      "popularity": 0.55,
+      "opening_hours": "Mo-Fr 10:00-19:00; Sa 14:00-19:00",
+      "website": "https://www.museudafarmacia.pt",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "charge": "8 EUR",
+       "addr:street": "Rua Marechal Saldanha"
+      }
+     },
+     {
+      "place_id": "osm:way/9253917",
+      "name": "Panteão Nacional",
+      "category": "attraction",
+      "lat": 38.714978,
+      "lng": -9.1246825,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q1601019",
+      "popularity": 0.55,
+      "opening_hours": "Tu-Su 10:00-18:00",
+      "website": "https://panteaonacional.gov.pt/",
+      "photo_url": null,
+      "tags": {
+       "wheelchair": "no",
+       "addr:street": "Campo de Santa Clara",
+       "description": "Monumento Nacional e obra prima da arquitectura barroca, de influência italiana, do arq. João Antunes, foi construída sobre o templo primitivo, datado de 1568, que ruíu em 1681. As obras da actual igreja tiveram início no último quartel do séc. X"
+      }
+     },
+     {
+      "place_id": "osm:way/96321716",
+      "name": "Museu Nacional de Arte Contemporânea - Museu do Chiado",
+      "category": "museum",
+      "lat": 38.7088705,
+      "lng": -9.1411074,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q2745620",
+      "popularity": 0.55,
+      "opening_hours": "Tu-Su 10:00-18:00; Jan 01,May 01,Jun 13,Dec 25 off; easter off",
+      "website": "https://www.museuartecontemporanea.pt",
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Rua Serpa Pinto"
+      }
+     },
+     {
+      "place_id": "osm:way/188143627",
+      "name": "Museu Calouste Gulbenkian - Centro de Arte Moderna",
+      "category": "museum",
+      "lat": 38.7359407,
+      "lng": -9.1536701,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q1054339",
+      "popularity": 0.55,
+      "opening_hours": "Su-Mo, We-Fr 10:00-18:00; Sa 10:00-21:00",
+      "website": "https://gulbenkian.pt/cam/colecao-moderna/",
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Rua Doutor Nicolau de Bettencourt"
+      }
+     },
+     {
+      "place_id": "osm:way/237926937",
+      "name": "Museu da Água",
+      "category": "museum",
+      "lat": 38.7200828,
+      "lng": -9.1196637,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q6940623",
+      "popularity": 0.55,
+      "opening_hours": "Tu-Su 10:00-18:00; PH off",
+      "website": "https://www.epal.pt/EPAL/menu/museu-da-%C3%A1gua",
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Rua do Alviela"
+      }
+     },
+     {
+      "place_id": "osm:way/469378483",
+      "name": "Chafariz d'El Rei",
+      "category": "attraction",
+      "lat": 38.709717,
+      "lng": -9.129475,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q5394084",
+      "popularity": 0.55,
+      "opening_hours": "24/7",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Rua Cais de Santarém",
+       "description": "Inicialmente conhecido por Chafariz de S. João da Praça, adquiriu a sua actual designação, em virtude das obras empreendidas por D. Dinis. Referenciado desde 1220, é o mais antigo chafariz de Lisboa e foi, durante muito tempo, a principal e quase ex"
+      }
+     },
+     {
+      "place_id": "osm:way/1382432568",
+      "name": "São Jorge Castle",
+      "category": "attraction",
+      "lat": 38.713928,
+      "lng": -9.1334948,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q636780",
+      "popularity": 0.55,
+      "opening_hours": "Mo-Su 09:00-21:00",
+      "website": "https://www.castelodesaojorge.pt/",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "wheelchair": "yes",
+       "addr:street": "Rua de Santa Cruz do Castelo",
+       "description": "A colina onde se ergue o Castelo de S. Jorge foi das primeiras áreas ocupadas de Lisboa.Durante a Idade do Ferro e o período romano desempenhou um papel estratégico na defesa do povoado.Ocupado pelos árabes,foi conquistado em 1147 por D. Afonso..."
+      }
+     },
+     {
+      "place_id": "osm:way/1451054092",
+      "name": "National Ceramic Tile Museum",
+      "category": "museum",
+      "lat": 38.7247634,
+      "lng": -9.1139528,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q2313815",
+      "popularity": 0.55,
+      "opening_hours": "closed",
+      "website": "https://museunacionaldoazulejo.gov.pt/",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "wheelchair": "yes",
+       "addr:street": "Rua da Madre de Deus",
+       "description": "Mosteiro fundado em 1509 pela Rainha D. Leonor, sofreu várias campanhas de obras, nomeadamente após o terramoto de 1755, pelo que o edifício traduz uma súmula de estilos: mudéjar (tecto da capela de D. Leonor); manuelino (piso térreo do claustrinho e"
+      }
+     },
+     {
+      "place_id": "osm:relation/11318514",
+      "name": "Jerónimos Monastery",
+      "category": "museum",
+      "lat": 38.6980047,
+      "lng": -9.205598,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q272781",
+      "popularity": 0.55,
+      "opening_hours": "Oct-Apr 10:00-17:30; May-Sep 10:00-18:30; Mo off; Jan 1 off; May 1 off; Dec 25 off",
+      "website": "http://www.mosteirojeronimos.pt",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "wheelchair": "yes"
+      }
+     },
+     {
+      "place_id": "osm:relation/3327251",
+      "name": "Estufa Fria",
+      "category": "garden",
+      "lat": 38.72932,
+      "lng": -9.1553585,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q8843624",
+      "popularity": 0.55,
+      "opening_hours": "Mo-Su 10:00-19:00",
+      "website": "https://informacoeseservicos.lisboa.pt/contactos/diretorio-da-cidade/estufa-fria-de-lisboa",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "description": "É constituída por três ambientes diferentes, a Estufa Fria, a Estufa Quente e a Estufa Doce, sendo que os dois últimos são envidraçados e permitem a existência de plantas que necessitam de mais calor e humidade."
+      }
+     },
+     {
+      "place_id": "osm:relation/11381632",
+      "name": "Museum of Art, Architecture and Technology",
+      "category": "museum",
+      "lat": 38.6959366,
+      "lng": -9.1936178,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q27522479",
+      "popularity": 0.55,
+      "opening_hours": "Mo-Su 12:00-20:00; Tu off; Jan 01,May 01,Dec 25",
+      "website": "www.maat.pt",
+      "photo_url": null,
+      "tags": {
+       "wheelchair": "yes",
+       "addr:street": "Avenida de Brasília"
+      }
+     },
+     {
+      "place_id": "osm:relation/15482569",
+      "name": "Museum of the Presidency of the Republic",
+      "category": "museum",
+      "lat": 38.6975882,
+      "lng": -9.2014943,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q17167658",
+      "popularity": 0.55,
+      "opening_hours": "Tu-Fr 10:00-18:00; Sa,Su 10:00-13:00,14:00-18:00; Jan 01,May 01,Jun 13,Dec 24-25,31 off; easter off; PH 10:00-13:00,14:00-18:00",
+      "website": "https://www.museu.presidencia.pt",
+      "photo_url": null,
+      "tags": {
+       "wheelchair": "yes",
+       "addr:street": "Praça Afonso de Albuquerque"
+      }
+     },
+     {
+      "place_id": "osm:relation/17036063",
+      "name": "Calouste Gulbenkian Museum",
+      "category": "museum",
+      "lat": 38.7378097,
+      "lng": -9.1535052,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q211262",
+      "popularity": 0.55,
+      "opening_hours": "We-Mo 10:00-18:00",
+      "website": "https://gulbenkian.pt/museu/",
+      "photo_url": null,
+      "tags": {
+       "wheelchair": "limited"
+      }
+     },
+     {
+      "place_id": "osm:relation/19372558",
+      "name": "Lisbon Cathedral",
+      "category": "landmark",
+      "lat": 38.7098189,
+      "lng": -9.1325856,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q432290",
+      "popularity": 0.55,
+      "opening_hours": "Mo-Sa 09:30-19:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Largo da Sé",
+       "description": "Classificada como Monumento Nacional,é também conhecida por Igreja de Sta. Maria Maior.Edificada após a reconquista da cidade aos mouros,em 1147,foi construída sobre uma antiga mesquita muçulmana,tendo adoptado um esquema idêntico ao da Sé de Coimbra."
+      }
+     },
+     {
+      "place_id": "osm:way/115238861",
+      "name": "Santa Justa Lift",
+      "category": "attraction",
+      "lat": 38.7121169,
+      "lng": -9.1393753,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q168001",
+      "popularity": 0.55,
+      "opening_hours": null,
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "wheelchair": "yes"
+      }
+     },
+     {
+      "place_id": "osm:way/142915549",
+      "name": "St. Stephen's Church",
+      "category": "landmark",
+      "lat": 38.712216,
+      "lng": -9.1278391,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q5994220",
+      "popularity": 0.55,
+      "opening_hours": null,
+      "website": "http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=2619",
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Largo de Santo Estêvão",
+       "description": "Com origem num templo do séc. XII, foi totalmente reconstruida entre 1733-1740, segundo o risco de Manuel da Costa Negreiros e mais tarde sob orientação de Mateus Vicente de Oliveira. Monumento Nacional e característica do barroco..."
+      }
+     },
+     {
+      "place_id": "osm:way/160122854",
+      "name": "Reservatório da Patriarcal",
+      "category": "museum",
+      "lat": 38.7161756,
+      "lng": -9.1487206,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q2145587",
+      "popularity": 0.55,
+      "opening_hours": null,
+      "website": "https://www.visitlisboa.com/pt-pt/locais/museu-da-agua-reservatorio-da-patriarcal",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "addr:street": "Praça do Príncipe Real",
+       "description": "Localizado no subsolo da Praça do Príncipe Real, foi projectado em 1856 pelo eng. francês Mary. Construído entre 1860 e 1864 para servir a rede de distribuição de água da zona baixa da cidade, o reservatório com capacidade de 880m3 tem 31 pilares"
+      }
+     },
+     {
+      "place_id": "osm:way/677181958",
+      "name": "Comércio Square",
+      "category": "attraction",
+      "lat": 38.7076117,
+      "lng": -9.1365457,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q999002",
+      "popularity": 0.55,
+      "opening_hours": null,
+      "website": null,
+      "photo_url": null,
+      "tags": {}
+     },
+     {
+      "place_id": "osm:way/1321540227",
+      "name": "Casa-Museu Doutor Anastácio Gonçalves",
+      "category": "museum",
+      "lat": 38.7325502,
+      "lng": -9.1463127,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q5047773",
+      "popularity": 0.55,
+      "opening_hours": null,
+      "website": "http://blogdacmag.blogspot.pt/",
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Avenida Cinco de Outubro"
+      }
+     },
+     {
+      "place_id": "osm:node/1623055925",
+      "name": "Museu Geológico",
+      "category": "museum",
+      "lat": 38.7131073,
+      "lng": -9.1497546,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q10333493",
+      "popularity": 0.5,
+      "opening_hours": "Mo-Sa 10:00-18:00; PH off",
+      "website": "http://www.lneg.pt/museugeologico/",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "charge": "5 EUR",
+       "addr:street": "Rua da Academia das Ciências"
+      }
+     },
+     {
+      "place_id": "osm:node/5068486966",
+      "name": "Museu Nacional do Desporto",
+      "category": "museum",
+      "lat": 38.7155622,
+      "lng": -9.142174,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q17167656",
+      "popularity": 0.5,
+      "opening_hours": "Tu-Su 10:00-17:00; Jan 01,May 01,Dec 24-25 off",
+      "website": "https://www.ipdj.pt/museu.html",
+      "photo_url": null,
+      "tags": {
+       "fee": "no",
+       "addr:street": "Praça dos Restauradores"
+      }
+     },
+     {
+      "place_id": "osm:node/5088757633",
+      "name": "Casa Fernando Pessoa",
+      "category": "museum",
+      "lat": 38.7166716,
+      "lng": -9.1625191,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q5047821",
+      "popularity": 0.5,
+      "opening_hours": "Mo-Sa 10:00-18:00; Jan 01,May 01,Dec 25 off",
+      "website": "http://casafernandopessoa.cm-lisboa.pt",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "addr:street": "Campo de Ourique"
+      }
+     },
+     {
+      "place_id": "osm:node/5090471910",
+      "name": "Museu Medeiros e Almeida",
+      "category": "museum",
+      "lat": 38.7216803,
+      "lng": -9.149145,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q10333395",
+      "popularity": 0.5,
+      "opening_hours": "Mo-Fr 13:00-17:30; Sa 10:00-17:30; Jan 01,May 01,Dec 24-25 off; easter off",
+      "website": "https://www.museumedeirosealmeida.pt",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "charge": "8 EUR",
+       "addr:street": "Rua Rosa Araújo"
+      }
+     },
+     {
+      "place_id": "osm:way/30104081",
+      "name": "Jardim Zoológico de Lisboa",
+      "category": "zoo",
+      "lat": 38.7453582,
+      "lng": -9.1714811,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q220063",
+      "popularity": 0.5,
+      "opening_hours": "10:00-20:00",
+      "website": "https://www.zoo.pt/",
+      "photo_url": null,
+      "tags": {
+       "wheelchair": "yes",
+       "addr:street": "Praça Marechal Humberto Delgado"
+      }
+     },
+     {
+      "place_id": "osm:way/95408856",
+      "name": "Reservatório da Mãe d'Água das Amoreiras",
+      "category": "museum",
+      "lat": 38.7212656,
+      "lng": -9.1556871,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q10359790",
+      "popularity": 0.5,
+      "opening_hours": "10:00-12:30; 13:30-17:30",
+      "website": "http://museudaagua.epal.pt",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "addr:street": "Rua das Amoreiras",
+       "description": "Depósito terminal do Aqueduto que D. João V mandou construir, projectado por Carlos Mardel, em 1745, foi concluído em 1834. Monumento Nacional, composto pela Casa das Águas Livres e pela Casa do Registo, é um edifício imponente e sólido, de planta"
+      }
+     },
+     {
+      "place_id": "osm:way/96319788",
+      "name": "Igreja da Conceição Velha",
+      "category": "church",
+      "lat": 38.7088899,
+      "lng": -9.1341962,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q5116936",
+      "popularity": 0.5,
+      "opening_hours": "Mo-Fr 09:15-17:00; Su 10:00-13:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Rua da Alfândega",
+       "description": "A primitiva igreja, denominada Igreja da Conceição dos Freires, instalada em 1496 na extinta sinagoga da Judiaria Grande, ficou conhecida como Igreja da Conceição-Velha, em virtude de ter coexistido com a Paroquial, inaugurada em 1699."
+      }
+     },
+     {
+      "place_id": "osm:way/96359439",
+      "name": "Estrela Basilica of the Sacred Heart",
+      "category": "attraction",
+      "lat": 38.7131744,
+      "lng": -9.1605532,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q2657972",
+      "popularity": 0.5,
+      "opening_hours": "Mo-Su 09:00-11:30, 15:00-16:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "wheelchair": "no",
+       "addr:street": "Praça da Estrela, 12",
+       "description": "Classificada como Monumento Nacional é, também conhecida por Basílica do Sagrado Coração de Jesus. Mandada erguer por D. Maria I, como cumprimento de um voto que fizera pelo nascimento de D. José, a obra foi iniciada em 1779 e concluída em 1789. C"
+      }
+     },
+     {
+      "place_id": "osm:way/96359446",
+      "name": "Igreja do Loreto",
+      "category": "attraction",
+      "lat": 38.7108623,
+      "lng": -9.1427593,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q1657876",
+      "popularity": 0.5,
+      "opening_hours": "Mo-Fr 10:00-20:00; Sa-Su 10:00-21:00",
+      "website": "https://www.igrejadoloreto.pt",
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Largo do Chiado",
+       "description": "No Chiado, sobre um pequeno adro a que se acede por escadaria de 2 lanços rectos murados e convergentes em patamar, foi erigida a Igreja de Nª Sra. do Loreto ou Igreja dos Italianos, em 1518, a pedido da comunidade italiana residente em Portugal."
+      }
+     },
+     {
+      "place_id": "osm:way/96497160",
+      "name": "Museu Militar de Lisboa",
+      "category": "museum",
+      "lat": 38.7130549,
+      "lng": -9.1242905,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q10333544",
+      "popularity": 0.5,
+      "opening_hours": "Tu-Su 10:00-17:00; easter off; Jan 01,May 01,Dec 25 off",
+      "website": "http://www.exercito.pt/pt/quem-somos/organizacao/ceme/vceme/dhcm/lisboa",
+      "photo_url": null,
+      "tags": {
+       "wheelchair": "no",
+       "addr:street": "Largo do Museu de Artilharia",
+       "description": "É o Museu mais antigo da cidade de Lisboa. Nas suas salas de grande beleza ornamental em talha, azulejaria e pintura, estão expostas valiosas colecções, com destaque para a de artilharia, considerada a mais completa do mundo..."
+      }
+     },
+     {
+      "place_id": "osm:way/145116279",
+      "name": "Jardim do Palácio Marquês de Fronteira",
+      "category": "park",
+      "lat": 38.7390903,
+      "lng": -9.1799511,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q1161724",
+      "popularity": 0.5,
+      "opening_hours": "Mo-Fr 10:00-16:30; Sa 10:00-12:30",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Largo São Domingos de Benfica",
+       "description": "Situado junto ao Parque Florestal de Monsanto, é possível visitar algumas das salas, a biblioteca e o jardim deste Palácio. As visitas aos sumptuosos Jardins ¿à italiana¿ começam no terraço da capela, com destaque para o Jardim de Vénus e o Jard"
+      }
+     },
+     {
+      "place_id": "osm:way/155449351",
+      "name": "Fragata Dom Fernando II e Glória",
+      "category": "attraction",
+      "lat": 38.6865703,
+      "lng": -9.1461634,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q5289729",
+      "popularity": 0.5,
+      "opening_hours": "Mo-Su 09:00-18:00",
+      "website": "https://ccm.marinha.pt/pt/dfernando",
+      "photo_url": null,
+      "tags": {}
+     },
+     {
+      "place_id": "osm:way/317549565",
+      "name": "Mercado de Campo de Ourique",
+      "category": "market",
+      "lat": 38.7161428,
+      "lng": -9.1667786,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q30589995",
+      "popularity": 0.5,
+      "opening_hours": "Su,We 10:00-00:00;Mo,Tu 10:00-23:00;Th-Sa 10:00-01:00",
+      "website": "https://mercadodecampodeourique.pt/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "international",
+       "wheelchair": "yes",
+       "addr:street": "Rua Coelho da Rocha"
+      }
+     },
+     {
+      "place_id": "osm:way/1101604733",
+      "name": "Museu do Fado",
+      "category": "museum",
+      "lat": 38.7110374,
+      "lng": -9.1277093,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q1954395",
+      "popularity": 0.5,
+      "opening_hours": "Tu-Su 10:00-18:00; Jan 01,May 01,Dec 25 off",
+      "website": "https://www.museudofado.pt/",
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Largo do Chafariz de Dentro",
+       "description": "Com o objectivo de solucionar o problema da falta de água em Lisboa em 1868/1869, edificou-se este reservatório com sistema elevatório que captava as águas de Alfama. Em 1880, o edifício converte-se num simples ponto de apoio da estação principal"
+      }
+     },
+     {
+      "place_id": "osm:node/376811896",
+      "name": "Hard Rock Cafe",
+      "category": "restaurant",
+      "lat": 38.7166133,
+      "lng": -9.141757,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q1092410",
+      "popularity": 0.778,
+      "opening_hours": "Mo-Su 11:30-02:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "american",
+       "wheelchair": "yes",
+       "diet:vegetarian": "yes",
+       "addr:street": "Praça dos Restauradores"
+      }
+     },
+     {
+      "place_id": "osm:node/489736331",
+      "name": "Pastelaria Bénard",
+      "category": "cafe",
+      "lat": 38.7107186,
+      "lng": -9.1418086,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q126903058",
+      "popularity": 0.778,
+      "opening_hours": "Mo-Sa 08:00-23:00",
+      "website": "https://www.benard.pt/",
+      "photo_url": null,
+      "tags": {
+       "wheelchair": "yes",
+       "diet:vegetarian": "yes",
+       "addr:street": "Rua Garrett"
+      }
+     },
+     {
+      "place_id": "osm:node/489736332",
+      "name": "A Brasileira",
+      "category": "cafe",
+      "lat": 38.7106819,
+      "lng": -9.1420119,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q2547006",
+      "popularity": 0.778,
+      "opening_hours": "Mo-Su 08:00-02:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "portuguese;coffee_shop",
+       "wheelchair": "yes",
+       "diet:vegetarian": "yes",
+       "addr:street": "Rua Garrett"
+      }
+     },
+     {
+      "place_id": "osm:node/2295966865",
+      "name": "Encanto",
+      "category": "restaurant",
+      "lat": 38.7099386,
+      "lng": -9.1414711,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.667,
+      "opening_hours": "Tu-Sa 19:00-22:30",
+      "website": "https://www.encantojoseavillez.pt/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "fine_dining",
+       "diet:vegetarian": "yes",
+       "addr:street": "Largo de São Carlos"
+      }
+     },
+     {
+      "place_id": "osm:node/3020942758",
+      "name": "Yangguofu Malatang",
+      "category": "restaurant",
+      "lat": 38.7344877,
+      "lng": -9.1413259,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.667,
+      "opening_hours": "Mo-Su 11:30-22:00",
+      "website": "https://www.yangguofueurope.com/en/store/estef%C3%A2nia.html",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "chinese",
+       "diet:vegetarian": "yes",
+       "addr:street": "Rua de Dona Estefânia"
+      }
+     },
+     {
+      "place_id": "osm:node/4043631632",
+      "name": "Os Tibetanos",
+      "category": "restaurant",
+      "lat": 38.7197174,
+      "lng": -9.1487181,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.667,
+      "opening_hours": "Mo-Fr 12:15-14:45,19:30-22:30; Sa 12:45-15:30,20:00-23:00; Su 12:45-15:30,19:30-22:30; PH 19:30-22:30",
+      "website": "https://ostibetanos.com",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "tibetan",
+       "diet:vegetarian": "only",
+       "diet:vegan": "yes",
+       "addr:street": "Rua do Salitre"
+      }
+     },
+     {
+      "place_id": "osm:node/4413902389",
+      "name": "Shree Ram",
+      "category": "restaurant",
+      "lat": 38.7350954,
+      "lng": -9.1407542,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.667,
+      "opening_hours": "Tu-Su 12:00-15:00, 19:00-23:00",
+      "website": "https://shreeramrestaurant.com/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "indian",
+       "diet:vegetarian": "yes",
+       "diet:vegan": "yes",
+       "addr:street": "Avenida Duque de Ávila"
+      }
+     },
+     {
+      "place_id": "osm:node/4418011889",
+      "name": "Bunny OitoNove",
+      "category": "restaurant",
+      "lat": 38.7121027,
+      "lng": -9.1449095,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.667,
+      "opening_hours": "20:00-02:00; Fr,Sa 20:00-03:00",
+      "website": "https://lisbunny.com",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "portuguese",
+       "diet:vegetarian": "yes",
+       "diet:vegan": "yes",
+       "diet:gluten_free": "yes",
+       "addr:street": "Rua da Atalaia"
+      }
+     },
+     {
+      "place_id": "osm:node/4433136691",
+      "name": "Confeitaria Nacional",
+      "category": "cafe",
+      "lat": 38.7131355,
+      "lng": -9.1380797,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q90315021",
+      "popularity": 0.667,
+      "opening_hours": "Mo-Su 08:00-20:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "wheelchair": "yes",
+       "diet:vegetarian": "yes",
+       "addr:street": "Praça da Figueira"
+      }
+     },
+     {
+      "place_id": "osm:node/4524682909",
+      "name": "Gandhi Palace",
+      "category": "restaurant",
+      "lat": 38.7130117,
+      "lng": -9.1373529,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.667,
+      "opening_hours": "Mo-Su 11:30-16:00, 18:00-00:00",
+      "website": "http://www.restaurantegandhipalace.com/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "indian;italian",
+       "diet:vegetarian": "yes",
+       "diet:vegan": "yes",
+       "addr:street": "Rua dos Douradores"
+      }
+     },
+     {
+      "place_id": "osm:node/4525267090",
+      "name": "Passage to India",
+      "category": "restaurant",
+      "lat": 38.7338128,
+      "lng": -9.143656,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.667,
+      "opening_hours": "Mo-Sa 12:00-15:00, 19:00-23:00",
+      "website": "https://www.passagetoindia.pt/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "indian",
+       "diet:vegetarian": "yes",
+       "addr:street": "Avenida Praia da Vitória"
+      }
+     },
+     {
+      "place_id": "osm:node/4692271430",
+      "name": "Gurkha",
+      "category": "restaurant",
+      "lat": 38.7144662,
+      "lng": -9.1535242,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.667,
+      "opening_hours": "Mo-Su 12:00-15:00,19:00-23:00; PH off",
+      "website": "https://gurkharestaurants.pt",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "indian;nepalese",
+       "wheelchair": "no",
+       "diet:vegetarian": "yes",
+       "diet:vegan": "yes",
+       "addr:street": "Rua de São Bento"
+      }
+     },
+     {
+      "place_id": "osm:node/2067078666",
+      "name": "Restaurante Greenpepper",
+      "category": "restaurant",
+      "lat": 38.7373807,
+      "lng": -9.1634242,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.556,
+      "opening_hours": "Mo-Sa 12:00-15:30,19:30-23:00",
+      "website": "http://www.greenpepper.pt",
+      "photo_url": null,
+      "tags": {
+       "diet:vegetarian": "only",
+       "diet:vegan": "yes",
+       "addr:street": "Avenida José Malhoa"
+      }
+     },
+     {
+      "place_id": "osm:node/2162709728",
+      "name": "Pepe & Oliva",
+      "category": "restaurant",
+      "lat": 38.7377161,
+      "lng": -9.1275202,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.556,
+      "opening_hours": "Mo-Sa 12:00-15:00,19:00-22:30",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "italian",
+       "wheelchair": "yes",
+       "diet:vegetarian": "yes",
+       "addr:street": "Rua Cristóvão Falcão"
+      }
+     },
+     {
+      "place_id": "osm:node/2305795082",
+      "name": "Martinho da Arcada",
+      "category": "cafe",
+      "lat": 38.7086891,
+      "lng": -9.1358477,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q10326949",
+      "popularity": 0.556,
+      "opening_hours": "Mo-Sa 07:00-23:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "regional;local;seafood;portuguese",
+       "addr:street": "Praça do Comércio"
+      }
+     },
+     {
+      "place_id": "osm:node/3020942753",
+      "name": "Zaafran",
+      "category": "restaurant",
+      "lat": 38.7318172,
+      "lng": -9.1411663,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.556,
+      "opening_hours": "Mo-Sa 12:30-15:00,19:30-23:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "indian",
+       "wheelchair": "no",
+       "diet:vegetarian": "yes",
+       "diet:halal": "yes",
+       "addr:street": "Largo Dona Estefânia"
+      }
+     },
+     {
+      "place_id": "osm:node/3101149571",
+      "name": "The Food Temple",
+      "category": "restaurant",
+      "lat": 38.7158624,
+      "lng": -9.1342745,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.556,
+      "opening_hours": "We-Su 19:30-24:00",
+      "website": "https://www.thefoodtemple.com/",
+      "photo_url": null,
+      "tags": {
+       "diet:vegetarian": "only",
+       "diet:vegan": "yes",
+       "addr:street": "Beco do Jasmin"
+      }
+     },
+     {
+      "place_id": "osm:node/3509360289",
+      "name": "Mr. Lu",
+      "category": "restaurant",
+      "lat": 38.7297845,
+      "lng": -9.1355922,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.556,
+      "opening_hours": "Mo 18:30-00:00; Tu-Su 11:30-15:00,18:30-00:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "chinese",
+       "diet:vegetarian": "yes",
+       "addr:street": "Rua António Pedro"
+      }
+     },
+     {
+      "place_id": "osm:node/3544924657",
+      "name": "Nepon",
+      "category": "restaurant",
+      "lat": 38.7332659,
+      "lng": -9.1349675,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.556,
+      "opening_hours": "Mo-Su 11:30-15:30,19:00-23:30",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "indian",
+       "wheelchair": "limited",
+       "diet:vegetarian": "yes"
+      }
+     },
+     {
+      "place_id": "osm:node/3724800715",
+      "name": "Bio Restaurante Vegetariano",
+      "category": "restaurant",
+      "lat": 38.7314252,
+      "lng": -9.1337108,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.556,
+      "opening_hours": "Mo-Sa 12:00-16:00,19:30-23:30",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "regional",
+       "diet:vegetarian": "only",
+       "diet:vegan": "yes",
+       "addr:street": "Rua Francisco Sanches"
+      }
+     },
+     {
+      "place_id": "osm:node/4333679593",
+      "name": "Quesa Café",
+      "category": "restaurant",
+      "lat": 38.7136718,
+      "lng": -9.1303455,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.556,
+      "opening_hours": "Tu-Su 10:00-20:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "portuguese",
+       "wheelchair": "no",
+       "diet:vegetarian": "yes",
+       "addr:street": "Rua do Salvador"
+      }
+     },
+     {
+      "place_id": "osm:node/4388378889",
+      "name": "A Cultura do Hamburguer",
+      "category": "restaurant",
+      "lat": 38.7109919,
+      "lng": -9.1446738,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.556,
+      "opening_hours": "Mo-Fr 12:00-0:00;Sa-Su 12:30-0:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "burger",
+       "diet:vegetarian": "yes",
+       "addr:street": "Rua das Salgadeiras"
+      }
+     },
+     {
+      "place_id": "osm:node/4513797992",
+      "name": "Ink FarmFood Café",
+      "category": "restaurant",
+      "lat": 38.709996,
+      "lng": -9.1469389,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.556,
+      "opening_hours": "Mo-Sa 10:00-20:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "jewish;falafel",
+       "diet:vegetarian": "only",
+       "diet:vegan": "yes",
+       "addr:street": "Rua Marechal Saldanha"
+      }
+     },
+     {
+      "place_id": "osm:node/489793044",
+      "name": "Aqui há Peixe",
+      "category": "restaurant",
+      "lat": 38.7119452,
+      "lng": -9.1417003,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.444,
+      "opening_hours": "Tu-Sa 12:00-22:30",
+      "website": "https://aquihapeixe.pt/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "seafood",
+       "wheelchair": "yes",
+       "addr:street": "Rua da Trindade"
+      }
+     },
+     {
+      "place_id": "osm:node/1599340087",
+      "name": "Clube de Fado",
+      "category": "restaurant",
+      "lat": 38.7096388,
+      "lng": -9.1311988,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q1103277",
+      "popularity": 0.444,
+      "opening_hours": "Mo-Su 20:00-02:00",
+      "website": "https://clube-de-fado.com/",
+      "photo_url": null,
+      "tags": {}
+     },
+     {
+      "place_id": "osm:node/2066948669",
+      "name": "pans & Company",
+      "category": "restaurant",
+      "lat": 38.7331819,
+      "lng": -9.1535206,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.444,
+      "opening_hours": "Mo-Th 10:00-22:00; Fr,Sa 10:00-23:30; Su,PH 10:00-20:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "diet:vegetarian": "yes"
+      }
+     },
+     {
+      "place_id": "osm:node/2503325885",
+      "name": "Museu da Cerveja",
+      "category": "restaurant",
+      "lat": 38.7083819,
+      "lng": -9.1356141,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q48869091",
+      "popularity": 0.444,
+      "opening_hours": "Mo-Su 10:00-00:00",
+      "website": "https://www.museudacerveja.pt/",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "wheelchair": "limited"
+      }
+     },
+     {
+      "place_id": "osm:node/2503432815",
+      "name": "Cervejaria Ramiro",
+      "category": "restaurant",
+      "lat": 38.7201981,
+      "lng": -9.1357063,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.444,
+      "opening_hours": "Tu-Su 12:00-00:30",
+      "website": "https://www.cervejariaramiro.pt/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "seafood",
+       "wheelchair": "limited",
+       "addr:street": "Avenida Almirante Reis"
+      }
+     },
+     {
+      "place_id": "osm:node/2607958508",
+      "name": "Povo",
+      "category": "restaurant",
+      "lat": 38.7072352,
+      "lng": -9.1436519,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.444,
+      "opening_hours": "Tu-Sa 18:00-04:00; Mo 18:00-02:00; Su 18:00-00:00",
+      "website": "https://povolisboa.com/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "regional;local;seafood",
+       "addr:street": "Rua Nova do Carvalho"
+      }
+     },
+     {
+      "place_id": "osm:node/2620368934",
+      "name": "Leitaria A Camponeza",
+      "category": "yes",
+      "lat": 38.7117403,
+      "lng": -9.1385979,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q96906908",
+      "popularity": 0.444,
+      "opening_hours": "Mo-Su 19:00-23:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "regional",
+       "wheelchair": "yes",
+       "addr:street": "Rua dos Sapateiros"
+      }
+     },
+     {
+      "place_id": "osm:node/2949753507",
+      "name": "Merendinha do Arco",
+      "category": "restaurant",
+      "lat": 38.7128327,
+      "lng": -9.1389029,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.444,
+      "opening_hours": "Mo-Fr 12:00-19:30",
+      "website": "https://merendinhadoarco.pt",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "regional;seafood",
+       "addr:street": "Rua dos Sapateiros"
+      }
+     },
+     {
+      "place_id": "osm:node/3101149572",
+      "name": "Everest Montanha",
+      "category": "restaurant",
+      "lat": 38.7152701,
+      "lng": -9.1381667,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.444,
+      "opening_hours": null,
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "nepali",
+       "diet:vegetarian": "yes",
+       "addr:street": "Calçada do Garcia"
+      }
+     },
+     {
+      "place_id": "osm:node/4213522792",
+      "name": "Taberna da Rua das Flores",
+      "category": "restaurant",
+      "lat": 38.7101395,
+      "lng": -9.1435869,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.444,
+      "opening_hours": "Mo-Fr 12:00-23:30; Sa 18:00-23:30",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "diet:vegetarian": "yes",
+       "addr:street": "Rua das Flores"
+      }
+     },
+     {
+      "place_id": "osm:node/4357093289",
+      "name": "Uma Marisqueira",
+      "category": "restaurant",
+      "lat": 38.7120284,
+      "lng": -9.138718,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.444,
+      "opening_hours": "Mo-Su 10:00-22:30",
+      "website": "https://umarella.org",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "portuguese;seafood",
+       "addr:street": "Rua dos Sapateiros"
+      }
+     },
+     {
+      "place_id": "osm:node/4416151018",
+      "name": "Oasis",
+      "category": "restaurant",
+      "lat": 38.736697,
+      "lng": -9.1521923,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.444,
+      "opening_hours": "Mo-Sa 12:00-16:00, 19:00-23:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "wheelchair": "no",
+       "diet:vegetarian": "only",
+       "diet:vegan": "yes",
+       "addr:street": "Rua Marquês de Sá da Bandeira",
+       "description": "Restaurante Vegetariano"
+      }
+     },
+     {
+      "place_id": "osm:node/4426774297",
+      "name": "Quiosque 28",
+      "category": "cafe",
+      "lat": 38.7143495,
+      "lng": -9.1696519,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.444,
+      "opening_hours": "PH,Mo-Su 11:00-21:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "diet:vegetarian": "yes"
+      }
+     },
+     {
+      "place_id": "osm:node/4696453449",
+      "name": "Green Burger",
+      "category": "restaurant",
+      "lat": 38.7180597,
+      "lng": -9.1458067,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.444,
+      "opening_hours": null,
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "burger;international",
+       "diet:vegetarian": "yes",
+       "diet:vegan": "yes"
+      }
+     },
+     {
+      "place_id": "osm:node/1511487957",
+      "name": "Café Império",
+      "category": "cafe",
+      "lat": 38.7363583,
+      "lng": -9.1341318,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.333,
+      "opening_hours": "12:00-16:00,19:00-23:00",
+      "website": "https://cafeimperio.pt",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "steak_house",
+       "wheelchair": "yes",
+       "addr:street": "Avenida Almirante Reis"
+      }
+     },
+     {
+      "place_id": "osm:node/1802158711",
+      "name": "Cervejaria Marisqueira Alto Mar",
+      "category": "restaurant",
+      "lat": 38.7330123,
+      "lng": -9.1347681,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.333,
+      "opening_hours": "Mo-We,Fr-Su 12:00-01:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "seafood",
+       "addr:street": "Rua José Falcão"
+      }
+     },
+     {
+      "place_id": "osm:node/1805470973",
+      "name": "Pão de Canela",
+      "category": "cafe",
+      "lat": 38.7149701,
+      "lng": -9.1519567,
+      "city": "Lisbon, Portugal",
+      "wikidata": null,
+      "popularity": 0.333,
+      "opening_hours": "Mo-Su 08:30-24:00",
+      "website": "https://www.paodecanela.pt/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "regional",
+       "addr:street": "Praça das Flores"
+      }
+     },
+     {
+      "place_id": "osm:node/4398508489",
+      "name": "Livraria Bertrand - Chiado",
+      "category": "place",
+      "lat": 38.7106621,
+      "lng": -9.1411539,
+      "city": "Lisbon, Portugal",
+      "wikidata": "Q1866547",
+      "popularity": 0.5,
+      "opening_hours": "Mo-Sa 09:00-22:00; Su 11:00-20:00",
+      "website": "https://www.bertrand.pt",
+      "photo_url": null,
+      "tags": {
+       "wheelchair": "limited",
+       "addr:street": "Rua Garrett"
+      }
+     }
+    ],
+    "Porto, Portugal": [
+     {
+      "place_id": "osm:node/12514092225",
+      "name": "Lello & Irmao Bookstore",
+      "category": "attraction",
+      "lat": 41.1468317,
+      "lng": -8.6148485,
+      "city": "Porto, Portugal",
+      "wikidata": "Q3408689",
+      "popularity": 0.6,
+      "opening_hours": "Mo-Su 09:30-19:00",
+      "website": "https://www.livrarialello.pt/",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "charge": "12.00 EUR",
+       "wheelchair": "no",
+       "description": "you need a ticket to get in and wait in line starting from 12€ they want you to buy it online but if you ask you can pay at the venue (march 2026)"
+      }
+     },
+     {
+      "place_id": "osm:way/13621449",
+      "name": "Serralves Park",
+      "category": "park",
+      "lat": 41.1572891,
+      "lng": -8.6578004,
+      "city": "Porto, Portugal",
+      "wikidata": "Q10345496",
+      "popularity": 0.6,
+      "opening_hours": "Mo-Fr 10:00-18:00; Sa,Su,PH 10:00-19:00; Apr-Sep: Mo-Fr 10:00-19:00; Apr-Sep: Sa,Su,PH 10:00-20:00",
+      "website": "https://www.serralves.pt/",
+      "photo_url": null,
+      "tags": {}
+     },
+     {
+      "place_id": "osm:way/167487331",
+      "name": "Serralves Villa",
+      "category": "museum",
+      "lat": 41.1596061,
+      "lng": -8.6563384,
+      "city": "Porto, Portugal",
+      "wikidata": "Q2940773",
+      "popularity": 0.6,
+      "opening_hours": "Mo-Fr 10:00-18:00; Sa,Su,PH 10:00-19:00; Apr-Sep: Mo-Fr 10:00-19:00; Apr-Sep: Sa,Su,PH 10:00-20:00",
+      "website": "https://www.serralves.pt/en/foundation/serralves-villa/",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes"
+      }
+     },
+     {
+      "place_id": "osm:way/210461448",
+      "name": "Porto Cathedral",
+      "category": "attraction",
+      "lat": 41.1428015,
+      "lng": -8.6112145,
+      "city": "Porto, Portugal",
+      "wikidata": "Q1441255",
+      "popularity": 0.6,
+      "opening_hours": "Apr-Oct 09:00-18:30; Nov-Mar 09:00-17:30",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "wheelchair": "no"
+      }
+     },
+     {
+      "place_id": "osm:way/210461454",
+      "name": "Casa-Museu Guerra Junqueiro",
+      "category": "museum",
+      "lat": 41.1424467,
+      "lng": -8.6107939,
+      "city": "Porto, Portugal",
+      "wikidata": "Q5047775",
+      "popularity": 0.6,
+      "opening_hours": "Tu-Su 10:00-17:30; PH off",
+      "website": "https://museudoporto.pt/estacao/museu-guerra-junqueiro/",
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Rua de Dom Hugo"
+      }
+     },
+     {
+      "place_id": "osm:way/210571326",
+      "name": "Museu do Vinho do Porto",
+      "category": "museum",
+      "lat": 41.1401097,
+      "lng": -8.6152998,
+      "city": "Porto, Portugal",
+      "wikidata": "Q81792536",
+      "popularity": 0.6,
+      "opening_hours": "Tu-Su 10:00-17:30; PH off",
+      "website": "https://www.cm-porto.pt/cultura/museus-e-arquivos/museu-do-vinho-do-porto",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "charge": "4 EUR",
+       "addr:street": "Rua da Reboleira"
+      }
+     },
+     {
+      "place_id": "osm:way/211337881",
+      "name": "Clérigos Church and Tower",
+      "category": "church",
+      "lat": 41.1457709,
+      "lng": -8.6142504,
+      "city": "Porto, Portugal",
+      "wikidata": "Q54802080",
+      "popularity": 0.6,
+      "opening_hours": "Mo-Su 09:00-19:00; Dec 24 09:00-14:00; Dec 31 09:00-14:00; Dec 25 11:00-19:00; Jan 01 11:00-19:00",
+      "website": "https://www.torredosclerigos.pt/",
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Rua de São Filipe de Nery"
+      }
+     },
+     {
+      "place_id": "osm:way/224769221",
+      "name": "Teatro Municipal Rivoli",
+      "category": "attraction",
+      "lat": 41.1478201,
+      "lng": -8.6099981,
+      "city": "Porto, Portugal",
+      "wikidata": "Q3826131",
+      "popularity": 0.6,
+      "opening_hours": "Tu-Sa 11:00-20:00",
+      "website": "https://www.teatromunicipaldoporto.pt/",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "charge": "7.00 EUR",
+       "wheelchair": "yes",
+       "addr:street": "Praça de Dom João I"
+      }
+     },
+     {
+      "place_id": "osm:way/238893532",
+      "name": "Igreja de Santa Clara",
+      "category": "attraction",
+      "lat": 41.142511,
+      "lng": -8.6091991,
+      "city": "Porto, Portugal",
+      "wikidata": "Q3819477",
+      "popularity": 0.6,
+      "opening_hours": "Mo-Su 09:00-13:00,14:00-18:00; PH off",
+      "website": "https://santaclaraporto.pt/",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "wheelchair": "yes",
+       "addr:street": "Largo Primeiro de Dezembro"
+      }
+     },
+     {
+      "place_id": "osm:way/247168260",
+      "name": "Clérigos Tower",
+      "category": "attraction",
+      "lat": 41.1456568,
+      "lng": -8.6146273,
+      "city": "Porto, Portugal",
+      "wikidata": "Q20986654",
+      "popularity": 0.6,
+      "opening_hours": "Mo-Su 09:00-19:00",
+      "website": "https://www.torredosclerigos.pt/",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "charge": "5 EUR",
+       "wheelchair": "limited"
+      }
+     },
+     {
+      "place_id": "osm:way/261265893",
+      "name": "Museu Nacional Soares dos Reis",
+      "category": "museum",
+      "lat": 41.1483009,
+      "lng": -8.6218451,
+      "city": "Porto, Portugal",
+      "wikidata": "Q1141468",
+      "popularity": 0.6,
+      "opening_hours": "Tu 14:00-18:00; We-Su 10:00-18:00; Jan 1 off; May 1 off; Dec 1 off",
+      "website": "https://museusoaresdosreis.gov.pt/",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "charge": "10.00 EUR",
+       "wheelchair": "limited",
+       "addr:street": "Rua de Dom Manuel II"
+      }
+     },
+     {
+      "place_id": "osm:way/332479849",
+      "name": "Museu do Carro Eléctrico",
+      "category": "museum",
+      "lat": 41.1480196,
+      "lng": -8.6326595,
+      "city": "Porto, Portugal",
+      "wikidata": "Q908989",
+      "popularity": 0.6,
+      "opening_hours": "Tu-Su 10:00-18:00",
+      "website": "https://www.museudocarroelectrico.pt",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "charge": "8.00 EUR",
+       "addr:street": "Alameda Basílio Teles"
+      }
+     },
+     {
+      "place_id": "osm:way/365610859",
+      "name": "Chapel of Souls",
+      "category": "attraction",
+      "lat": 41.1498333,
+      "lng": -8.6055476,
+      "city": "Porto, Portugal",
+      "wikidata": "Q9695712",
+      "popularity": 0.6,
+      "opening_hours": "Tu 03:00-05:15",
+      "website": null,
+      "photo_url": null,
+      "tags": {}
+     },
+     {
+      "place_id": "osm:way/544594862",
+      "name": "Casa Oficina António Carneiro",
+      "category": "museum",
+      "lat": 41.1495024,
+      "lng": -8.5938808,
+      "city": "Porto, Portugal",
+      "wikidata": "Q9698031",
+      "popularity": 0.6,
+      "opening_hours": "Tu-Su 10:00-17:30; PH off",
+      "website": "https://www.cm-porto.pt/cultura/museus-e-arquivos/casa-oficina-antonio-carneiro",
+      "photo_url": null,
+      "tags": {
+       "fee": "no",
+       "addr:street": "Rua de António Carneiro"
+      }
+     },
+     {
+      "place_id": "osm:way/1159533444",
+      "name": "Estação de São Bento",
+      "category": "attraction",
+      "lat": 41.1454801,
+      "lng": -8.6095223,
+      "city": "Porto, Portugal",
+      "wikidata": "Q579250",
+      "popularity": 0.6,
+      "opening_hours": "Mo-Fr 00:00-00:45,04:15-24:00; Sa,Su 00:00-00:45,05:20-24:00",
+      "website": "https://www.cp.pt/passageiros/pt/consultar-horarios/estacoes/porto-sao-bento",
+      "photo_url": null,
+      "tags": {
+       "wheelchair": "yes"
+      }
+     },
+     {
+      "place_id": "osm:relation/2880744",
+      "name": "Episcopal Palace of Oporto",
+      "category": "attraction",
+      "lat": 41.1419933,
+      "lng": -8.6115977,
+      "city": "Porto, Portugal",
+      "wikidata": "Q1107442",
+      "popularity": 0.6,
+      "opening_hours": "Mo-Su 09:00-13:00,14:00-18:00",
+      "website": "http://www.diocese-porto.pt/index.php?option=com_content&view=article&id=3812:visitas-paco-episcopal&catid=76:noticias",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "addr:street": "Terreiro da Sé"
+      }
+     },
+     {
+      "place_id": "osm:relation/2880925",
+      "name": "Museu Municipal Casa do Infante",
+      "category": "museum",
+      "lat": 41.1407155,
+      "lng": -8.6142546,
+      "city": "Porto, Portugal",
+      "wikidata": "Q5047957",
+      "popularity": 0.6,
+      "opening_hours": "Tu-Su 10:00-17:30; PH off",
+      "website": "https://www.cm-porto.pt/cultura/museus-e-arquivos/casa-do-infante",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "charge": "4.00 EUR",
+       "addr:street": "Rua da Alfândega"
+      }
+     },
+     {
+      "place_id": "osm:relation/3012085",
+      "name": "Câmara Municipal do Porto",
+      "category": "attraction",
+      "lat": 41.1500626,
+      "lng": -8.6107052,
+      "city": "Porto, Portugal",
+      "wikidata": "Q10262921",
+      "popularity": 0.6,
+      "opening_hours": "Mo-Sa 09:00-17:00",
+      "website": "https://www.cm-porto.pt/",
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Rua do Clube dos Fenianos"
+      }
+     },
+     {
+      "place_id": "osm:relation/3046626",
+      "name": "Mercado do Bolhão",
+      "category": "attraction",
+      "lat": 41.1493404,
+      "lng": -8.607123,
+      "city": "Porto, Portugal",
+      "wikidata": "Q10328805",
+      "popularity": 0.6,
+      "opening_hours": "Mo-Sa 08:00-20:00",
+      "website": "https://mercadobolhao.pt/",
+      "photo_url": null,
+      "tags": {}
+     },
+     {
+      "place_id": "osm:relation/4673533",
+      "name": "Mosteiro da Serra do Pilar",
+      "category": "attraction",
+      "lat": 41.1383423,
+      "lng": -8.6078137,
+      "city": "Porto, Portugal",
+      "wikidata": "Q10332614",
+      "popularity": 0.6,
+      "opening_hours": "Nov-Mar Tu-Su 10:00-17:30; Apr-Oct Tu-Su 10:00-18:30; PH off",
+      "website": "https://culturanorte.gov.pt/patrimonio/mosteiro-da-serra-do-pilar/",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "charge": "2.00 EUR;4.00 EUR",
+       "addr:street": "Largo de Avis"
+      }
+     },
+     {
+      "place_id": "osm:node/3145554676",
+      "name": "FC Porto Museum",
+      "category": "museum",
+      "lat": 41.1610951,
+      "lng": -8.5823541,
+      "city": "Porto, Portugal",
+      "wikidata": "Q15411526",
+      "popularity": 0.55,
+      "opening_hours": "Mo 14:30-19:00; Tu-Su 10:00-19:00",
+      "website": "https://www.fcporto.pt/pt/museu",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "charge": "17.00 EUR",
+       "addr:street": "Via Futebol Clube do Porto"
+      }
+     },
+     {
+      "place_id": "osm:node/4228667597",
+      "name": "Serralves Museum",
+      "category": "museum",
+      "lat": 41.1591315,
+      "lng": -8.6594063,
+      "city": "Porto, Portugal",
+      "wikidata": "Q1954380",
+      "popularity": 0.55,
+      "opening_hours": "Mo-Fr 10:00-18:00; Sa,Su,PH 10:00-19:00; Apr-Sep: Mo-Fr 10:00-19:00; Apr-Sep: Sa,Su,PH 10:00-20:00",
+      "website": "https://www.serralves.pt/institucional-serralves/visitar-o-museu/",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "wheelchair": "yes",
+       "addr:street": "Rua de Serralves"
+      }
+     },
+     {
+      "place_id": "osm:node/4586091689",
+      "name": "Portuguese Photography Centre",
+      "category": "museum",
+      "lat": 41.1447171,
+      "lng": -8.615892,
+      "city": "Porto, Portugal",
+      "wikidata": "Q18484034",
+      "popularity": 0.55,
+      "opening_hours": "Tu-Fr 10:00-18:00; Sa-Su 15:00-19:00; Jan 01 off; easter off; May 01 off; Dec 25 off; PH 15:00-19:00",
+      "website": "https://cpf.pt/",
+      "photo_url": null,
+      "tags": {
+       "fee": "no",
+       "addr:street": "Largo Amor de Perdição"
+      }
+     },
+     {
+      "place_id": "osm:way/35540964",
+      "name": "Parque do Covelo",
+      "category": "park",
+      "lat": 41.1673801,
+      "lng": -8.6046254,
+      "city": "Porto, Portugal",
+      "wikidata": "Q10356386",
+      "popularity": 0.55,
+      "opening_hours": "07:00-20:00",
+      "website": "https://ambiente.cm-porto.pt/parques-e-jardins/parque-do-covelo",
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Rua do Bolama"
+      }
+     },
+     {
+      "place_id": "osm:way/128248156",
+      "name": "Mercado do Bom Sucesso",
+      "category": "market",
+      "lat": 41.1558175,
+      "lng": -8.6290544,
+      "city": "Porto, Portugal",
+      "wikidata": "Q10328807",
+      "popularity": 0.55,
+      "opening_hours": "Mo-Th,Su,PH 08:00-23:00; Fr-Sa 08:00-24:00",
+      "website": "https://www.mercadobomsucesso.pt/",
+      "photo_url": null,
+      "tags": {
+       "wheelchair": "limited",
+       "addr:street": "Praça do Bom Sucesso"
+      }
+     },
+     {
+      "place_id": "osm:way/211737428",
+      "name": "Capela dos Alfaiates",
+      "category": "attraction",
+      "lat": 41.1432363,
+      "lng": -8.6074382,
+      "city": "Porto, Portugal",
+      "wikidata": "Q3818151",
+      "popularity": 0.55,
+      "opening_hours": "Mo-Sa 14:00-17:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "wheelchair": "no"
+      }
+     },
+     {
+      "place_id": "osm:way/215304932",
+      "name": "Jardim de João Chagas",
+      "category": "park",
+      "lat": 41.1456589,
+      "lng": -8.6165405,
+      "city": "Porto, Portugal",
+      "wikidata": "Q64934670",
+      "popularity": 0.55,
+      "opening_hours": "24/7",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "fee": "no"
+      }
+     },
+     {
+      "place_id": "osm:way/216272583",
+      "name": "Museu dos Transportes e Comunicações",
+      "category": "museum",
+      "lat": 41.1426204,
+      "lng": -8.6210087,
+      "city": "Porto, Portugal",
+      "wikidata": "Q10333960",
+      "popularity": 0.55,
+      "opening_hours": "Tu-Fr 10:00-13:00, 14:00-18:00; Sa-Su 15:00-19:00",
+      "website": "https://www.amtc.pt/",
+      "photo_url": null,
+      "tags": {
+       "wheelchair": "yes"
+      }
+     },
+     {
+      "place_id": "osm:way/244599647",
+      "name": "Jardins do Palácio de Cristal",
+      "category": "attraction",
+      "lat": 41.147028,
+      "lng": -8.6265079,
+      "city": "Porto, Portugal",
+      "wikidata": "Q10306385",
+      "popularity": 0.55,
+      "opening_hours": "Oct-Mar: Mo-Su 08:00-19:00; Apr-Sep: Mo-Su 08:00-21:00",
+      "website": "https://ambiente.cm-porto.pt/parques-e-jardins/jardins-do-palacio-de-cristal",
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Rua de Dom Manuel II"
+      }
+     },
+     {
+      "place_id": "osm:way/266663736",
+      "name": "Misericórdia do Porto Museum",
+      "category": "museum",
+      "lat": 41.1437153,
+      "lng": -8.6146723,
+      "city": "Porto, Portugal",
+      "wikidata": "Q25419284",
+      "popularity": 0.55,
+      "opening_hours": "Mo-Su 10:00-17:30; Apr 01-Sep 30 10:00-17:30; Jan 01 off; Dec 24-25 off",
+      "website": "https://www.mmipo.pt/",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "charge": "14.00 EUR",
+       "addr:street": "Rua das Flores"
+      }
+     },
+     {
+      "place_id": "osm:way/474858417",
+      "name": "Parque das Águas",
+      "category": "park",
+      "lat": 41.1436394,
+      "lng": -8.5908299,
+      "city": "Porto, Portugal",
+      "wikidata": "Q10345494",
+      "popularity": 0.55,
+      "opening_hours": "Mo-Fr 10:00-19:00",
+      "website": "https://portowatercity.aguasdoporto.pt/pt/parque-das-aguas/",
+      "photo_url": null,
+      "tags": {
+       "fee": "no"
+      }
+     },
+     {
+      "place_id": "osm:way/546354460",
+      "name": "Junta de Freguesia do Bonfim",
+      "category": "castle",
+      "lat": 41.1479631,
+      "lng": -8.5983203,
+      "city": "Porto, Portugal",
+      "wikidata": "Q18481414",
+      "popularity": 0.55,
+      "opening_hours": "Mo-Fr 09:00-12:30,13:30-17:00",
+      "website": "https://jfbonfim.pt/",
+      "photo_url": null,
+      "tags": {
+       "wheelchair": "yes",
+       "addr:street": "Campo 24 de Agosto"
+      }
+     },
+     {
+      "place_id": "osm:relation/20418883",
+      "name": "Quinta de Bonjóia",
+      "category": "park",
+      "lat": 41.1521778,
+      "lng": -8.5778129,
+      "city": "Porto, Portugal",
+      "wikidata": "Q10356317",
+      "popularity": 0.55,
+      "opening_hours": "Mo-Su 07:00-19:00",
+      "website": "https://ambiente.cm-porto.pt/parques-e-jardins/quinta-de-bonjoia",
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Rua de Bonjóia"
+      }
+     },
+     {
+      "place_id": "osm:relation/5424595",
+      "name": "Palácio da Bolsa",
+      "category": "attraction",
+      "lat": 41.1413204,
+      "lng": -8.6158563,
+      "city": "Porto, Portugal",
+      "wikidata": "Q1371109",
+      "popularity": 0.55,
+      "opening_hours": null,
+      "website": "https://cciporto.com",
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Rua da Alegria"
+      }
+     },
+     {
+      "place_id": "osm:way/167487345",
+      "name": "Casa da Câmara",
+      "category": "museum",
+      "lat": 41.1430359,
+      "lng": -8.6116367,
+      "city": "Porto, Portugal",
+      "wikidata": "Q4774734",
+      "popularity": 0.55,
+      "opening_hours": null,
+      "website": "https://museudoporto.pt/estacao/antiga-casa-da-camara/",
+      "photo_url": null,
+      "tags": {}
+     },
+     {
+      "place_id": "osm:way/210757796",
+      "name": "Teatro Nacional São João",
+      "category": "attraction",
+      "lat": 41.1445597,
+      "lng": -8.6075371,
+      "city": "Porto, Portugal",
+      "wikidata": "Q1109226",
+      "popularity": 0.55,
+      "opening_hours": null,
+      "website": "https://www.tnsj.pt",
+      "photo_url": null,
+      "tags": {
+       "wheelchair": "no",
+       "addr:street": "Praça da Batalha"
+      }
+     },
+     {
+      "place_id": "osm:way/449722702",
+      "name": "Museu Militar do Porto",
+      "category": "museum",
+      "lat": 41.1456094,
+      "lng": -8.5949764,
+      "city": "Porto, Portugal",
+      "wikidata": "Q6940603",
+      "popularity": 0.55,
+      "opening_hours": null,
+      "website": "https://www.exercito.pt/pt/quem-somos/organizacao/ceme/vceme/dhcm/porto",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "addr:street": "Rua do Heroísmo"
+      }
+     },
+     {
+      "place_id": "osm:node/1652873556",
+      "name": "Museu Aurélia e Sofia de Souza",
+      "category": "museum",
+      "lat": 41.1594273,
+      "lng": -8.6255051,
+      "city": "Porto, Portugal",
+      "wikidata": "Q9698020",
+      "popularity": 0.5,
+      "opening_hours": "Tu-Su 10:00-17:30; PH off",
+      "website": "https://museudoporto.pt/estacao/casa-marta-ortigao-sampaio/",
+      "photo_url": null,
+      "tags": {
+       "fee": "no",
+       "addr:street": "Rua de Nossa Senhora de Fátima"
+      }
+     },
+     {
+      "place_id": "osm:node/2892472764",
+      "name": "Museu Municipal de Numismática",
+      "category": "museum",
+      "lat": 41.1489245,
+      "lng": -8.6153433,
+      "city": "Porto, Portugal",
+      "wikidata": "Q10287828",
+      "popularity": 0.5,
+      "opening_hours": "Tu-Su 10:00-17:30; PH off",
+      "website": "https://www.cm-porto.pt/cultura/museus-e-arquivos/gabinete-de-numismatica_3",
+      "photo_url": null,
+      "tags": {
+       "fee": "no",
+       "addr:street": "Praça de Carlos Alberto"
+      }
+     },
+     {
+      "place_id": "osm:node/8636621244",
+      "name": "Galeria da Biodiversidade",
+      "category": "museum",
+      "lat": 41.153623,
+      "lng": -8.642456,
+      "city": "Porto, Portugal",
+      "wikidata": "Q65163847",
+      "popularity": 0.5,
+      "opening_hours": "Tu-Su 10:00-13:00,14:00-18:00",
+      "website": "https://mhnc.up.pt/galeria-da-biodiversidade/",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "charge": "5 EUR",
+       "addr:street": "Rua do Campo Alegre"
+      }
+     },
+     {
+      "place_id": "osm:way/98836111",
+      "name": "Jardim do Morro",
+      "category": "park",
+      "lat": 41.1371447,
+      "lng": -8.6092341,
+      "city": "Porto, Portugal",
+      "wikidata": "Q10306339",
+      "popularity": 0.5,
+      "opening_hours": "24/7",
+      "website": "https://www.cm-gaia.pt/pt/cidade/ambiente/parques-de-gaia/jardim-do-morro/",
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Avenida da República"
+      }
+     },
+     {
+      "place_id": "osm:way/107436948",
+      "name": "Teleférico de Gaia",
+      "category": "attraction",
+      "lat": 41.1376157,
+      "lng": -8.6129114,
+      "city": "Porto, Portugal",
+      "wikidata": "Q10379193",
+      "popularity": 0.5,
+      "opening_hours": "Apr 26-Sep 24 10:00-20:00; Mar 24-Apr 25 10:00-19:00; Sep 25-Oct 24 10:00-19:00; Oct 25-Mar 23 10:00-18:00; Dec 25 off",
+      "website": "https://gaiacablecar.com/",
+      "photo_url": null,
+      "tags": {
+       "fee": "yes",
+       "charge": "7.00 EUR"
+      }
+     },
+     {
+      "place_id": "osm:way/198516046",
+      "name": "Casa-Museu Teixeira Lopes",
+      "category": "museum",
+      "lat": 41.1287574,
+      "lng": -8.6117433,
+      "city": "Porto, Portugal",
+      "wikidata": "Q9698022",
+      "popularity": 0.5,
+      "opening_hours": "Tu-Sa 09:00-12:30,14:00-17:30; Jan 01, May 01, Jun 24, Dec off",
+      "website": "https://www.cm-gaia.pt/pt/cidade/cultura/equipamentos-municipais/casa-museu-teixeira-lopes-galerias-diogo-de-macedo/",
+      "photo_url": null,
+      "tags": {
+       "fee": "no",
+       "addr:street": "Rua Teixeira Lopes"
+      }
+     },
+     {
+      "place_id": "osm:way/210540439",
+      "name": "Capela de Nossa Senhora das Verdades",
+      "category": "landmark",
+      "lat": 41.1416617,
+      "lng": -8.6113597,
+      "city": "Porto, Portugal",
+      "wikidata": "Q17125271",
+      "popularity": 0.5,
+      "opening_hours": "Tu-Su 10:00-17:30",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "wheelchair": "yes"
+      }
+     },
+     {
+      "place_id": "osm:way/255778741",
+      "name": "Museu do Romântico",
+      "category": "museum",
+      "lat": 41.1476216,
+      "lng": -8.6284451,
+      "city": "Porto, Portugal",
+      "wikidata": "Q10333620",
+      "popularity": 0.5,
+      "opening_hours": "Tu-Sa 10:00-17:30; PH off",
+      "website": "https://museudoporto.pt/estacao/museu-romantico/",
+      "photo_url": null,
+      "tags": {
+       "addr:street": "Rua de Entre-Quintas"
+      }
+     },
+     {
+      "place_id": "osm:node/7880640688",
+      "name": "Antiqvvm",
+      "category": "restaurant",
+      "lat": 41.1474654,
+      "lng": -8.6285272,
+      "city": "Porto, Portugal",
+      "wikidata": "Q88801996",
+      "popularity": 0.778,
+      "opening_hours": null,
+      "website": "https://www.antiqvvm.pt/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "regional",
+       "diet:vegetarian": "yes",
+       "addr:street": "Rua de Entre Quintas"
+      }
+     },
+     {
+      "place_id": "osm:node/2207669776",
+      "name": "Em Canto",
+      "category": "restaurant",
+      "lat": 41.1445673,
+      "lng": -8.6120774,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.667,
+      "opening_hours": "Tu-Sa 12:00-22:30; Su 12:00-15:30",
+      "website": "https://em-canto.pt/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "mediterranean",
+       "diet:vegetarian": "yes",
+       "addr:street": "Rua de Afonso Martins Alho"
+      }
+     },
+     {
+      "place_id": "osm:node/3695905667",
+      "name": "Cult of Pita",
+      "category": "restaurant",
+      "lat": 41.1499677,
+      "lng": -8.6062058,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.667,
+      "opening_hours": "Mo-Su 11:00-23:00",
+      "website": "https://www.cultofpita.com/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "middle_eastern",
+       "diet:vegetarian": "yes",
+       "diet:vegan": "yes",
+       "addr:street": "Rua de Fernandes Tomás"
+      }
+     },
+     {
+      "place_id": "osm:node/5832101685",
+      "name": "Al Forno da Baixa",
+      "category": "restaurant",
+      "lat": 41.1476472,
+      "lng": -8.6120864,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.667,
+      "opening_hours": "12:00-23:00",
+      "website": "https://www.facebook.com/francesinhasalfornodabaixa",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "regional",
+       "wheelchair": "limited",
+       "diet:vegetarian": "yes",
+       "diet:vegan": "yes",
+       "addr:street": "Rua do Almada",
+       "description": "Restaurant serving traditional sandwiches in sauce and pizza with vegan and vegetarian offerings."
+      }
+     },
+     {
+      "place_id": "osm:node/6264717186",
+      "name": "Boa Bao",
+      "category": "restaurant",
+      "lat": 41.1492727,
+      "lng": -8.6130577,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.667,
+      "opening_hours": "Mo-Fr 18:30-22:30; Sa-Su 12:30-15:00, 18:30-22:30",
+      "website": "https://en.boabao.pt/porto",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "asian",
+       "wheelchair": "limited",
+       "diet:vegetarian": "yes",
+       "addr:street": "Rua da Picaria"
+      }
+     },
+     {
+      "place_id": "osm:node/7192148562",
+      "name": "ViêtView",
+      "category": "restaurant",
+      "lat": 41.1538189,
+      "lng": -8.6184972,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.667,
+      "opening_hours": "Mo,We-Th,Su 12:00-15:30,19:00-23:00; Tu 19:00-23:00; Fr-Sa 12:00-15:30,19:00-23:30",
+      "website": "https://vietview.pt",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "vietnamese",
+       "wheelchair": "no",
+       "diet:vegetarian": "yes",
+       "diet:vegan": "yes",
+       "addr:street": "Rua de Cedofeita"
+      }
+     },
+     {
+      "place_id": "osm:node/4606989599",
+      "name": "Essência - Restaurante Vegetariano",
+      "category": "restaurant",
+      "lat": 41.1655252,
+      "lng": -8.6293883,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.556,
+      "opening_hours": "Mo-Sa 12:30-15:00, 20:00-22:30",
+      "website": "http://www.essenciarestaurantevegetariano.com/",
+      "photo_url": null,
+      "tags": {
+       "diet:vegetarian": "yes",
+       "diet:vegan": "yes",
+       "addr:street": "Rua Pedro Hispano"
+      }
+     },
+     {
+      "place_id": "osm:node/4860839959",
+      "name": "Garden Porto",
+      "category": "restaurant",
+      "lat": 41.1506223,
+      "lng": -8.61004,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.556,
+      "opening_hours": "09:00-19:00",
+      "website": "https://gardenporto.eatbu.com/",
+      "photo_url": null,
+      "tags": {
+       "wheelchair": "yes",
+       "diet:vegetarian": "yes",
+       "diet:vegan": "yes",
+       "diet:halal": "yes",
+       "diet:kosher": "yes",
+       "addr:street": "Rua de Fernandes Tomás"
+      }
+     },
+     {
+      "place_id": "osm:node/5707312521",
+      "name": "Folias de Baco",
+      "category": "restaurant",
+      "lat": 41.1452583,
+      "lng": -8.6136715,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.556,
+      "opening_hours": "Mo,Th-Su 18:00-24:00; Tu-We off",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "regional",
+       "wheelchair": "limited",
+       "diet:vegetarian": "yes",
+       "diet:vegan": "yes",
+       "addr:street": "Rua dos Caldeireiros"
+      }
+     },
+     {
+      "place_id": "osm:node/6015275785",
+      "name": "Yadoya - Restaurante Japonês",
+      "category": "restaurant",
+      "lat": 41.1339618,
+      "lng": -8.6077856,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.556,
+      "opening_hours": "Tu-Su 11:30-15:00,18:30-23:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "sushi",
+       "wheelchair": "limited",
+       "diet:vegetarian": "yes",
+       "diet:kosher": "yes",
+       "addr:street": "Avenida da República"
+      }
+     },
+     {
+      "place_id": "osm:node/6142335228",
+      "name": "Tasquinha do Caco",
+      "category": "restaurant",
+      "lat": 41.1464627,
+      "lng": -8.6021514,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.556,
+      "opening_hours": "Mo-Th 12:00-15:00, 19:30-22:00; Fr, Sa 12:00-15:00, 19:30-23:30; Su 19:00-22:30; PH 12:30-15:30,19:30-22:30",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "burger;sandwich",
+       "wheelchair": "limited",
+       "diet:vegetarian": "yes"
+      }
+     },
+     {
+      "place_id": "osm:node/6214921285",
+      "name": "Morada Brunch",
+      "category": "restaurant",
+      "lat": 41.1430637,
+      "lng": -8.6173866,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.556,
+      "opening_hours": "Th-Tu 08:00-15:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "breakfast;brunch",
+       "diet:vegetarian": "yes",
+       "diet:vegan": "yes",
+       "addr:street": "Rua das Taipas",
+       "description": "O Morada Brunch é um local para relaxar, ouvindo música e comida saudável, só, acompanhado ou família."
+      }
+     },
+     {
+      "place_id": "osm:node/6703292985",
+      "name": "BAO'S",
+      "category": "restaurant",
+      "lat": 41.1515974,
+      "lng": -8.6177684,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.556,
+      "opening_hours": "Su-Th 12:00-23:00; Fr-Sa 12:00-24:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "burger",
+       "diet:vegetarian": "yes",
+       "diet:vegan": "yes",
+       "addr:street": "Rua de Cedofeita"
+      }
+     },
+     {
+      "place_id": "osm:node/7123321885",
+      "name": "French Fries Factory",
+      "category": "restaurant",
+      "lat": 41.1487916,
+      "lng": -8.6093656,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.556,
+      "opening_hours": "Tu-Sa 12:00-23:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "german;french_fries;currywurst;sausage",
+       "wheelchair": "no",
+       "diet:vegetarian": "yes",
+       "diet:vegan": "yes",
+       "diet:gluten_free": "yes",
+       "addr:street": "Rua do Bonjardim"
+      }
+     },
+     {
+      "place_id": "osm:node/7824413908",
+      "name": "Root & Vine",
+      "category": "restaurant",
+      "lat": 41.1349422,
+      "lng": -8.6137907,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.556,
+      "opening_hours": "Mo-Su 12:00-23:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "international",
+       "diet:vegetarian": "yes",
+       "diet:vegan": "yes"
+      }
+     },
+     {
+      "place_id": "osm:node/2892484612",
+      "name": "Nicolau",
+      "category": "restaurant",
+      "lat": 41.1500073,
+      "lng": -8.6146668,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.444,
+      "opening_hours": "Mo-Sa 09:00-22:30",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "diet:vegetarian": "yes",
+       "diet:vegan": "yes",
+       "addr:street": "Rua da Conceição"
+      }
+     },
+     {
+      "place_id": "osm:node/2893297377",
+      "name": "Metro Brunch",
+      "category": "restaurant",
+      "lat": 41.1504361,
+      "lng": -8.6111363,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.444,
+      "opening_hours": "Mo-Fr 08:00-19:00; Sa 08:00-17:00",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "diet:vegetarian": "yes"
+      }
+     },
+     {
+      "place_id": "osm:node/3765172457",
+      "name": "Tram",
+      "category": "restaurant",
+      "lat": 41.140717,
+      "lng": -8.6166635,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.444,
+      "opening_hours": null,
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "italian",
+       "wheelchair": "limited",
+       "diet:vegetarian": "yes",
+       "diet:vegan": "no"
+      }
+     },
+     {
+      "place_id": "osm:node/4924700021",
+      "name": "Tempero d'Maria",
+      "category": "restaurant",
+      "lat": 41.1379192,
+      "lng": -8.6118449,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.444,
+      "opening_hours": null,
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "cuisine": "portuguese",
+       "diet:vegetarian": "yes"
+      }
+     },
+     {
+      "place_id": "osm:node/4935683322",
+      "name": "Porta 4",
+      "category": "restaurant",
+      "lat": 41.143568,
+      "lng": -8.6180407,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.444,
+      "opening_hours": "PH,Mo-Su 19:30-23:30",
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "diet:vegetarian": "yes"
+      }
+     },
+     {
+      "place_id": "osm:node/1278190164",
+      "name": "Starbucks",
+      "category": "cafe",
+      "lat": 41.1457831,
+      "lng": -8.6135043,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.333,
+      "opening_hours": "Mo-Fr 07:30-21:00; Sa 07:30-21:30; Su,PH 07:30-20:30",
+      "website": "https://www.starbucks.pt/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "coffee_shop",
+       "addr:street": "Rua dos Clérigos"
+      }
+     },
+     {
+      "place_id": "osm:node/1664450400",
+      "name": "Kyuden Sushi",
+      "category": "restaurant",
+      "lat": 41.1574149,
+      "lng": -8.6450731,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.333,
+      "opening_hours": "Mo-Su 12:00-15:00, 19:00-23:00",
+      "website": "https://kyudensushi.pt/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "sushi",
+       "wheelchair": "yes",
+       "addr:street": "Rua de António Bessa Leite"
+      }
+     },
+     {
+      "place_id": "osm:node/2083921183",
+      "name": "Offline",
+      "category": "restaurant",
+      "lat": 41.1260492,
+      "lng": -8.6075335,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.333,
+      "opening_hours": null,
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "wheelchair": "no",
+       "diet:vegetarian": "yes",
+       "diet:vegan": "no"
+      }
+     },
+     {
+      "place_id": "osm:node/2209115564",
+      "name": "Restaurante Astória",
+      "category": "restaurant",
+      "lat": 41.1459404,
+      "lng": -8.6111604,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.333,
+      "opening_hours": "Mo-Su 12:30-15:30,19:30-22:30",
+      "website": "https://astoriarestaurante.com",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "portuguese",
+       "wheelchair": "yes",
+       "addr:street": "Praça da Liberdade"
+      }
+     },
+     {
+      "place_id": "osm:node/2232562423",
+      "name": "Café Santiago F",
+      "category": "cafe",
+      "lat": 41.146555,
+      "lng": -8.6052745,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.333,
+      "opening_hours": "Mo-Sa 12:00-22:50",
+      "website": "https://cafesantiago.pt/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "local;portuguese;sandwich;steak_house",
+       "addr:street": "Rua de Passos Manuel"
+      }
+     },
+     {
+      "place_id": "osm:node/2246117828",
+      "name": "O Diplomata",
+      "category": "cafe",
+      "lat": 41.1481511,
+      "lng": -8.6143338,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.333,
+      "opening_hours": "We-Su 09:00-16:00",
+      "website": "https://www.facebook.com/odiplomatabar/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "american;diner;pancake",
+       "addr:street": "Rua de José Falcão"
+      }
+     },
+     {
+      "place_id": "osm:node/2247269138",
+      "name": "Café Piolho",
+      "category": "cafe",
+      "lat": 41.146842,
+      "lng": -8.6165424,
+      "city": "Porto, Portugal",
+      "wikidata": "Q19703159",
+      "popularity": 0.333,
+      "opening_hours": null,
+      "website": "http://www.cafepiolho.com",
+      "photo_url": null,
+      "tags": {
+       "wheelchair": "limited",
+       "addr:street": "Praça Parada Leitão"
+      }
+     },
+     {
+      "place_id": "osm:node/2258298747",
+      "name": "Alfândega",
+      "category": "restaurant",
+      "lat": 41.1441785,
+      "lng": -8.6222694,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.333,
+      "opening_hours": null,
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "diet:vegetarian": "yes"
+      }
+     },
+     {
+      "place_id": "osm:node/2730484782",
+      "name": "Migalhas",
+      "category": "restaurant",
+      "lat": 41.1503816,
+      "lng": -8.6113616,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.333,
+      "opening_hours": null,
+      "website": null,
+      "photo_url": null,
+      "tags": {
+       "diet:vegetarian": "yes"
+      }
+     },
+     {
+      "place_id": "osm:node/2925394654",
+      "name": "Lado B",
+      "category": "cafe",
+      "lat": 41.1465801,
+      "lng": -8.605383,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.333,
+      "opening_hours": "Mo-Th 11:00-23:30; Fr-Sa 11:00-01:45",
+      "website": "https://www.ladobcafe.pt/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "regional;portuguese;local",
+       "wheelchair": "limited",
+       "addr:street": "Rua de Passos Manuel"
+      }
+     },
+     {
+      "place_id": "osm:node/3223953612",
+      "name": "Bugo Art Burgers",
+      "category": "restaurant",
+      "lat": 41.1492774,
+      "lng": -8.6240241,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.333,
+      "opening_hours": "Mo-Tu 12:00-15:00,19:30-23:30;Fr 12:00-15:00,19:30-24:00;Sa 12:00-16:00,19:30-24:00",
+      "website": "https://bugo.com.pt/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "burger",
+       "addr:street": "Rua de Miguel Bombarda"
+      }
+     },
+     {
+      "place_id": "osm:node/3223968740",
+      "name": "Cervejaria Diu",
+      "category": "restaurant",
+      "lat": 41.1565094,
+      "lng": -8.6211287,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.333,
+      "opening_hours": "Mo-Sa 12:00-02:00",
+      "website": "https://www.facebook.com/diuboavista",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "regional;francesinha",
+       "addr:street": "Rua da Boavista"
+      }
+     },
+     {
+      "place_id": "osm:node/3411872393",
+      "name": "Tapabento",
+      "category": "restaurant",
+      "lat": 41.1459471,
+      "lng": -8.6100446,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.333,
+      "opening_hours": "Mo-Su 12:00-24:00; Fr,Sa 00:00-02:00,12:00-24:00",
+      "website": "www.tapabento.com",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "mediterranean;portuguese;tapas",
+       "addr:street": "Rua da Madeira"
+      }
+     },
+     {
+      "place_id": "osm:node/3622670566",
+      "name": "Cervejaria Brasão Aliados",
+      "category": "restaurant",
+      "lat": 41.1491669,
+      "lng": -8.6117779,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.333,
+      "opening_hours": "Mo-We 12:00-14:30, 19:00-24:00; Th-Sa 12:00-14:30, 19:00-02:00; Su 12:00-14:30, 19:00-24:00",
+      "website": "https://www.brasao.pt/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "portuguese;regional",
+       "addr:street": "Rua de Ramalho Ortigão"
+      }
+     },
+     {
+      "place_id": "osm:node/3765179369",
+      "name": "Bufete Fase",
+      "category": "restaurant",
+      "lat": 41.1563911,
+      "lng": -8.6047518,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.333,
+      "opening_hours": "Mo-Fr 12:00-16:00",
+      "website": "https://bufetefase.eatbu.com/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "regional",
+       "diet:vegetarian": "no",
+       "diet:vegan": "no",
+       "addr:street": "Rua de Santa Catarina"
+      }
+     },
+     {
+      "place_id": "osm:node/4146975489",
+      "name": "Starbucks",
+      "category": "cafe",
+      "lat": 41.1260271,
+      "lng": -8.60443,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.333,
+      "opening_hours": "Mo-Th 10:00-22:00; Fr,Sa 10:00-23:30; Su 10:00-20:00",
+      "website": "https://www.starbucks.pt/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "coffee_shop"
+      }
+     },
+     {
+      "place_id": "osm:node/4273681794",
+      "name": "Reitoria",
+      "category": "restaurant",
+      "lat": 41.1476042,
+      "lng": -8.6153774,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.333,
+      "opening_hours": "12:00-24:00",
+      "website": "https://www.reitoria.pt/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "regional;steakhouse;wine_bar",
+       "addr:street": "Rua Sá de Noronha"
+      }
+     },
+     {
+      "place_id": "osm:node/4470178155",
+      "name": "Nova Era",
+      "category": "restaurant",
+      "lat": 41.1469808,
+      "lng": -8.5964343,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.333,
+      "opening_hours": "09:00-00:00",
+      "website": "http://www.novaerarestaurante.com/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "regional",
+       "wheelchair": "no",
+       "addr:street": "Rua de Ferreira Cardoso"
+      }
+     },
+     {
+      "place_id": "osm:node/4555847197",
+      "name": "Taberninha do Manel",
+      "category": "restaurant",
+      "lat": 41.1379789,
+      "lng": -8.6114964,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.333,
+      "opening_hours": "quarta-domingo 12:00 - 23:00",
+      "website": "facebook \" Taberninha do Manel\"",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "portuguese;regional",
+       "addr:street": "Avenida de Diogo Leite"
+      }
+     },
+     {
+      "place_id": "osm:node/4560809090",
+      "name": "Hard Rock Cafe",
+      "category": "restaurant",
+      "lat": 41.1472219,
+      "lng": -8.6120684,
+      "city": "Porto, Portugal",
+      "wikidata": null,
+      "popularity": 0.333,
+      "opening_hours": "Mo-Su 12:00-23:30",
+      "website": "https://cafe.hardrock.com/porto/",
+      "photo_url": null,
+      "tags": {
+       "cuisine": "american",
+       "addr:street": "Rua do Almada"
+      }
+     }
+    ]
+   },
+   "must_visit": {
+    "Livraria Lello": "osm:node/4398508489"
+   }
+  }
+ },
+ "summary": "Two cities by rail: Lisbon's museums and pastries, then Porto's bookshops, port cellars and tower views"
+}

@@ -7,6 +7,7 @@ Multi-agent travel planner you chat with: on the web, or by adding it to a **Tel
 - **Rooms:** create a web room, share the code, plan together live.
 - **3D scrapbook:** trip photos pinned on a 3D OpenStreetMap map, with landmarks like the Taj Mahal as real 3D models.
 - **PDF export** of any itinerary, trip doc or scrapbook.
+- **Ready-made trips:** a feed of hour-by-hour plans for popular trips. Use one as it is, or copy it onto your dates and change anything.
 
 **Stack:** Next.js · FastAPI · LangGraph · Groq (open-weight `gpt-oss` models) · Postgres · Redis · Duffel · LiteAPI · MapLibre + OpenStreetMap (3D)
 
@@ -36,6 +37,10 @@ Chat apps: fill the Telegram / Discord / BlueBubbles settings in `.env`. On Disc
 commands ("@Wayfare /status"); native slash commands aren't registered yet. Discord also needs the relay:
 `cd services/discord_gateway && uv run python gateway.py`.
 
+Ready-made trips: `uv run python -m api.feed generate` (in `services/api`, needs `GROQ_API_KEY`) plans every trip
+in `api/feed/popular.yaml` and writes `api/feed/data/*.json`; commit them to publish. `python -m api.feed publish
+TRIP_ID SLUG` turns an existing trip into a template.
+
 Planner only, from the terminal: `cd services/agents && uv run python -m agents.cli "4 days in Lisbon, mid budget"`.
 
 Checks: `uv run pytest` in `services/agents` and `services/api` (offline, no keys) · `pnpm lint && pnpm build` in
@@ -48,6 +53,7 @@ Checks: `uv run pytest` in `services/agents` and `services/api` (offline, no key
 - [x] **M3 Groups**: web rooms (join by code, live chat, presence, typing, shared notes), group aggregator with hard-constraint merge and parallel variant planning (LangGraph `Send`), voting (majority wins, organiser can pick), Telegram / Discord / iMessage adapters with polls, progress edits and `/export` PDFs
 - [x] **M4 3D scrapbook**: photo uploads (web and chat apps), EXIF location/time, EXIF-free copies, auto-matching to the stop each photo was taken at, a 3D OpenStreetMap map with terrain and openly licensed landmark models (3dmr.eu), gallery popups, manual pinning, trip replay, scrapbook PDF
 - [x] **M5 Hardening + deploy**: Alembic migrations (run on startup, locked), Redis rate limits on every costly route, friendly LLM-quota errors, Langfuse tracing, a single 512 MB container (API + in-process worker + Discord relay), Render Blueprint, weekly live evals and an image build in CI
+- [x] **M6 Ready-made trips feed**: templates as content in git (synced on startup), public cached feed with search and tags, a detail page with the full plan, "use this plan" (solo or room) that copies it onto your dates (weekday-aligned, re-checked), a generator that plans popular trips with the real agents
 
 ## Runs on free services only
 
