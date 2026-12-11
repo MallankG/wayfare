@@ -16,6 +16,7 @@ Multi-agent travel planner you chat with: on the web, or by adding it to a **Tel
 - [Deployment guide (free tier)](docs/DEPLOYMENT.md)
 - [Write-up: running in 512 MB, the memory management system](docs/BLOG.md)
 - [Interview questions & answers](docs/INTERVIEW_QUESTIONS.md)
+- [API reference for the frontend](docs/API.md) · [OpenAPI schema](docs/openapi.json)
 
 
 ## Run it locally
@@ -33,8 +34,8 @@ No LLM key yet? `uv run python -m api.seed itinerary.json` (in `services/api`) l
 workspace link, so the canvas, maps and PDF export can be tried without chat. Add `--room` for a two-person room
 voting on three variants.
 
-Chat apps: fill the Telegram / Discord / BlueBubbles settings in `.env`. On Discord, mention the bot to use
-commands ("@Wayfare /status"); native slash commands aren't registered yet. Discord also needs the relay:
+Chat apps: fill the Telegram / Discord / BlueBubbles settings in `.env`. On Discord, use the slash commands
+(/plan, /status, /export, /newtrip, /help) or mention the bot. Discord also needs the relay:
 `cd services/discord_gateway && uv run python gateway.py`.
 
 Ready-made trips: `uv run python -m api.feed generate` (in `services/api`, needs `GROQ_API_KEY`) plans every trip
@@ -54,6 +55,7 @@ Checks: `uv run pytest` in `services/agents` and `services/api` (offline, no key
 - [x] **M4 3D scrapbook**: photo uploads (web and chat apps), EXIF location/time, EXIF-free copies, auto-matching to the stop each photo was taken at, a 3D OpenStreetMap map with terrain and openly licensed landmark models (3dmr.eu), gallery popups, manual pinning, trip replay, scrapbook PDF
 - [x] **M5 Hardening + deploy**: Alembic migrations (run on startup, locked), Redis rate limits on every costly route, friendly LLM-quota errors, Langfuse tracing, a single 512 MB container (API + in-process worker + Discord relay), Render Blueprint, weekly live evals and an image build in CI
 - [x] **M6 Ready-made trips feed**: templates as content in git (synced on startup), public cached feed with search and tags, a detail page with the full plan, "use this plan" (solo or room) that copies it onto your dates (weekday-aligned, re-checked), a generator that plans popular trips with the real agents
+- [x] **Backend complete**: room controls (lock, remove members, 30-day code expiry), PDFs in object storage, presence heartbeats, Concierge tracing, a "my trips" endpoint for dashboards, Discord slash commands, API reference + OpenAPI schema
 
 ## Runs on free services only
 

@@ -224,10 +224,10 @@ async def test_settings_fail_closed_without_share_secret(monkeypatch):
 
 async def test_storage_stays_bounded(harness, monkeypatch):
     """Free tiers: 0.5 GB Postgres, 1 GB object storage. History, PDFs and photos can't grow forever."""
-    from sqlalchemy import func, select
+    from sqlalchemy import select
 
     from api import jobs
-    from api.db import Export, ItineraryVersion
+    from api.db import ItineraryVersion
 
     monkeypatch.setattr(jobs, "KEEP_VERSIONS", 3)
     tid, key = await plan(harness)
@@ -241,14 +241,40 @@ async def test_storage_stays_bounded(harness, monkeypatch):
         kept = (await s.execute(select(ItineraryVersion.version).order_by(ItineraryVersion.version))).scalars().all()
     assert kept == [4, 5, 6]  # only the last KEEP_VERSIONS
 
-    for _ in range(2):  # a PDF per version: only the latest is stored
+    for _ in range(2):  # a PDF per version: only the latest is stored (in object storage, not Postgres)
         assert (await harness.client.get(f"/trips/{tid}/pdf", headers=key)).status_code == 200
         op = {"type": "lock_slot", "slot_id": slot, "locked": True}
         await harness.client.patch(f"/trips/{tid}/itinerary", json={"base_version": 6 + _, "op": op}, headers=key)
-    async with harness.deps["sessions"]() as s:
-        assert await s.scalar(select(func.count()).select_from(Export)) == 1
+    pdfs = [k for k in harness.deps["storage"].objects if k.startswith("exports/itinerary/")]
+    assert len(pdfs) == 1 and pdfs[0].endswith("/v7.pdf")
 
     monkeypatch.setattr(jobs, "MAX_PHOTOS_PER_TRIP", 1)
     files = [("files", ("a.jpg", b"x", "image/jpeg")), ("files", ("b.jpg", b"x", "image/jpeg"))]
     r = await harness.client.post(f"/trips/{tid}/photos", headers=key, files=files)
     assert r.status_code == 507 and "full" in r.json()["detail"]
+
+
+async def test_my_trips_dashboard_cards(harness):
+    tid, key = await plan(harness)
+    other = (await harness.client.post("/rooms", json={"name": "Ana"})).json()
+    body = {
+        "trips": [
+            {"trip_id": tid, "key": key["X-Trip-Key"]},
+            {"trip_id": other["trip_id"], "key": other["key"]},
+            {"trip_id": tid, "key": "not-the-key"},  # a forgotten or revoked key
+            {"trip_id": "nope", "key": "x"},
+        ]
+    }
+    r = (await harness.client.post("/me/trips", json=body)).json()
+    cards = {c["trip_id"]: c for c in r["trips"]}
+    assert set(cards) == {tid, other["trip_id"]} and r["unknown"] == ["nope"]
+    planned = cards[tid]
+    assert planned["destinations"] and planned["start"] and planned["currency"] and planned["total_pp"] > 0
+    assert planned["room"] is False and planned["you"]["role"] == "organiser"
+    assert (
+        cards[other["trip_id"]]["room"] is True
+        and cards[other["trip_id"]]["code"]
+        and cards[other["trip_id"]]["destinations"] == []
+    )
+    too_many = {"trips": [{"trip_id": tid, "key": "k"}] * 51}
+    assert (await harness.client.post("/me/trips", json=too_many)).status_code == 422

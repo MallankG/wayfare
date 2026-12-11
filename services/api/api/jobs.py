@@ -187,6 +187,20 @@ def tracing(trip_id: str, run_id: str) -> dict:
     }
 
 
+async def traced(trip_id: str, run_id: str, name: str, work: Any) -> Any:
+    """Run an awaitable as one traced step, so its LLM calls nest under it in Langfuse (LangChain hands the config to
+    child calls through context variables). Without Langfuse keys it is just `await work`."""
+    config = tracing(trip_id, run_id)
+    if not config:
+        return await work
+    from langchain_core.runnables import RunnableLambda
+
+    async def step(_: Any) -> Any:
+        return await work
+
+    return await RunnableLambda(step).ainvoke(None, config={**config, "run_name": f"wayfare-{name}"})
+
+
 async def _graph_run(ctx: dict, run_id: str, trip_id: str, outbox: Outbox, graph: Any, state: dict) -> dict:
     final: dict[str, Any] = {}
     config = {"configurable": {"tools": ctx["tools"], "llm": ctx["llm"]}, **tracing(trip_id, run_id)}
@@ -227,7 +241,9 @@ async def chat_turn(ctx: dict, trip_id: str, run_id: str) -> None:
             await s.commit()
         group = len(names) > 1
         await emit(ctx, trip_id, run_id, {"type": "progress", "step": "Thinking"})
-        decision = await concierge_turn(llm, history, current, members=names if group else None)
+        decision = await traced(
+            trip_id, run_id, "concierge", concierge_turn(llm, history, current, members=names if group else None)
+        )
         async with sessions() as s:
             (await s.get(Run, run_id)).action = decision.action
             await s.commit()
@@ -380,6 +396,35 @@ async def render_pdf(ctx: dict, trip_id: str, version: int) -> bytes:
         url += "&maps=0"
     async with HEAVY:
         return await ctx["render_pdf"](url)
+
+
+async def stored_pdf(ctx: dict, prefix: str, name: str, render: Any) -> str:
+    """Render once into object storage under `prefix/name.pdf` and drop older copies under the prefix. Returns the
+    key, so only a short string crosses the job queue (Redis is 25 MB on the free tier, a PDF can be a few MB)."""
+    storage, key = ctx["storage"], f"{prefix}/{name}.pdf"
+    if await storage.exists(key):
+        return key
+    await storage.put(key, await render(), "application/pdf")
+    for old in await storage.list(prefix + "/"):
+        if old != key:
+            await storage.delete(old)
+    return key
+
+
+def itinerary_pdf_key(itinerary_id: str, version: int) -> tuple[str, str]:
+    return f"exports/itinerary/{itinerary_id}", f"v{version}"
+
+
+async def itinerary_pdf(ctx: dict, trip_id: str, itinerary_id: str, version: int) -> str:
+    prefix, name = itinerary_pdf_key(itinerary_id, version)
+    return await stored_pdf(ctx, prefix, name, lambda: render_pdf(ctx, trip_id, version))
+
+
+async def scrapbook_pdf(ctx: dict, trip_id: str, fingerprint: str) -> str:
+    """Keyed by a fingerprint of the photos (ids, captions, places): a new photo or caption makes a new PDF."""
+    return await stored_pdf(
+        ctx, f"exports/scrapbook/{trip_id}", fingerprint, lambda: render_scrapbook_pdf(ctx, trip_id)
+    )
 
 
 async def export_to_chat(ctx: dict, trip_id: str) -> None:

@@ -162,7 +162,7 @@ Open the Vercel URL, start a trip and say "4 days in Lisbon in May, mid budget".
 **Discord**
 
 1. discord.com/developers → **New Application** → **Bot** → **Reset Token**.
-2. OAuth2 → URL Generator: scope `bot`; permissions *Send Messages*, *Read Message History*, *Attach Files*,
+2. OAuth2 → URL Generator: scopes `bot` and `applications.commands` (for /plan, /status, /export, /newtrip, /help); permissions *Send Messages*, *Read Message History*, *Attach Files*,
    *Create Polls*. Use the URL to add the bot to your server.
 3. Add `DISCORD_BOT_TOKEN` and a random `DISCORD_GATEWAY_SECRET` to the environment. The relay runs inside
    `wayfare-api`.

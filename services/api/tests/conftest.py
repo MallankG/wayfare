@@ -10,10 +10,12 @@ from api.jobs import (
     chat_turn,
     export_to_chat,
     import_chat_photo,
+    itinerary_pdf,
     landmark_for,
     process_photo,
     render_pdf,
     render_scrapbook_pdf,
+    scrapbook_pdf,
 )
 from api.limits import MemoryLimiter
 from api.live import MemoryBroadcaster
@@ -65,6 +67,8 @@ async def harness(tmp_path, monkeypatch):
             "import_chat_photo": import_chat_photo,
             "landmark_for": landmark_for,
             "render_scrapbook_pdf": render_scrapbook_pdf,
+            "itinerary_pdf": itinerary_pdf,
+            "scrapbook_pdf": scrapbook_pdf,
         },
         ctx,
     )

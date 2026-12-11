@@ -3,9 +3,13 @@ versions, votes, notes, presence, typing). Redis pub/sub fans out across API ins
 
 import asyncio
 import json
+import time
 from collections import defaultdict
 from collections.abc import AsyncIterator
 from typing import Any, Protocol
+
+PRESENCE_BEAT_S = 30
+PRESENCE_TTL_S = 75  # 2.5 beats
 
 
 class Broadcaster(Protocol):
@@ -33,13 +37,20 @@ class RedisBroadcaster:
             await pubsub.aclose()
 
     async def presence(self, trip_id: str, member: str, name: str, here: bool) -> list[dict[str, str]]:
-        # shortcut: a hash with no TTL; a crashed API instance can leave a ghost until that member reconnects.
-        key = f"presence:{trip_id}"
-        if here:
-            await self.r.hset(key, member, name)
-        else:
-            await self.r.hdel(key, member)
-        raw = await self.r.hgetall(key)
+        """Names in a hash, last heartbeat in a sorted set. Sockets beat every PRESENCE_BEAT_S; anyone silent for
+        PRESENCE_TTL_S (an API instance that crashed without saying goodbye) is dropped on the next read."""
+        names, beats, t = f"presence:{trip_id}", f"presence-beat:{trip_id}", time.time()
+        async with self.r.pipeline(transaction=True) as p:
+            if here:
+                p.hset(names, member, name).zadd(beats, {member: t})
+            else:
+                p.hdel(names, member).zrem(beats, member)
+            p.zrangebyscore(beats, 0, t - PRESENCE_TTL_S).expire(names, 86400).expire(beats, 86400)
+            *_, stale, _, _ = await p.execute()
+        if stale:
+            await self.r.hdel(names, *stale)
+            await self.r.zrem(beats, *stale)
+        raw = await self.r.hgetall(names)
         return [
             {"id": (k.decode() if isinstance(k, bytes) else k), "name": (v.decode() if isinstance(v, bytes) else v)}
             for k, v in raw.items()

@@ -524,14 +524,17 @@ docker-compose.yml        postgres, redis, api, worker
   exceeds its command quota).
   Day maps are left out of server-rendered PDFs on that tier (`PDF_MAPS=0`): WebGL in Chromium needs ~280 MB more.
 - **Rate limits** are per client IP in Redis on every costly route; LLM quota exhaustion is reported to the chat.
-- **Langfuse** traces each agent graph run (session = trip) when its keys are set. Concierge calls outside the graph
-  aren't traced yet.
+- **Langfuse** traces each agent graph run and each Concierge turn (session = trip) when its keys are set.
 - **M6 ready-made trips feed:** curated templates live in git (`api/feed/data/*.json`) and are synced into a
   `templates` table on API startup (content-hashed, advisory-locked), so every deploy carries the feed. Using one
   copies the itinerary, planning context included, into a new trip, shifted to the chosen dates (default: three
   weeks out on the same weekday, so opening hours still hold; other weekdays are re-validated). It then behaves like
   any plan: canvas edits, refinements by chat, rooms. Templates come from the real planner (`python -m api.feed
   generate`); publishing user trips to the feed (moderation) is not built.
+- **Backend completion:** room lock, member removal and 30-day code expiry (PRD 5.6) are built; QR codes are a web
+  concern. PDFs live in object storage keyed by itinerary version or photo fingerprint (PRD 5.8), streamed through
+  the API rather than as 24 h signed links (no bucket CORS needed). Presence uses heartbeats with a 75 s expiry.
+  `POST /me/trips` gives account-less dashboards from the keys a browser holds. Concierge calls are traced too.
 - **Evals** run weekly and on demand against the live LLM (they spend real quota), not on every push. The demo video
   waits for the public deploy.
 

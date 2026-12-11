@@ -53,6 +53,17 @@ class Storage:
         res = await asyncio.to_thread(self.client.get_object, Bucket=self.bucket, Key=key)
         return await asyncio.to_thread(res["Body"].read)
 
+    async def exists(self, key: str) -> bool:
+        try:
+            await asyncio.to_thread(self.client.head_object, Bucket=self.bucket, Key=key)
+            return True
+        except Exception:
+            return False
+
+    async def list(self, prefix: str) -> list[str]:
+        res = await asyncio.to_thread(self.client.list_objects_v2, Bucket=self.bucket, Prefix=prefix, MaxKeys=100)
+        return [o["Key"] for o in res.get("Contents", [])]
+
     async def delete(self, *keys: str) -> None:
         for key in filter(None, keys):
             await asyncio.to_thread(self.client.delete_object, Bucket=self.bucket, Key=key)
@@ -93,6 +104,12 @@ class MemoryStorage(Storage):
 
     async def get(self, key: str) -> bytes:
         return self.objects[key]
+
+    async def exists(self, key: str) -> bool:
+        return key in self.objects
+
+    async def list(self, prefix: str) -> list[str]:
+        return [k for k in self.objects if k.startswith(prefix)]
 
     async def delete(self, *keys: str) -> None:
         for k in keys:

@@ -176,3 +176,44 @@ async def test_rate_limits_per_client(harness, monkeypatch):
         "/rooms/join", json={"code": "ZZZ-ZZZ", "name": "x"}, headers={"X-Forwarded-For": "203.0.113.9, 10.0.0.1"}
     )
     assert r.status_code == 404
+
+
+async def test_organiser_locks_room_removes_members_and_codes_expire(harness):
+    from datetime import timedelta
+
+    from sqlalchemy import update
+
+    from api.db import Trip, now
+
+    tid, alice, bob, code = await room(harness)
+    bob_id = (await harness.client.get(f"/trips/{tid}", headers=bob)).json()["me"]["id"]
+
+    assert (await harness.client.put(f"/trips/{tid}/lock", json={"locked": True}, headers=bob)).status_code == 403
+    assert (await harness.client.put(f"/trips/{tid}/lock", json={"locked": True}, headers=alice)).json() == {
+        "locked": True
+    }
+    assert (await harness.client.get(f"/trips/{tid}", headers=alice)).json()["trip"]["locked"] is True
+    r = await harness.client.post("/rooms/join", json={"code": code, "name": "Eve"})
+    assert r.status_code == 423  # locked: members stay, newcomers can't join
+    await harness.client.put(f"/trips/{tid}/lock", json={"locked": False}, headers=alice)
+
+    assert (await harness.client.delete(f"/trips/{tid}/members/{bob_id}", headers=bob)).status_code == 403
+    me = (await harness.client.get(f"/trips/{tid}", headers=alice)).json()["me"]["id"]
+    assert (await harness.client.delete(f"/trips/{tid}/members/{me}", headers=alice)).status_code == 409
+    assert (await harness.client.delete(f"/trips/{tid}/members/{bob_id}", headers=alice)).status_code == 200
+    assert (await harness.client.post(f"/trips/{tid}/messages", json={"text": "hi"}, headers=bob)).status_code == 403
+    removed = [e for t, e in harness.deps["live"].published if t == tid and e["type"] == "member_removed"]
+    assert removed and removed[-1]["member_id"] == bob_id  # open sockets for Bob close on this event
+    names = [m["name"] for m in (await harness.client.get(f"/trips/{tid}", headers=alice)).json()["members"]]
+    assert names == ["Alice"]
+
+    async with harness.deps["sessions"]() as s:  # 31 days with no messages and no new code: the code expires
+        await s.execute(update(Trip).where(Trip.id == tid).values(code_set_at=now() - timedelta(days=31)))
+        from api.db import Message
+
+        await s.execute(update(Message).where(Message.trip_id == tid).values(created_at=now() - timedelta(days=31)))
+        await s.execute(update(Trip).where(Trip.id == tid).values(created_at=now() - timedelta(days=31)))
+        await s.commit()
+    assert (await harness.client.post("/rooms/join", json={"code": code, "name": "Eve"})).status_code == 410
+    fresh = (await harness.client.post(f"/trips/{tid}/code", headers=alice)).json()["code"]
+    assert (await harness.client.post("/rooms/join", json={"code": fresh, "name": "Eve"})).status_code == 200

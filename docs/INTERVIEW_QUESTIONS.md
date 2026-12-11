@@ -245,4 +245,3 @@ exactly what made memory the main problem (Part 1).
 - The free instance sleeps after 15 idle minutes. Telegram retries webhooks, but the first message after a sleep
   waits about a minute.
 - The Discord relay only listens while the instance is awake.
-- Concierge LLM calls outside the graph aren't traced yet.

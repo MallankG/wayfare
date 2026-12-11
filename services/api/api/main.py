@@ -14,7 +14,7 @@ import secrets
 from collections import defaultdict
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
-from datetime import date, timedelta
+from datetime import UTC, date, timedelta
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -36,11 +36,10 @@ from fastapi import (
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, select, text, update
+from sqlalchemy import func, select, text, update
 
 from api.channels import build_channels
 from api.db import (
-    Export,
     ItineraryRow,
     ItineraryVersion,
     LandmarkModel,
@@ -54,11 +53,22 @@ from api.db import (
     make_engine,
     migrate,
     new_id,
+    now,
 )
 from api.events import TERMINAL, ArqQueue, RedisEventLog
 from api.feed import cards, detail, matches, shifted, start_for, sync_templates
-from api.jobs import active_itinerary, emit, group_key, photo_quota_error, save_version, scrapbook_sig, share_sig
+from api.jobs import (
+    active_itinerary,
+    emit,
+    group_key,
+    itinerary_pdf_key,
+    photo_quota_error,
+    save_version,
+    scrapbook_sig,
+    share_sig,
+)
 from api.limits import limit
+from api.live import PRESENCE_BEAT_S
 from api.photos import MAX_BYTES as PHOTO_MAX_BYTES
 from api.photos import TYPES as PHOTO_TYPES
 from api.trips import (
@@ -226,7 +236,7 @@ ROOM_WELCOME = (
 async def _new_trip(d: dict, name: str, room: bool) -> dict:
     token = secrets.token_urlsafe(24)
     async with d["sessions"]() as s:
-        trip = Trip(id=new_id(), room_code=_room_code() if room else None)
+        trip = Trip(id=new_id(), room_code=_room_code() if room else None, code_set_at=now() if room else None)
         s.add(trip)
         await s.flush()  # no ORM relationships, so insert the parent before its rows
         s.add(Member(id=new_id(), trip_id=trip.id, display_name=name, role="organiser", token_hash=hash_token(token)))
@@ -262,6 +272,85 @@ async def create_trip(d: Deps, body: NewTrip | None = None) -> dict:
 @app.post("/rooms", status_code=201, dependencies=[rate("create")])
 async def create_room(body: NewTrip, d: Deps) -> dict:
     return await _new_trip(d, body.name.strip(), room=True)
+
+
+# ---------------------------------------------------------------- my trips (no accounts: keys live in the browser)
+
+
+class TripKey(BaseModel):
+    trip_id: str = Field(max_length=32)
+    key: str = Field(max_length=100)
+
+
+class MyTrips(BaseModel):
+    trips: list[TripKey] = Field(max_length=50)
+
+
+@app.post("/me/trips", dependencies=[rate("edit")])
+async def my_trips(body: MyTrips, d: Deps) -> dict:
+    """Dashboard cards for the trips this browser holds keys for, most recently active first. Wrong or revoked keys
+    come back in `unknown` so the browser can forget them. Reads only the itinerary fields a card needs (JSON paths),
+    never whole itineraries."""
+    wanted = {hash_token(t.key): t.trip_id for t in body.trips}
+    async with d["sessions"]() as s:
+        pairs = (
+            await s.execute(
+                select(Member, Trip).join(Trip, Trip.id == Member.trip_id).where(Member.token_hash.in_(list(wanted)))
+            )
+        ).all()
+        mine = [(m, t) for m, t in pairs if m.token_hash and wanted.get(m.token_hash) == t.id]
+        ids = [t.id for _, t in mine]
+        active = [t.active_itinerary_id for _, t in mine if t.active_itinerary_id]
+        card_rows = await s.execute(
+            select(
+                ItineraryRow.id,
+                ItineraryRow.data["brief"].label("brief"),
+                ItineraryRow.data["total_pp"].label("total_pp"),
+            ).where(ItineraryRow.id.in_(active))
+        )
+        cards_by_id = {r.id: r for r in card_rows}
+        last = dict(
+            (
+                await s.execute(
+                    select(Message.trip_id, func.max(Message.created_at))
+                    .where(Message.trip_id.in_(ids))
+                    .group_by(Message.trip_id)
+                )
+            ).all()
+        )
+        counts = dict(
+            (
+                await s.execute(
+                    select(Member.trip_id, func.count()).where(Member.trip_id.in_(ids)).group_by(Member.trip_id)
+                )
+            ).all()
+        )
+    out = []
+    for m, t in mine:
+        row = cards_by_id.get(t.active_itinerary_id or "")
+        brief = (json.loads(row.brief) if isinstance(row.brief, str) else row.brief) if row else None
+        when = last.get(t.id) or t.created_at
+        out.append(
+            {
+                "trip_id": t.id,
+                "title": t.title,
+                "room": t.room_code is not None,
+                "code": t.room_code,
+                "locked": t.locked,
+                "you": member_json(m),
+                "members": counts.get(t.id, 1),
+                "voting": t.voting_run_id is not None,
+                "destinations": brief.get("destinations", []) if brief else [],
+                "start": brief.get("start") if brief else None,
+                "end": brief.get("end") if brief else None,
+                "currency": brief.get("currency") if brief else None,
+                "total_pp": row.total_pp if row else None,
+                "last_active": (when if when.tzinfo else when.replace(tzinfo=UTC)).isoformat(),
+            }
+        )
+    out.sort(key=lambda c: c["last_active"], reverse=True)
+    found = {c["trip_id"] for c in out}
+    return {"trips": out, "unknown": [t.trip_id for t in body.trips if t.trip_id not in found]}
 
 
 # ---------------------------------------------------------------- feed: ready-made trips (M6)
@@ -348,6 +437,10 @@ async def join_room(body: JoinRoom, d: Deps) -> dict:
         trip = (await s.execute(select(Trip).where(Trip.room_code == code).with_for_update())).scalar_one_or_none()
         if trip is None:
             raise HTTPException(404, "no room with that code")
+        if trip.locked:
+            raise HTTPException(423, "this room is locked")
+        if await _room_idle(s, trip) > ROOM_CODE_IDLE:
+            raise HTTPException(410, "this code has expired; ask the organiser for a new one")
         if len(await members_of(s, trip.id)) >= MAX_MEMBERS:
             raise HTTPException(409, "this room is full")
         member = Member(id=new_id(), trip_id=trip.id, display_name=body.name.strip(), token_hash=hash_token(token))
@@ -359,15 +452,64 @@ async def join_room(body: JoinRoom, d: Deps) -> dict:
 
 @app.post("/trips/{trip_id}/code", dependencies=[rate("edit")])
 async def rotate_code(trip_id: str, d: Deps, key: KeyHeader = None) -> dict:
-    member = await require_member(trip_id, d, key)
-    if member.role != "organiser":
-        raise HTTPException(403, "only the organiser can change the code")
+    await _organiser(trip_id, d, key, "change the code")
     async with d["sessions"]() as s:
         trip = await s.get(Trip, trip_id)
         assert trip
-        trip.room_code = _room_code()
+        trip.room_code, trip.code_set_at = _room_code(), now()
         await s.commit()
         return {"code": trip.room_code}
+
+
+ROOM_CODE_IDLE = timedelta(days=30)  # PRD 5.6: codes expire after 30 days without activity
+
+
+async def _room_idle(s: Any, trip: Trip) -> timedelta:
+    """Time since the room last saw activity: a message, or the code being created or rotated."""
+    last = await s.scalar(select(func.max(Message.created_at)).where(Message.trip_id == trip.id))
+    times = [t if t.tzinfo else t.replace(tzinfo=UTC) for t in (last, trip.code_set_at, trip.created_at) if t]
+    return now() - max(times)
+
+
+async def _organiser(trip_id: str, d: dict, key: str | None, action: str) -> Member:
+    member = await require_member(trip_id, d, key)
+    if member.role != "organiser":
+        raise HTTPException(403, f"only the organiser can {action}")
+    return member
+
+
+@app.delete("/trips/{trip_id}/members/{member_id}", dependencies=[rate("edit")])
+async def remove_member(trip_id: str, member_id: str, d: Deps, key: KeyHeader = None) -> dict:
+    """The organiser removes someone: their key stops working and their open socket is closed. Their messages
+    stay (with the name they posted under); their votes go."""
+    me = await _organiser(trip_id, d, key, "remove people")
+    if member_id == me.id:
+        raise HTTPException(409, "the organiser can't remove themselves")
+    async with d["sessions"]() as s:
+        member = await s.get(Member, member_id)
+        if member is None or member.trip_id != trip_id:
+            raise HTTPException(404, "no such member")
+        await s.delete(member)
+        await s.commit()
+    await emit(d, trip_id, None, {"type": "member_removed", "member_id": member_id})
+    return {"ok": True}
+
+
+class LockBody(BaseModel):
+    locked: bool
+
+
+@app.put("/trips/{trip_id}/lock", dependencies=[rate("edit")])
+async def lock_room(trip_id: str, body: LockBody, d: Deps, key: KeyHeader = None) -> dict:
+    """A locked room keeps its members and chat but turns away new joins."""
+    await _organiser(trip_id, d, key, "lock the room")
+    async with d["sessions"]() as s:
+        trip = await s.get(Trip, trip_id)
+        assert trip
+        trip.locked = body.locked
+        await s.commit()
+    await emit(d, trip_id, None, {"type": "room", "locked": body.locked})
+    return {"locked": body.locked}
 
 
 def itinerary_payload(row: ItineraryRow | None) -> dict | None:
@@ -395,6 +537,7 @@ async def get_trip(trip_id: str, d: Deps, key: KeyHeader = None, sig: str | None
                 "id": trip.id,
                 "title": trip.title,
                 "code": trip.room_code if edit else None,
+                "locked": trip.locked,
                 "channel": trip.channel,
             },
             "mode": mode,
@@ -499,10 +642,25 @@ async def room_socket(ws: WebSocket, trip_id: str) -> None:
 
     async def forward() -> None:
         async for ev in live.subscribe(trip_id):
+            if member and ev.get("type") == "member_removed" and ev.get("member_id") == member.id:
+                await ws.close(code=4403)  # removed by the organiser: stop receiving the room at once
+                return
             if member or ev.get("type") in VIEWER_EVENTS:
                 await ws.send_text(json.dumps(ev, default=str))
 
+    async def heartbeat() -> None:
+        """Keep this member's presence fresh, and tell the room when a crashed instance's ghosts expire."""
+        assert member
+        seen = {m["id"] for m in present}
+        while True:
+            await asyncio.sleep(PRESENCE_BEAT_S)
+            now_present = await live.presence(trip_id, member.id, member.display_name, True)
+            if {m["id"] for m in now_present} != seen:
+                seen = {m["id"] for m in now_present}
+                await live.publish(trip_id, {"type": "presence", "members": now_present})
+
     pump = asyncio.create_task(forward())
+    beat = asyncio.create_task(heartbeat()) if member else None
     try:
         if member:
             await ws.send_text(json.dumps({"type": "presence", "members": present}))
@@ -510,12 +668,14 @@ async def room_socket(ws: WebSocket, trip_id: str) -> None:
             msg = json.loads(await ws.receive_text())
             if msg.get("type") == "typing" and member:
                 await live.publish(trip_id, {"type": "typing", "member_id": member.id, "name": member.display_name})
-    except (WebSocketDisconnect, ValueError):
+    except (WebSocketDisconnect, ValueError, RuntimeError):  # RuntimeError: we closed it (member removed)
         pass
     finally:
-        pump.cancel()
-        with suppress(asyncio.CancelledError, Exception):
-            await pump
+        for task in (pump, beat):
+            if task:
+                task.cancel()
+                with suppress(asyncio.CancelledError, Exception):
+                    await task
         if member:
             present = await live.presence(trip_id, member.id, member.display_name, False)
             await live.publish(trip_id, {"type": "presence", "members": present})
@@ -674,15 +834,13 @@ async def pdf(trip_id: str, d: Deps, key: KeyHeader = None, sig: str | None = No
     await access(trip_id, d, key, sig)
     s, _, row = await _active(d, trip_id)
     async with s:
-        cached = await s.get(Export, (row.id, row.version))
-        if cached is None:
-            data = await d["queue"].call("render_pdf", 90, trip_id=trip_id, version=row.version)
-            cached = Export(itinerary_id=row.id, version=row.version, pdf=data)
-            await s.execute(delete(Export).where(Export.itinerary_id == row.id))  # only the latest PDF is kept
-            await s.merge(cached)
-            await s.commit()
+        itinerary_id, version = row.id, row.version
+    prefix, name = itinerary_pdf_key(itinerary_id, version)
+    key_ = f"{prefix}/{name}.pdf"
+    if not await d["storage"].exists(key_):  # rendered before (by any instance): no worker round trip
+        key_ = await d["queue"].call("itinerary_pdf", 90, trip_id=trip_id, itinerary_id=itinerary_id, version=version)
     return Response(
-        cached.pdf,
+        await d["storage"].get(key_),
         media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="wayfare-{trip_id[:8]}.pdf"'},
     )
@@ -938,10 +1096,7 @@ async def landmark_model(model_id: str, d: Deps) -> Response:
     )
 
 
-# shortcut: per-instance cache, a handful of trips' PDFs in memory; move to object storage when scaling out (M5).
-_scrapbook_pdfs: dict[str, tuple[str, bytes]] = {}  # newest last; capped at SCRAPBOOK_PDF_CACHE
-SCRAPBOOK_PDF_CACHE = 8
-_render_locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
+_render_locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)  # one render per trip per instance
 
 
 @app.get("/trips/{trip_id}/scrapbook.pdf", dependencies=[rate("pdf")])
@@ -955,21 +1110,13 @@ async def scrapbook_pdf(trip_id: str, d: Deps, key: KeyHeader = None) -> Respons
                 .order_by(Photo.id)
             )
         ).all()
-    fingerprint = hashlib.sha256(json.dumps([list(r) for r in rows]).encode()).hexdigest()
-    cached = _scrapbook_pdfs.get(trip_id)
-    if cached and cached[0] == fingerprint:
-        data = cached[1]
-    else:
-        async with _render_locks[trip_id]:  # one render per trip at a time; repeat clicks wait for it
-            cached = _scrapbook_pdfs.get(trip_id)
-            if cached and cached[0] == fingerprint:
-                data = cached[1]
-            else:
-                data = await d["queue"].call("render_scrapbook_pdf", 120, trip_id=trip_id)
-                _scrapbook_pdfs.pop(trip_id, None)
-                _scrapbook_pdfs[trip_id] = (fingerprint, data)
-                while len(_scrapbook_pdfs) > SCRAPBOOK_PDF_CACHE:  # bounded: a PDF can be a few MB
-                    _scrapbook_pdfs.pop(next(iter(_scrapbook_pdfs)))
+    fingerprint = hashlib.sha256(json.dumps([list(r) for r in rows]).encode()).hexdigest()[:32]
+    key_ = f"exports/scrapbook/{trip_id}/{fingerprint}.pdf"
+    if not await d["storage"].exists(key_):
+        async with _render_locks[trip_id]:  # repeat clicks wait for the render in flight
+            if not await d["storage"].exists(key_):
+                key_ = await d["queue"].call("scrapbook_pdf", 120, trip_id=trip_id, fingerprint=fingerprint)
+    data = await d["storage"].get(key_)
     return Response(
         data,
         media_type="application/pdf",

@@ -18,11 +18,13 @@ from api.jobs import (
     chat_turn,
     export_to_chat,
     import_chat_photo,
+    itinerary_pdf,
     landmark_for,
     playwright_pdf,
     process_photo,
     render_pdf,
     render_scrapbook_pdf,
+    scrapbook_pdf,
 )
 from api.limits import RedisLimiter
 from api.live import RedisBroadcaster
@@ -80,6 +82,8 @@ class WorkerSettings:
         import_chat_photo,
         landmark_for,
         render_scrapbook_pdf,
+        itinerary_pdf,
+        scrapbook_pdf,
     ]
     on_startup = startup
     on_shutdown = shutdown

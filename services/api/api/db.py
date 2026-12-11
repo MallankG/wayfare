@@ -78,6 +78,8 @@ class Trip(Base):
     voting_run_id: Mapped[str | None] = mapped_column(String(32))  # set while the group picks between variants
     notes: Mapped[str] = mapped_column(Text, default="")  # shared trip doc
     notes_version: Mapped[int] = mapped_column(Integer, default=0)
+    locked: Mapped[bool] = mapped_column(default=False)  # rooms: no new members while locked
+    code_set_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # rooms: code created or rotated
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
@@ -207,14 +209,6 @@ class LandmarkModel(Base):
     lng: Mapped[float | None] = mapped_column()
     attribution: Mapped[str | None] = mapped_column(String(300))
     checked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
-
-
-class Export(Base):
-    __tablename__ = "exports"
-    itinerary_id: Mapped[str] = mapped_column(ForeignKey("itineraries.id", ondelete="CASCADE"), primary_key=True)
-    version: Mapped[int] = mapped_column(Integer, primary_key=True)
-    pdf: Mapped[bytes] = mapped_column(LargeBinary)  # shortcut: in Postgres; move to R2 with the scrapbook (M4)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
 class Template(Base):

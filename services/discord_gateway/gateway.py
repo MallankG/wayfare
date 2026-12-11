@@ -3,6 +3,9 @@
 Discord delivers messages over a websocket, not webhooks, so this small process keeps that connection (it needs one
 always-on instance) and forwards normalised events to the API. Without the privileged Message Content intent,
 Discord still sends the text of messages that @mention the bot and of DMs, which is all Wayfare needs.
+
+It also registers Wayfare's slash commands (/plan, /status, /export, /newtrip, /help). A slash command reaches the
+API as the same "/plan …" text a mention would, so there's one command path for every channel.
 """
 
 import logging
@@ -19,6 +22,14 @@ log = logging.getLogger("gateway")
 intents = discord.Intents.default()
 intents.polls = True
 client = discord.Client(intents=intents)
+tree = discord.app_commands.CommandTree(client)
+SLASH = {
+    "plan": "Plan 2-3 options for the group to vote on",
+    "status": "Show the current plan",
+    "export": "Get the current plan as a PDF",
+    "newtrip": "Start a new trip in this chat",
+    "help": "What Wayfare can do",
+}
 http = httpx.AsyncClient(timeout=15, headers={"X-Wayfare-Gateway-Secret": SECRET})
 
 
@@ -51,6 +62,45 @@ async def on_message(message: discord.Message) -> None:
             "attachments": [{"url": a.url, "content_type": a.content_type} for a in message.attachments],
         }
     )
+
+
+def slash(name: str, description: str) -> None:
+    @tree.command(name=name, description=description)
+    @discord.app_commands.describe(details="Optional: anything to add, e.g. '4 days in Rome, mid budget'")
+    async def command(interaction: discord.Interaction, details: str | None = None) -> None:
+        # Discord needs an answer within 3 s; Wayfare's real reply comes as a normal message from the API
+        await interaction.response.send_message("On it ✨" if name in ("plan", "export") else "👍", silent=True)
+        await forward(
+            {
+                "kind": "message",
+                "message_id": interaction.id,  # unique per use: the API's idempotency key
+                "channel_id": interaction.channel_id,
+                "author_id": interaction.user.id,
+                "author_name": interaction.user.display_name,
+                "content": f"/{name} {details or ''}".strip(),
+                "mentioned": True,
+                "is_dm": interaction.guild is None,
+                "attachments": [],
+            }
+        )
+
+
+for _name, _description in SLASH.items():
+    slash(_name, _description)
+
+
+_synced = False
+
+
+@client.event
+async def on_ready() -> None:
+    """on_ready fires again after every reconnect; Discord rate-limits command updates, so sync once per process."""
+    global _synced
+    if _synced:
+        return
+    _synced = True
+    synced = await tree.sync()  # global commands; Discord can take a while to show new ones everywhere
+    log.info("slash commands registered: %s", ", ".join(c.name for c in synced))
 
 
 @client.event

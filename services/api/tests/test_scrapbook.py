@@ -314,3 +314,28 @@ async def test_limits_are_per_member_and_llm_runs_are_capped(harness, monkeypatc
     await harness.drain()
     msgs = (await harness.client.get(f"/trips/{tid}", headers=key)).json()["messages"]
     assert "try again in a few minutes" in msgs[-1]["text"]
+
+
+async def test_pdfs_are_stored_once_and_reused(harness):
+    tid, key = await plan_trip(harness)
+    renders = []
+    real = harness.deps["render_pdf"]
+
+    async def counting(url: str) -> bytes:
+        renders.append(url)
+        return await real(url)
+
+    harness.deps["render_pdf"] = counting
+    a = await harness.client.get(f"/trips/{tid}/pdf", headers=key)
+    b = await harness.client.get(f"/trips/{tid}/pdf", headers=key)
+    assert a.status_code == b.status_code == 200 and a.content == b.content and len(renders) == 1  # cached in storage
+    s1 = await harness.client.get(f"/trips/{tid}/scrapbook.pdf", headers=key)
+    s2 = await harness.client.get(f"/trips/{tid}/scrapbook.pdf", headers=key)
+    assert s1.status_code == s2.status_code == 200 and len(renders) == 2
+    await harness.client.post(
+        f"/trips/{tid}/photos", headers=key, files=[("files", ("a.jpg", jpeg(38.7, -9.14), "image/jpeg"))]
+    )
+    await harness.drain()
+    await harness.client.get(f"/trips/{tid}/scrapbook.pdf", headers=key)  # a new photo: a new PDF, the old one goes
+    assert len(renders) == 3
+    assert len([k for k in harness.deps["storage"].objects if k.startswith(f"exports/scrapbook/{tid}/")]) == 1
