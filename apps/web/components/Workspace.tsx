@@ -12,6 +12,8 @@ import Canvas from "./Canvas";
 import Chat from "./Chat";
 import Notes from "./Notes";
 import RoomMenu from "./RoomMenu";
+import { Mark } from "./ui/brand";
+import { Avatar, ListSkeleton, StatusPill } from "./ui/kit";
 import Variants from "./Variants";
 
 /** `/t/[id]`: chat on the left, canvas (or the group's options) on the right. `/share/[id]?sig=`: read-only. */
@@ -58,9 +60,9 @@ export default function Workspace({ shared = false }: { shared?: boolean }) {
     return (
       <main className="grid flex-1 place-items-center p-8 text-center">
         <div>
-          <p className="font-medium text-slate-800">You&apos;ve been removed from this room.</p>
-          <p className="mt-1 text-sm text-slate-500">Ask the organiser for a new invite if that was a mistake.</p>
-          <Link href="/" className="mt-3 inline-block text-indigo-600 hover:underline">Back to Wayfare</Link>
+          <p className="font-medium text-ink">You&apos;ve been removed from this room.</p>
+          <p className="mt-1 text-sm text-gray-70">Ask the organiser for a new invite if that was a mistake.</p>
+          <Link href="/" className="mt-3 inline-block text-harbor hover:underline">Back to Wayfare</Link>
         </div>
       </main>
     );
@@ -69,12 +71,17 @@ export default function Workspace({ shared = false }: { shared?: boolean }) {
     return (
       <main className="grid flex-1 place-items-center p-8 text-center">
         <div>
-          <p className="text-slate-700">{error}</p>
-          <Link href="/" className="mt-3 inline-block text-indigo-600 hover:underline">Plan a new trip</Link>
+          <p className="text-ink/80">{error}</p>
+          <Link href="/" className="mt-3 inline-block text-harbor hover:underline">Plan a new trip</Link>
         </div>
       </main>
     );
-  if (!view) return <main className="grid flex-1 place-items-center text-sm text-slate-400">Loading…</main>;
+  if (!view)
+    return (
+      <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-24">
+        <ListSkeleton rows={4} />
+      </main>
+    );
 
   const readOnly = view.mode !== "edit";
   const group = view.members.length > 1 || !!view.trip.code;
@@ -82,24 +89,26 @@ export default function Workspace({ shared = false }: { shared?: boolean }) {
 
   return (
     <main className="flex h-dvh flex-col">
-      <header className="flex flex-wrap items-center gap-3 border-b border-slate-200 bg-white px-4 py-2.5">
-        <Link href="/" className="font-semibold tracking-tight text-slate-900">Wayfare</Link>
-        <span className="text-sm text-slate-400">/</span>
-        <span className="truncate text-sm text-slate-600">{view.trip.title}</span>
+      <header className="z-30 flex h-14 shrink-0 items-center gap-3 border-b border-line bg-paper/90 px-4 backdrop-blur">
+        <Link href="/" aria-label="Wayfare, home"><Mark size={30} /></Link>
+        <span aria-hidden className="h-5 w-px bg-line" />
+        <span className="min-w-0 truncate text-[15px] font-semibold tracking-[-0.01em]">{view.trip.title}</span>
         {view.trip.code && (
           <RoomMenu tripId={id} code={view.trip.code} locked={view.trip.locked} me={view.me} members={view.members}
             online={online} onChanged={load} />
         )}
-        <div className="ml-auto flex items-center gap-1.5" aria-label="People in this trip">
-          {view.members.map((m) => (
-            <span key={m.id} title={`${m.name}${online.has(m.id) ? " (online)" : ""}`}
-              className={`relative grid h-7 w-7 place-items-center rounded-full text-xs font-semibold ${m.id === view.me?.id ? "bg-indigo-600 text-white" : "bg-slate-200 text-slate-700"}`}>
-              {m.name.slice(0, 1).toUpperCase()}
-              {online.has(m.id) && <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />}
+        <div className="ml-auto flex items-center -space-x-1.5" aria-label="People in this trip">
+          {view.members.slice(0, 6).map((m) => (
+            <span key={m.id} title={`${m.name}${online.has(m.id) ? " (online)" : ""}`} className="relative rounded-full ring-2 ring-paper">
+              <Avatar name={m.name} tone={m.id === view.me?.id ? "harbor" : "ink"} className="size-8 text-[11px]" />
+              {online.has(m.id) && <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full bg-mark-olive ring-2 ring-paper" />}
             </span>
           ))}
-          {readOnly && <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs text-slate-600">Read-only</span>}
+          {view.members.length > 6 && (
+            <span className="tabular grid size-8 place-items-center rounded-full bg-wash text-[11px] font-semibold ring-2 ring-paper">+{view.members.length - 6}</span>
+          )}
         </div>
+        {readOnly && <StatusPill label="Read-only" tone="neutral" />}
       </header>
       <div className={`grid min-h-0 flex-1 ${readOnly ? "" : "lg:grid-cols-[400px_minmax(0,1fr)]"}`}>
         {!readOnly && (
@@ -117,9 +126,9 @@ export default function Workspace({ shared = false }: { shared?: boolean }) {
             <Canvas tripId={id} envelope={view.itinerary} onChange={setEnvelope} readOnly={readOnly}
               sig={shared ? sig : null} notes={view.notes} photosKey={room.photosKey} />
           ) : (
-            <div className="h-full overflow-auto bg-slate-50 p-8">
-              <div className="mx-auto mb-8 max-w-xl text-center text-sm text-slate-500">
-                <p className="text-base font-medium text-slate-700">Your itinerary will appear here</p>
+            <div className="h-full overflow-auto bg-wash p-8">
+              <div className="mx-auto mb-8 max-w-xl text-center text-sm text-gray-70">
+                <p className="text-base font-medium text-ink/80">Your itinerary will appear here</p>
                 <p className="mt-1">
                   {group
                     ? "Everyone can share their budget, dates and what they love. Say “@wayfare plan” for options to vote on."

@@ -29,8 +29,8 @@ export default function PrintScrapbook() {
   if (!book) return null;
   const sections = [...book.places].sort((a, b) => (a.photos[0]?.taken_at ?? "").localeCompare(b.photos[0]?.taken_at ?? ""));
   return (
-    <main className="mx-auto max-w-4xl p-6 text-slate-800">
-      <p className="text-xs font-medium uppercase tracking-wide text-indigo-600">Wayfare scrapbook</p>
+    <main className="mx-auto max-w-4xl p-6 text-ink">
+      <p className="text-xs font-medium uppercase tracking-wide text-harbor">Wayfare scrapbook</p>
       <h1 className="mt-1 text-3xl font-semibold">Our trip in photos</h1>
       {sections.map((p, i) => (
         <section key={p.key} className={i > 0 ? "print-break pt-6" : "pt-6"}>
@@ -40,16 +40,16 @@ export default function PrintScrapbook() {
               <figure key={ph.id} className="break-inside-avoid">
                 {/* eslint-disable-next-line @next/next/no-img-element -- signed storage URLs */}
                 <img src={ph.url ?? ""} alt={ph.caption} className="w-full rounded-lg" />
-                <figcaption className="mt-1 text-xs text-slate-500">
+                <figcaption className="mt-1 text-xs text-gray-70">
                   {ph.caption ? `${ph.caption} · ` : ""}by {ph.by}{ph.taken_at ? ` · ${ph.taken_at.slice(0, 10)}` : ""}
                 </figcaption>
               </figure>
             ))}
           </div>
-          {p.model && <p className="mt-2 text-[10px] text-slate-400">{p.model.attribution}</p>}
+          {p.model && <p className="mt-2 text-[10px] text-gray-70/80">{p.model.attribution}</p>}
         </section>
       ))}
-      <p className="mt-8 text-[10px] text-slate-400">Map data © OpenStreetMap contributors · Wayfare</p>
+      <p className="mt-8 text-[10px] text-gray-70/80">Map data © OpenStreetMap contributors · Wayfare</p>
     </main>
   );
 }

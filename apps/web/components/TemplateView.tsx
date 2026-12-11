@@ -5,9 +5,15 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { ArrowLeft, Users } from "lucide-react";
+
 import { ApiError, getTemplate, setKey, startFromTemplate } from "@/lib/api";
 import { money } from "@/lib/format";
 import type { TemplateDetail } from "@/lib/types";
+
+import TopBar from "./TopBar";
+import { Poster } from "./ui/brand";
+import { EmptyState, ErrorNote, Field, ListSkeleton, Row, Rows, buttonClass, inputClass } from "./ui/kit";
 
 const Canvas = dynamic(() => import("./Canvas"), { ssr: false });
 
@@ -51,66 +57,78 @@ export default function TemplateView() {
 
   if (missing) {
     return (
-      <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-16">
-        <p className="text-slate-600">That trip isn&apos;t in the feed any more.</p>
-        <Link href="/explore" className="mt-3 inline-block text-sm font-medium text-indigo-600">← All ready-made trips</Link>
-      </main>
+      <>
+        <TopBar active="explore" />
+        <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-16">
+          <EmptyState title="That trip isn't in the feed any more" body="It may have been replaced by a newer plan."
+            action={<Link href="/explore" className={buttonClass("secondary")}>All ready-made trips</Link>} />
+        </main>
+      </>
     );
   }
-  if (!t) return <main className="grid flex-1 place-items-center text-sm text-slate-400">Loading…</main>;
+  if (!t)
+    return (
+      <>
+        <TopBar active="explore" />
+        <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10"><ListSkeleton rows={4} /></main>
+      </>
+    );
 
   const now = new Date();
   const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); // local date
   return (
-    <main className="flex min-h-0 flex-1 flex-col lg:flex-row">
-      <aside className="w-full shrink-0 space-y-5 border-b border-slate-200 bg-white p-6 lg:w-96 lg:border-b-0 lg:border-r">
-        <Link href="/explore" className="text-sm font-medium text-indigo-600">← Ready-made trips</Link>
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{t.title}</h1>
-          <p className="mt-2 text-sm text-slate-600">{t.summary}</p>
-          <p className="mt-3 text-sm text-slate-500">
-            {t.days} days · {t.destinations.join(" → ")} · {t.comfort} · {t.pace}
-            <br />
-            <span className="font-medium text-slate-800">{money(t.total_pp, t.currency)} per person</span>, travel and
-            hotels included
-          </p>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {t.tags.map((tag) => <span key={tag} className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs text-slate-600">{tag}</span>)}
+    <div className="flex h-dvh flex-col">
+      <TopBar active="explore" />
+      <main className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        <aside className="w-full shrink-0 space-y-6 overflow-y-auto border-b border-line bg-paper p-6 lg:w-[400px] lg:border-b-0 lg:border-r">
+          <Link href="/explore" className="inline-flex items-center gap-1.5 text-sm text-gray-70 hover:text-ink">
+            <ArrowLeft aria-hidden className="size-4" /> Ready-made trips
+          </Link>
+          <div className="msg-in">
+            <Poster seed={t.slug} label={t.destinations[0] ?? t.title} className="aspect-[2/1] w-full overflow-hidden rounded-2xl" />
+            <h1 className="mt-4 text-[1.75rem] font-semibold leading-[1.08] tracking-[-0.025em]">{t.title}</h1>
+            <p className="mt-2 text-[15px] leading-relaxed text-gray-70">{t.summary}</p>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {t.tags.map((tag) => (
+                <span key={tag} className="rounded-full border border-line px-2.5 py-0.5 text-xs text-ink">{tag}</span>
+              ))}
+            </div>
           </div>
-        </div>
+          <Rows>
+            <Row label="Route">{t.destinations.join(" → ")}</Row>
+            <Row label="Length"><span className="tabular">{t.days}</span> days</Row>
+            <Row label="Style">{t.comfort} · {t.pace}</Row>
+            <Row label="Per person"><span className="tabular font-semibold">{money(t.total_pp, t.currency)}</span>, travel and hotels included</Row>
+          </Rows>
 
-        <form className="space-y-3 rounded-2xl bg-slate-50 p-4" onSubmit={(e) => { e.preventDefault(); use(false); }}>
-          <h2 className="font-semibold text-slate-900">Make it yours</h2>
-          <label className="block text-sm text-slate-700">
-            Start date
-            <input type="date" value={start} min={today} onChange={(e) => setStart(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" />
-            <span className="mt-1 block text-xs text-slate-500">Optional. Every day, train and hotel moves with it.</span>
-          </label>
-          <label className="block text-sm text-slate-700">
-            Your name
-            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Needed for a group room"
-              className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" />
-          </label>
-          <div className="flex gap-2">
-            <button type="submit" disabled={busy !== null}
-              className="flex-1 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50">
-              {busy === "solo" ? "Starting…" : "Use this plan"}
-            </button>
-            <button type="button" onClick={() => use(true)} disabled={busy !== null}
-              className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50">
-              {busy === "room" ? "Starting…" : "Plan with friends"}
-            </button>
-          </div>
-          {error && <p className="text-xs text-rose-600">{error}</p>}
-          <p className="text-xs text-slate-500">
-            You get your own copy: drag stops, lock favourites, or tell Wayfare &ldquo;make it cheaper&rdquo;.
-          </p>
-        </form>
-      </aside>
-      <div className="min-h-[70vh] min-w-0 flex-1 lg:min-h-0">
-        <Canvas tripId="" envelope={{ id: t.slug, version: 1, data: t.itinerary }} onChange={() => {}} readOnly preview />
-      </div>
-    </main>
+          <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); use(false); }}>
+            <h2 className="text-lg font-semibold tracking-[-0.01em]">Make it yours</h2>
+            <Field label="Start date" hint="optional">
+              <input type="date" value={start} min={today} onChange={(e) => setStart(e.target.value)} className={inputClass} />
+            </Field>
+            <Field label="Your name" hint="needed for a group room">
+              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} className={inputClass} />
+            </Field>
+            <div className="flex gap-2">
+              <button type="submit" disabled={busy !== null} className={`${buttonClass("primary")} flex-1`}>
+                {busy === "solo" ? "Starting…" : "Use this plan"}
+              </button>
+              <button type="button" onClick={() => use(true)} disabled={busy !== null} className={`${buttonClass("secondary")} flex-1`}>
+                <Users aria-hidden className="size-4" />
+                {busy === "room" ? "Starting…" : "With friends"}
+              </button>
+            </div>
+            {error && <ErrorNote>{error}</ErrorNote>}
+            <p className="text-sm text-gray-70">
+              You get your own copy: every day, train and hotel moves to your dates. Drag stops, lock favourites, or tell
+              Wayfare &ldquo;make it cheaper&rdquo;.
+            </p>
+          </form>
+        </aside>
+        <div className="min-h-[70vh] min-w-0 flex-1 lg:min-h-0">
+          <Canvas tripId="" envelope={{ id: t.slug, version: 1, data: t.itinerary }} onChange={() => {}} readOnly preview />
+        </div>
+      </main>
+    </div>
   );
 }

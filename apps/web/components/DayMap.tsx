@@ -40,8 +40,8 @@ function markerElement(label: string, title: string, hotel: boolean, onClick?: (
   el.title = title;
   el.setAttribute("aria-label", title);
   el.className = hotel
-    ? "grid h-7 w-7 place-items-center rounded-full bg-slate-900 text-sm text-white shadow-md ring-2 ring-white"
-    : "grid h-7 w-7 place-items-center rounded-full bg-indigo-600 text-xs font-semibold text-white shadow-md ring-2 ring-white transition";
+    ? "grid size-8 place-items-center rounded-full bg-ink text-sm text-sun shadow-md ring-2 ring-paper"
+    : "grid size-8 place-items-center rounded-full bg-harbor text-xs font-semibold text-paper shadow-md ring-2 ring-paper transition-transform duration-300 [transition-timing-function:var(--ease-spring)]";
   el.textContent = label;
   if (onClick) el.addEventListener("click", onClick);
   return el;
@@ -173,7 +173,8 @@ export default function DayMap({ day, currency, stay, highlight, onSelect, stati
   useEffect(() => {
     markers.current.forEach((el, id) => {
       el.classList.toggle("scale-125", id === highlight);
-      el.classList.toggle("bg-rose-600", id === highlight);
+      el.classList.toggle("!bg-sun", id === highlight);
+      el.classList.toggle("!text-ink", id === highlight);
     });
   }, [highlight, day]);
 
@@ -190,18 +191,18 @@ export default function DayMap({ day, currency, stay, highlight, onSelect, stati
   const movingMin = moving.reduce((a, l) => a + legMinutes(l), 0);
 
   return (
-    <div className="relative h-full min-h-72 w-full overflow-hidden rounded-xl border border-slate-200">
+    <div className="relative h-full min-h-72 w-full overflow-hidden rounded-xl border border-line">
       <div ref={box} className="h-full w-full" />
       {!staticMap && (
         <button
           type="button"
           onClick={() => setThreeD((v) => !v)}
-          className="absolute left-3 top-3 rounded-lg bg-white/95 px-3 py-1.5 text-xs font-medium text-slate-700 shadow ring-1 ring-slate-200 hover:bg-white"
+          className="absolute left-3 top-3 rounded-lg bg-paper/95 px-3 py-1.5 text-xs font-medium text-ink/80 shadow ring-1 ring-line hover:bg-paper"
         >
           {threeD ? "2D" : "3D"}
         </button>
       )}
-      <div className="absolute left-16 top-3 flex flex-wrap gap-2 rounded-lg bg-white/95 px-3 py-1.5 text-xs text-slate-700 shadow ring-1 ring-slate-200">
+      <div className="absolute left-16 top-3 flex flex-wrap gap-2 rounded-lg bg-paper/95 px-3 py-1.5 text-xs text-ink/80 shadow ring-1 ring-line">
         <span>
           {MODE_ICON.walk} {walkKm.toFixed(1)} km walking
         </span>

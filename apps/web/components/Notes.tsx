@@ -53,8 +53,8 @@ export default function Notes({ tripId, notes, readOnly }: Props) {
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mb-2 flex items-baseline justify-between">
-        <h3 className="font-semibold text-slate-900">Trip notes</h3>
-        <span className="text-xs text-slate-400">{status}</span>
+        <h3 className="text-lg font-semibold tracking-[-0.01em]">Trip notes</h3>
+        <span className="text-xs text-gray-70/80">{status}</span>
       </div>
       <textarea
         value={text}
@@ -67,7 +67,7 @@ export default function Notes({ tripId, notes, readOnly }: Props) {
         maxLength={20000}
         aria-label="Trip notes"
         placeholder="Packing list, who pays for what, flight numbers, ideas…"
-        className="w-full rounded-xl border border-slate-200 bg-white p-4 text-sm leading-relaxed focus:border-indigo-300 focus:outline-none"
+        className="w-full rounded-2xl border border-line bg-paper p-5 font-serif text-[17px] leading-relaxed focus:border-ink focus:outline-none"
       />
     </div>
   );

@@ -3,7 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { ArrowRight } from "lucide-react";
+
 import { ApiError, createRoom, createTrip, joinRoom, setKey } from "@/lib/api";
+
+import { ErrorNote, buttonClass, inputClass } from "./ui/kit";
 
 type Mode = "solo" | "room" | "join";
 
@@ -45,11 +49,11 @@ export default function StartTrip({ initialCode = "" }: { initialCode?: string }
   const ready = mode === "solo" || (name.trim() && (mode === "room" || code.trim().length >= 6));
 
   return (
-    <div className="max-w-md">
-      <div className="flex gap-1 rounded-xl bg-slate-100 p-1 text-sm" role="tablist" aria-label="How do you want to plan?">
-        {([["solo", "Just me"], ["room", "With friends"], ["join", "Join a room"]] as [Mode, string][]).map(([m, label]) => (
+    <div>
+      <div className="flex gap-1 rounded-full bg-wash p-1 text-sm" role="tablist" aria-label="How do you want to plan?">
+        {([["solo", "Just me"], ["room", "With friends"], ["join", "Join"]] as [Mode, string][]).map(([m, label]) => (
           <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => setMode(m)}
-            className={`flex-1 rounded-lg px-3 py-2 ${mode === m ? "bg-white font-medium text-slate-900 shadow-sm" : "text-slate-600"}`}>
+            className={`flex-1 rounded-full px-3 py-2 transition-colors ${mode === m ? "bg-paper font-semibold text-ink ring-1 ring-line" : "text-gray-70 hover:text-ink"}`}>
             {label}
           </button>
         ))}
@@ -57,20 +61,21 @@ export default function StartTrip({ initialCode = "" }: { initialCode?: string }
       <form className="mt-4 space-y-3" onSubmit={(e) => { e.preventDefault(); if (ready) go(); }}>
         {mode === "join" && (
           <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Room code, e.g. K7P-2QX"
-            aria-label="Room code" maxLength={12} autoComplete="off"
-            className="w-full rounded-xl border border-slate-200 px-4 py-3 font-mono text-base tracking-widest focus:border-indigo-300 focus:outline-none" />
+            aria-label="Room code" maxLength={12} autoComplete="off" className={`${inputClass} font-mono tracking-widest`} />
         )}
         {needsName && (
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" aria-label="Your name"
-            maxLength={40} className="w-full rounded-xl border border-slate-200 px-4 py-3 text-base focus:border-indigo-300 focus:outline-none" />
+            maxLength={40} className={inputClass} />
         )}
-        <button type="submit" disabled={busy || !ready}
-          className="w-full rounded-xl bg-indigo-600 px-5 py-3 text-base font-medium text-white shadow-sm hover:bg-indigo-500 disabled:opacity-50">
+        <button type="submit" disabled={busy || !ready} className={`${buttonClass("primary", "lg")} w-full`}>
           {busy ? "One moment…" : mode === "solo" ? "Plan a trip" : mode === "room" ? "Create a room" : "Join the room"}
+          {!busy && <ArrowRight aria-hidden className="size-4" />}
         </button>
       </form>
-      {mode === "room" && <p className="mt-2 text-xs text-slate-500">You&apos;ll get a code to share. Up to 12 people.</p>}
-      {error && <p className="mt-2 text-sm text-rose-600">{error}</p>}
+      <p className="mt-2.5 text-xs text-gray-70">
+        {mode === "solo" ? "Chat with Wayfare; edit every stop once it's planned." : mode === "room" ? "You'll get a code and QR to share. Up to 12 people." : "Ask whoever invited you for the code."}
+      </p>
+      {error && <div className="mt-3"><ErrorNote>{error}</ErrorNote></div>}
     </div>
   );
 }

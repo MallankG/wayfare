@@ -43,11 +43,11 @@ export default function PrintView() {
   const cur = it.brief.currency;
 
   return (
-    <main className="mx-auto max-w-4xl p-6 text-[13px] text-slate-800">
-      <header className="border-b border-slate-200 pb-4">
-        <p className="text-xs font-medium uppercase tracking-wide text-indigo-600">Wayfare itinerary</p>
+    <main className="mx-auto max-w-4xl p-6 text-[13px] text-ink">
+      <header className="border-b border-line pb-4">
+        <p className="text-xs font-medium uppercase tracking-wide text-harbor">Wayfare itinerary</p>
         <h1 className="mt-1 text-3xl font-semibold">{it.brief.destinations.map(city).join(" → ")}</h1>
-        <p className="mt-1 text-slate-600">
+        <p className="mt-1 text-gray-70">
           {dayLabel(it.brief.start)} – {dayLabel(it.brief.end)} · {it.brief.travellers} traveller(s) · {it.brief.comfort} ·{" "}
           {it.brief.pace} · <b>{money(it.total_pp, cur)} per person</b>
         </p>
@@ -72,7 +72,7 @@ export default function PrintView() {
           </div>
         </div>
         {!maps && sig && (
-          <p className="mt-3 text-xs text-slate-500">
+          <p className="mt-3 text-xs text-gray-70">
             Day-by-day route maps: {`${location.origin}/share/${id}?sig=${sig}`}
           </p>
         )}
@@ -82,7 +82,7 @@ export default function PrintView() {
         <section key={d.date} className={i > 0 ? "print-break pt-6" : "pt-6"}>
           <h2 className="text-xl font-semibold">
             Day {i + 1} · {dayLabel(d.date)} · {city(d.city)}
-            <span className="ml-2 text-sm font-normal text-slate-500">
+            <span className="ml-2 text-sm font-normal text-gray-70">
               {d.theme} {d.weather ? `· ${d.weather.summary}` : ""} · {money(d.subtotal, cur)}
             </span>
           </h2>
@@ -98,7 +98,7 @@ export default function PrintView() {
             {d.slots.map((s, n) => (
               <li key={s.id} className="break-inside-avoid">
                 {s.leg_in && legMinutes(s.leg_in) > 1 && (
-                  <p className="pl-16 text-xs text-slate-500">
+                  <p className="pl-16 text-xs text-gray-70">
                     {MODE_ICON[s.leg_in.mode]} {legMinutes(s.leg_in)} min{" "}
                     {s.leg_in.steps.filter((st) => st.mode !== "WALK").map((st) => st.line).filter(Boolean).join(", ")}
                     {s.leg_in.cost ? ` · ${money(s.leg_in.cost, cur)}` : ""}
@@ -109,16 +109,16 @@ export default function PrintView() {
                   <div>
                     <p className="font-semibold">
                       {n + 1}. {s.place?.name}{" "}
-                      <span className="font-normal text-slate-500">
+                      <span className="font-normal text-gray-70">
                         · until {hhmm(s.end)} · {money(s.cost, cur)}
                       </span>
                     </p>
-                    {s.description && <p className="text-slate-600">{s.description}</p>}
+                    {s.description && <p className="text-gray-70">{s.description}</p>}
                     {s.tips.map((t, k) => (
-                      <p key={k} className="text-xs text-slate-500">💡 {t}</p>
+                      <p key={k} className="text-xs text-gray-70">💡 {t}</p>
                     ))}
-                    {s.place?.opening_hours && <p className="text-xs text-slate-500">🕘 {s.place.opening_hours}</p>}
-                    {s.booking && <p className="text-xs text-indigo-700">{s.booking}</p>}
+                    {s.place?.opening_hours && <p className="text-xs text-gray-70">🕘 {s.place.opening_hours}</p>}
+                    {s.booking && <p className="text-xs text-harbor">{s.booking}</p>}
                     {s.notes && <p className="text-xs">📝 {s.notes}</p>}
                   </div>
                 </div>
@@ -133,7 +133,7 @@ export default function PrintView() {
         <table className="mt-2 w-full max-w-md">
           <tbody>
             {Object.entries(it.cost_breakdown).map(([k, v]) => (
-              <tr key={k} className="border-b border-slate-100">
+              <tr key={k} className="border-b border-line">
                 <td className="py-1 capitalize">{k.replace("_", " ")}</td>
                 <td className="py-1 text-right tabular-nums">{money(v, cur)}</td>
               </tr>
@@ -144,7 +144,7 @@ export default function PrintView() {
             </tr>
           </tbody>
         </table>
-        <p className="mt-6 text-[10px] text-slate-400">{it.attributions.join(" · ")}</p>
+        <p className="mt-6 text-[10px] text-gray-70/80">{it.attributions.join(" · ")}</p>
       </section>
     </main>
   );

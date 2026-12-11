@@ -7,6 +7,9 @@ import { myTrips } from "@/lib/api";
 import { dayLabel, money } from "@/lib/format";
 import type { MyTrip } from "@/lib/types";
 
+import { Poster } from "./ui/brand";
+import { StatusPill } from "./ui/kit";
+
 function ago(iso: string) {
   const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
   if (mins < 1) return "just now";
@@ -27,33 +30,34 @@ export default function MyTrips() {
 
   if (!trips?.length) return null;
   return (
-    <section className="mt-12" aria-labelledby="your-trips">
-      <h2 id="your-trips" className="text-xl font-semibold text-slate-900">Your trips</h2>
-      <p className="mt-1 text-sm text-slate-600">Trips you&apos;ve started or joined in this browser.</p>
+    <section className="msg-in mt-14" aria-labelledby="your-trips">
+      <h2 id="your-trips" className="text-[clamp(1.5rem,2.6vw,2rem)] font-semibold tracking-[-0.025em]">Your trips</h2>
+      <p className="mt-1 text-[15px] text-gray-70">Trips you&apos;ve started or joined in this browser.</p>
       <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {trips.map((t) => (
           <li key={t.trip_id}>
             <Link href={`/t/${t.trip_id}`}
-              className="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
+              className="lift group flex h-full items-start gap-3.5 rounded-3xl border border-line bg-paper p-3.5 hover:border-gray-70">
+              <Poster seed={t.trip_id} label={(t.destinations[0] ?? t.title).split(",")[0].replace(/[^A-Za-z ]/g, "").split(" ").filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "W"} className="size-16 shrink-0 overflow-hidden rounded-2xl" />
+              <div className="flex min-w-0 flex-1 flex-col self-stretch">
               <div className="flex items-start justify-between gap-2">
-                <h3 className="font-semibold text-slate-900 group-hover:text-indigo-700">
+                <h3 className="truncate font-semibold tracking-[-0.01em]">
                   {t.destinations.length ? t.destinations.map((d) => d.split(",")[0]).join(" → ") : t.title}
                 </h3>
                 {t.voting ? (
-                  <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">Voting</span>
+                  <StatusPill label="Voting" tone="attention" />
                 ) : t.room ? (
-                  <span className="shrink-0 rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">
-                    Room · {t.members}
-                  </span>
+                  <StatusPill label={`Room · ${t.members}`} tone="review" />
                 ) : null}
               </div>
-              <p className="mt-1 text-sm text-slate-600">
+              <p className="mt-1 text-sm text-gray-70">
                 {t.start && t.end ? `${dayLabel(t.start)} – ${dayLabel(t.end)}` : "Not planned yet"}
                 {t.total_pp != null && t.currency ? ` · ${money(t.total_pp, t.currency)} pp` : ""}
               </p>
-              <p className="mt-auto pt-3 text-xs text-slate-400">
+              <p className="mt-auto pt-2 text-xs text-gray-70">
                 You&apos;re {t.you.role === "organiser" ? "organising" : `in as ${t.you.name}`} · active {ago(t.last_active)}
               </p>
+              </div>
             </Link>
           </li>
         ))}

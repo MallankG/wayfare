@@ -6,6 +6,8 @@ import { choose, vote } from "@/lib/api";
 import { money } from "@/lib/format";
 import type { Member, Variant } from "@/lib/types";
 
+import { ErrorNote, StatusPill, buttonClass } from "./ui/kit";
+
 type Props = {
   tripId: string;
   variants: Variant[];
@@ -35,50 +37,50 @@ export default function Variants({ tripId, variants, me, memberCount, onChanged 
   }
 
   return (
-    <section className="h-full overflow-auto bg-slate-50 p-5" aria-label="Plan options">
-      <h2 className="text-lg font-semibold text-slate-900">Pick a plan together</h2>
-      <p className="mt-1 text-sm text-slate-500">
+    <section className="h-full overflow-auto bg-wash/60 p-6" aria-label="Plan options">
+      <h2 className="text-[clamp(1.5rem,2.6vw,2rem)] font-semibold leading-[1.05] tracking-[-0.025em]">Pick a plan together</h2>
+      <p className="mt-1.5 text-[15px] text-gray-70">
         {needed} of {memberCount} vote{needed > 1 ? "s" : ""} decide it. Everyone&apos;s dietary needs and budget caps
         apply to every option.
       </p>
-      {error && <p className="mt-2 text-sm text-rose-600">{error}</p>}
-      <div className="mt-4 grid gap-4 xl:grid-cols-3">
-        {variants.map((v) => {
+      {error && <div className="mt-3"><ErrorNote>{error}</ErrorNote></div>}
+      <div className="mt-6 grid gap-4 xl:grid-cols-3">
+        {variants.map((v, i) => {
           const mine = me ? v.votes.includes(me.name) : false;
           return (
-            <article key={v.id} className={`flex flex-col rounded-2xl border bg-white p-4 shadow-sm ${mine ? "border-indigo-400 ring-2 ring-indigo-100" : "border-slate-200"}`}>
+            <article key={v.id} style={{ animationDelay: `${i * 80}ms` }} className={`msg-in flex flex-col rounded-3xl border bg-paper p-5 transition-colors ${mine ? "border-harbor ring-2 ring-harbor-tint" : "border-line hover:border-gray-30"}`}>
               <div className="flex items-baseline justify-between gap-2">
-                <h3 className="font-semibold text-slate-900">{v.label}</h3>
+                <h3 className="text-[17px] font-semibold tracking-[-0.01em]">{v.label}</h3>
                 {v.total_pp === cheapest && variants.length > 1 && (
-                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">lowest cost</span>
+                  <StatusPill label="Lowest cost" tone="good" />
                 )}
               </div>
-              <p className="mt-1 text-2xl font-semibold tabular-nums">
+              <p className="tabular mt-2 text-[2rem] font-semibold leading-none tracking-[-0.03em]">
                 {money(v.total_pp, v.currency)}
-                <span className="text-sm font-normal text-slate-500"> per person</span>
+                <span className="text-sm font-normal text-gray-70"> per person</span>
               </p>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-gray-70">
                 {v.days} days · {v.comfort} · {v.pace}
                 {v.budget_pp ? ` · cap ${money(v.budget_pp, v.currency)}` : ""}
               </p>
-              <ul className="mt-3 flex-1 space-y-1 text-sm text-slate-700">
+              <ul className="mt-3 flex-1 space-y-1 text-sm text-ink/80">
                 {v.highlights.map((h) => (
                   <li key={h}>• {h}</li>
                 ))}
               </ul>
-              {v.errors > 0 && <p className="mt-2 text-xs text-amber-700">⚠ {v.errors} thing(s) to check</p>}
-              <p className="mt-3 text-xs text-slate-500">
+              {v.errors > 0 && <StatusPill className="mt-3 self-start" label={`${v.errors} to check`} tone="attention" />}
+              <p className="mt-3 text-xs text-gray-70">
                 {v.votes.length ? `Votes: ${v.votes.join(", ")}` : "No votes yet"}
               </p>
               {me && (
                 <div className="mt-3 flex gap-2">
                   <button type="button" disabled={!!busy || mine} onClick={() => act(v.id, vote)}
-                    className="flex-1 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50">
-                    {mine ? "Your vote ✓" : busy === v.id ? "Voting…" : "Vote"}
+                    className={`${buttonClass("primary")} flex-1`}>
+                    {mine ? "Your vote" : busy === v.id ? "Voting…" : "Vote"}
                   </button>
                   {me.role === "organiser" && (
                     <button type="button" disabled={!!busy} onClick={() => act(v.id, choose)}
-                      className="rounded-lg border border-slate-200 px-3 py-2 text-sm hover:bg-slate-50 disabled:opacity-50">
+                      className={buttonClass("secondary")}>
                       Choose
                     </button>
                   )}

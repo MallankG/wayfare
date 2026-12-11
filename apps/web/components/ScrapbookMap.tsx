@@ -28,7 +28,7 @@ function photoMarker(place: ScrapbookPlace, onClick: () => void) {
   el.type = "button";
   el.title = `${place.name}: ${place.photos.length} photo${place.photos.length > 1 ? "s" : ""}`;
   el.setAttribute("aria-label", el.title);
-  el.className = "relative block h-12 w-12 overflow-hidden rounded-xl border-2 border-white bg-slate-200 shadow-lg transition hover:scale-110";
+  el.className = "relative block h-12 w-12 overflow-hidden rounded-xl border-2 border-white bg-line shadow-lg transition hover:scale-110";
   const img = document.createElement("img");
   img.src = place.photos[0]?.thumb ?? "";
   img.alt = "";
@@ -37,7 +37,7 @@ function photoMarker(place: ScrapbookPlace, onClick: () => void) {
   if (place.photos.length > 1) {
     const badge = document.createElement("span");
     badge.textContent = String(place.photos.length);
-    badge.className = "absolute -right-1 -top-1 rounded-full bg-indigo-600 px-1.5 text-[10px] font-bold text-white";
+    badge.className = "absolute -right-1 -top-1 rounded-full bg-harbor px-1.5 text-[10px] font-bold text-paper";
     el.appendChild(badge);
   }
   el.addEventListener("click", onClick);
@@ -155,7 +155,7 @@ export default function ScrapbookMap({ places, selected, onSelect, pinMode, onPi
 
   useEffect(() => {
     markers.current.forEach((el, key) => el.classList.toggle("ring-4", key === selected));
-    markers.current.forEach((el, key) => el.classList.toggle("ring-indigo-500", key === selected));
+    markers.current.forEach((el, key) => el.classList.toggle("ring-harbor", key === selected));
   }, [selected, places]);
 
   useEffect(() => {
