@@ -12,6 +12,7 @@ export function useRoom(tripId: string, enabled: boolean, onChange: () => void, 
   const [presence, setPresence] = useState<{ id: string; name: string }[]>([]);
   const [typing, setTyping] = useState<Record<string, number>>({});
   const [remoteStep, setRemoteStep] = useState<string | null>(null);
+  const [removed, setRemoved] = useState(false); // the organiser removed this member: their key no longer works
   const socket = useRef<WebSocket | null>(null);
   const changed = useRef(onChange);
   useEffect(() => {
@@ -39,7 +40,12 @@ export function useRoom(tripId: string, enabled: boolean, onChange: () => void, 
           reload = setTimeout(() => changed.current(), 150); // coalesce bursts of events into one reload
         }
       };
-      ws.onclose = () => {
+      ws.onclose = (e) => {
+        if (e.code === 4403) {
+          setRemoved(true); // removed from the room: retrying would only be refused
+          return;
+        }
+        if (e.code === 4401) return; // credentials refused: retrying can't fix that (a page reload explains it)
         if (!closed) retry = setTimeout(connect, 2000);
       };
     };
@@ -60,5 +66,5 @@ export function useRoom(tripId: string, enabled: boolean, onChange: () => void, 
   }, [typing]);
 
   const sendTyping = () => socket.current?.readyState === WebSocket.OPEN && socket.current.send(JSON.stringify({ type: "typing" }));
-  return { presence, typing: Object.keys(typing), remoteStep, sendTyping, photosKey };
+  return { presence, typing: Object.keys(typing), remoteStep, sendTyping, photosKey, removed };
 }

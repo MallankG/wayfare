@@ -31,6 +31,10 @@ export default function StartTrip({ initialCode = "" }: { initialCode?: string }
             ? "Too many tries. Wait a minute and try again."
             : e instanceof ApiError && e.status === 409
               ? "That room is full."
+              : e instanceof ApiError && e.status === 410
+                ? "That code has expired. Ask whoever invited you for a new one."
+                : e instanceof ApiError && e.status === 423
+                  ? "That room is locked right now. Ask the organiser to unlock it."
               : "Couldn't reach the Wayfare API. Is it running?",
       );
       setBusy(false);

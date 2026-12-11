@@ -160,7 +160,7 @@ export type Variant = {
 };
 
 export type TripView = {
-  trip: { id: string; title: string; code: string | null; channel: string };
+  trip: { id: string; title: string; code: string | null; locked: boolean; channel: string };
   mode: "edit" | "view";
   me: Member | null;
   members: Member[];
@@ -178,7 +178,9 @@ export type LiveEvent =
   | { type: "itinerary" | "variants" | "votes" | "member" | "photos" }
   | { type: "notes"; text: string; version: number; by: string }
   | { type: "presence"; members: { id: string; name: string }[] }
-  | { type: "typing"; member_id: string; name: string };
+  | { type: "typing"; member_id: string; name: string }
+  | { type: "member_removed"; member_id: string }
+  | { type: "room"; locked: boolean };
 
 export type PatchOp =
   | { type: "move_slot"; slot_id: string; to_day: number; to_index: number }
@@ -241,3 +243,21 @@ export type TemplateCard = {
 };
 
 export type TemplateDetail = TemplateCard & { itinerary: Itinerary };
+
+/** A dashboard card from POST /me/trips: one per trip this browser holds a key for. */
+export type MyTrip = {
+  trip_id: string;
+  title: string;
+  room: boolean;
+  code: string | null;
+  locked: boolean;
+  you: Member;
+  members: number;
+  voting: boolean;
+  destinations: string[];
+  start: string | null;
+  end: string | null;
+  currency: string | null;
+  total_pp: number | null;
+  last_active: string;
+};

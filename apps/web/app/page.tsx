@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import Feed from "@/components/Feed";
+import MyTrips from "@/components/MyTrips";
 import StartTrip from "@/components/StartTrip";
 
 export default function Home() {
@@ -22,6 +23,7 @@ export default function Home() {
         <li><span className="font-medium text-slate-900">Editable canvas.</span> Drag, lock, add stops; everything re-times instantly.</li>
         <li><span className="font-medium text-slate-900">Day maps.</span> Walk, metro or taxi per leg, picked for your budget.</li>
       </ul>
+      <MyTrips />
       <section className="mt-16" aria-labelledby="popular">
         <div className="flex items-baseline justify-between">
           <h2 id="popular" className="text-xl font-semibold text-slate-900">Or start from a ready-made trip</h2>

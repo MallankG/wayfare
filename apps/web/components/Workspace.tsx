@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
-import { ApiError, getKey, getTrip, setKey } from "@/lib/api";
+import { ApiError, forgetKey, getKey, getTrip, setKey } from "@/lib/api";
 import type { ItineraryEnvelope, TripView } from "@/lib/types";
 import { useRoom } from "@/lib/useRoom";
 
 import Canvas from "./Canvas";
 import Chat from "./Chat";
 import Notes from "./Notes";
+import RoomMenu from "./RoomMenu";
 import Variants from "./Variants";
 
 /** `/t/[id]`: chat on the left, canvas (or the group's options) on the right. `/share/[id]?sig=`: read-only. */
@@ -19,7 +20,6 @@ export default function Workspace({ shared = false }: { shared?: boolean }) {
   const sig = useSearchParams().get("sig");
   const [view, setView] = useState<TripView | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const [draft, setDraft] = useState("");
 
   const load = useCallback(() => {
@@ -28,14 +28,20 @@ export default function Workspace({ shared = false }: { shared?: boolean }) {
       setKey(id, decodeURIComponent(window.location.hash.slice(5)));
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
-    const request = !shared && !getKey(id) ? Promise.reject(new ApiError(403, "no key")) : getTrip(id, shared ? sig : null);
-    return request.then(setView, (e: unknown) =>
+    const held = !shared && !!getKey(id);
+    const request = !shared && !held ? Promise.reject(new ApiError(403, "no key")) : getTrip(id, shared ? sig : null);
+    return request.then(setView, (e: unknown) => {
+      if (e instanceof ApiError && e.status === 403 && held) forgetKey(id); // refused key: removed from the room
       setError(
         e instanceof ApiError && e.status === 403
-          ? shared ? "This share link isn't valid." : "This trip was created in another browser. Ask its owner for a share link."
+          ? shared
+            ? "This share link isn't valid."
+            : held
+              ? "Your link to this trip no longer works. You may have been removed; ask the organiser for a new invite."
+              : "This trip was created in another browser. Ask its owner for a share link."
           : e instanceof ApiError && e.status === 404 ? "Trip not found." : "Couldn't reach Wayfare. Is the API running?",
-      ),
-    );
+      );
+    });
   }, [id, sig, shared]);
 
   useEffect(() => {
@@ -44,6 +50,20 @@ export default function Workspace({ shared = false }: { shared?: boolean }) {
 
   const room = useRoom(id, !!view, load, shared ? sig : null);
   const setEnvelope = useCallback((e: ItineraryEnvelope) => setView((v) => (v ? { ...v, itinerary: e } : v)), []);
+  useEffect(() => {
+    if (room.removed && !shared) forgetKey(id);
+  }, [room.removed, shared, id]);
+
+  if (room.removed && !shared)
+    return (
+      <main className="grid flex-1 place-items-center p-8 text-center">
+        <div>
+          <p className="font-medium text-slate-800">You&apos;ve been removed from this room.</p>
+          <p className="mt-1 text-sm text-slate-500">Ask the organiser for a new invite if that was a mistake.</p>
+          <Link href="/" className="mt-3 inline-block text-indigo-600 hover:underline">Back to Wayfare</Link>
+        </div>
+      </main>
+    );
 
   if (error)
     return (
@@ -59,7 +79,6 @@ export default function Workspace({ shared = false }: { shared?: boolean }) {
   const readOnly = view.mode !== "edit";
   const group = view.members.length > 1 || !!view.trip.code;
   const online = new Set(room.presence.map((p) => p.id));
-  const invite = view.trip.code && typeof window !== "undefined" ? `${window.location.origin}/join?code=${view.trip.code}` : "";
 
   return (
     <main className="flex h-dvh flex-col">
@@ -68,11 +87,8 @@ export default function Workspace({ shared = false }: { shared?: boolean }) {
         <span className="text-sm text-slate-400">/</span>
         <span className="truncate text-sm text-slate-600">{view.trip.title}</span>
         {view.trip.code && (
-          <button type="button" title="Copy the invite link"
-            onClick={() => navigator.clipboard.writeText(invite).then(() => setCopied(true), () => undefined)}
-            className="rounded-full bg-indigo-50 px-2.5 py-0.5 font-mono text-xs font-semibold tracking-wider text-indigo-700 hover:bg-indigo-100">
-            {copied ? "Invite link copied" : `Room ${view.trip.code}`}
-          </button>
+          <RoomMenu tripId={id} code={view.trip.code} locked={view.trip.locked} me={view.me} members={view.members}
+            online={online} onChanged={load} />
         )}
         <div className="ml-auto flex items-center gap-1.5" aria-label="People in this trip">
           {view.members.map((m) => (

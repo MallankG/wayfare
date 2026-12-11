@@ -1,4 +1,4 @@
-import type { ItineraryEnvelope, PatchOp, PlaceRef, Scrapbook, TemplateCard, TemplateDetail, TripView } from "./types";
+import type { ItineraryEnvelope, MyTrip, PatchOp, PlaceRef, Scrapbook, TemplateCard, TemplateDetail, TripView } from "./types";
 
 export const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -7,6 +7,21 @@ const keyName = (tripId: string) => `wayfare:key:${tripId}`;
 export const getKey = (tripId: string) =>
   typeof window === "undefined" ? null : window.localStorage.getItem(keyName(tripId));
 export const setKey = (tripId: string, key: string) => window.localStorage.setItem(keyName(tripId), key);
+export const forgetKey = (tripId: string) => window.localStorage.removeItem(keyName(tripId));
+
+/** Every trip this browser holds a key for, as dashboard cards. Keys the server no longer accepts (removed from a
+ *  room, or a trip that's gone) are forgotten. There are no accounts: the keys in this browser are the account. */
+export async function myTrips(): Promise<MyTrip[]> {
+  const prefix = keyName("");
+  const trips = Object.keys(window.localStorage)
+    .filter((k) => k.startsWith(prefix))
+    .map((k) => ({ trip_id: k.slice(prefix.length), key: window.localStorage.getItem(k) ?? "" }))
+    .slice(0, 50);
+  if (!trips.length) return [];
+  const res = await call<{ trips: MyTrip[]; unknown: string[] }>("/me/trips", { method: "POST", body: JSON.stringify({ trips }) });
+  res.unknown.forEach(forgetKey);
+  return res.trips;
+}
 
 export class ApiError extends Error {
   constructor(
@@ -46,6 +61,10 @@ export const createRoom = (name: string) => call<Joined>("/rooms", { method: "PO
 export const joinRoom = (code: string, name: string) =>
   call<Joined>("/rooms/join", { method: "POST", body: JSON.stringify({ code, name }) });
 export const rotateCode = (tripId: string) => call<{ code: string }>(`/trips/${tripId}/code`, { method: "POST", tripId });
+export const lockRoom = (tripId: string, locked: boolean) =>
+  call<{ locked: boolean }>(`/trips/${tripId}/lock`, { method: "PUT", body: JSON.stringify({ locked }), tripId });
+export const removeMember = (tripId: string, memberId: string) =>
+  call<{ ok: boolean }>(`/trips/${tripId}/members/${memberId}`, { method: "DELETE", tripId });
 export const vote = (tripId: string, id: string) =>
   call<unknown>(`/trips/${tripId}/variants/${id}/vote`, { method: "POST", tripId });
 export const choose = (tripId: string, id: string) =>

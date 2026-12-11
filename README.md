@@ -56,6 +56,7 @@ Checks: `uv run pytest` in `services/agents` and `services/api` (offline, no key
 - [x] **M5 Hardening + deploy**: Alembic migrations (run on startup, locked), Redis rate limits on every costly route, friendly LLM-quota errors, Langfuse tracing, a single 512 MB container (API + in-process worker + Discord relay), Render Blueprint, weekly live evals and an image build in CI
 - [x] **M6 Ready-made trips feed**: templates as content in git (synced on startup), public cached feed with search and tags, a detail page with the full plan, "use this plan" (solo or room) that copies it onto your dates (weekday-aligned, re-checked), a generator that plans popular trips with the real agents
 - [x] **Backend complete**: room controls (lock, remove members, 30-day code expiry), PDFs in object storage, presence heartbeats, Concierge tracing, a "my trips" endpoint for dashboards, Discord slash commands, API reference + OpenAPI schema
+- [x] **Frontend F1**: "Your trips" dashboard on the home page (from the keys this browser holds), a room panel (invite link + QR code, people with presence, organiser lock / new code / remove), clear messages for expired codes, locked rooms and removed members
 
 ## Runs on free services only
 
