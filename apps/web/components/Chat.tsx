@@ -31,7 +31,7 @@ export default function Chat(props: Props) {
   const [step, setStep] = useState<string | null>(activeRun ? "Thinking" : null);
   const [run, setRun] = useState<string | null>(activeRun); // parent remounts Chat (key) when the server's active run changes
   const [error, setError] = useState<string | null>(null);
-  const bottom = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const lastTyping = useRef(0);
 
   useEffect(() => {
@@ -61,7 +61,7 @@ export default function Chat(props: Props) {
   }, [run, onRunFinished]);
 
   useEffect(() => {
-    bottom.current?.scrollIntoView({ behavior: "smooth" });
+    list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" }); // the list only, never the page
   }, [messages, pending, step, remoteStep]);
 
   async function send(text: string) {
@@ -106,7 +106,7 @@ export default function Chat(props: Props) {
         </div>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4" aria-live="polite">
+      <div ref={list} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4" aria-live="polite">
         {all.map((m, i) => {
           const prev = all[i - 1];
           const sameAsPrev = !!prev && mine(prev) === mine(m) && author(prev) === author(m);
@@ -164,12 +164,11 @@ export default function Chat(props: Props) {
         {typing.length > 0 && (
           <p className="rise-in pl-[2.625rem] pt-2 text-xs text-gray-70">{typing.join(", ")} {typing.length > 1 ? "are" : "is"} typing…</p>
         )}
-        <div ref={bottom} />
       </div>
 
       <div className="border-t border-line p-3">
         {!run && lastAssistant?.quick_replies && lastAssistant.quick_replies.length > 0 && (
-          <div className="-mx-3 mb-2.5 flex snap-x gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="-mx-3 mb-2.5 flex snap-x scroll-px-3 gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {lastAssistant.quick_replies.map((q, i) => (
               <button key={q} type="button" onClick={() => send(group ? `@wayfare ${q}` : q)}
                 style={{ animationDelay: `${i * 60}ms` }}

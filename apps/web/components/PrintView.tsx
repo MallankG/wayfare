@@ -113,7 +113,7 @@ export default function PrintView() {
                         · until {hhmm(s.end)} · {money(s.cost, cur)}
                       </span>
                     </p>
-                    {s.description && <p className="text-gray-70">{s.description}</p>}
+                    {s.description && s.description !== s.place?.name && <p className="text-gray-70">{s.description}</p>}
                     {s.tips.map((t, k) => (
                       <p key={k} className="text-xs text-gray-70">💡 {t}</p>
                     ))}

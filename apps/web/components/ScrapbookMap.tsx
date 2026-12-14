@@ -51,7 +51,8 @@ export default function ScrapbookMap({ places, selected, onSelect, pinMode, onPi
   const markers = useRef<Map<string, HTMLElement>>(new Map());
   const three = useRef<{ manager: unknown; scene: { add: (o: unknown) => void; remove: (o: unknown) => void } } | null>(null);
   const models = useRef<Map<string, unknown>>(new Map());
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(false); // style loaded: pins and camera work
+  const [ready3d, setReady3d] = useState(false); // terrain + three.js layer up: landmark models can be added
   const pinRef = useRef({ pinMode, onPin });
   useEffect(() => {
     pinRef.current = { pinMode, onPin };
@@ -59,6 +60,7 @@ export default function ScrapbookMap({ places, selected, onSelect, pinMode, onPi
 
   useEffect(() => {
     if (!box.current) return;
+    const loaded = models.current; // per map: a remount starts with an empty scene
     const m = new maplibregl.Map({
       container: box.current,
       style: STYLE,
@@ -69,7 +71,9 @@ export default function ScrapbookMap({ places, selected, onSelect, pinMode, onPi
       canvasContextAttributes: { antialias: true },
     });
     m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
-    m.on("load", async () => {
+    // Not "load": that waits for every world-view background tile, and one stalled tile would hide the pins forever.
+    m.once("style.load", async () => {
+      setReady(true);
       m.addSource("terrain", { type: "raster-dem", url: TERRAIN, tileSize: 256 });
       m.setTerrain({ source: "terrain", exaggeration: 1 });
       m.setSky({ "sky-color": "#bfdbfe", "horizon-color": "#e0f2fe", "sky-horizon-blend": 0.6 });
@@ -89,7 +93,7 @@ export default function ScrapbookMap({ places, selected, onSelect, pinMode, onPi
       } catch (e) {
         console.warn("3D landmark models unavailable", e); // the map still works with extruded buildings
       }
-      setReady(true);
+      if (map.current === m) setReady3d(true);
     });
     m.on("click", (e) => {
       if (pinRef.current.pinMode) pinRef.current.onPin(e.lngLat.lat, e.lngLat.lng);
@@ -102,7 +106,9 @@ export default function ScrapbookMap({ places, selected, onSelect, pinMode, onPi
       m.remove();
       map.current = null;
       three.current = null;
+      loaded.clear();
       setReady(false);
+      setReady3d(false);
     };
   }, []);
 
@@ -126,7 +132,7 @@ export default function ScrapbookMap({ places, selected, onSelect, pinMode, onPi
   useEffect(() => {
     const m = map.current;
     const t = three.current;
-    if (!m || !ready || !t) return;
+    if (!m || !ready3d || !t) return;
     let cancelled = false;
     (async () => {
       const { GLTFLoader } = await import("three/examples/jsm/loaders/GLTFLoader.js");
@@ -151,7 +157,7 @@ export default function ScrapbookMap({ places, selected, onSelect, pinMode, onPi
     return () => {
       cancelled = true;
     };
-  }, [places, ready]);
+  }, [places, ready3d]);
 
   useEffect(() => {
     markers.current.forEach((el, key) => el.classList.toggle("ring-4", key === selected));

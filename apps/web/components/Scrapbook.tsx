@@ -87,7 +87,7 @@ export default function Scrapbook({ tripId, places, refreshKey }: Props) {
       <div className="relative h-[60vh] overflow-hidden rounded-xl border border-line lg:h-full">
         <ScrapbookMap places={book?.places ?? []} selected={selected} onSelect={onSelect} pinMode={!!pinning} onPin={pinAt}
           handle={mapRef} />
-        <div className="absolute left-3 top-3 flex gap-2">
+        <div className="absolute left-3 right-14 top-3 flex flex-wrap gap-2">
           <button type="button" onClick={() => fileInput.current?.click()}
             className="inline-flex h-9 items-center rounded-full bg-harbor px-4 text-sm font-medium text-paper shadow-md transition-colors hover:bg-harbor-20">
             + Add photos

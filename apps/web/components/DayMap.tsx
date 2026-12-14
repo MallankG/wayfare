@@ -89,7 +89,7 @@ export default function DayMap({ day, currency, stay, highlight, onSelect, stati
       canvasContextAttributes: { preserveDrawingBuffer: !!staticMap, antialias: true },
     });
     if (!staticMap) m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
-    m.on("load", () => setReady(true));
+    m.once("style.load", () => setReady(true)); // not "load": one stalled background tile would hide the route
     map.current = m;
     const observer = new ResizeObserver(() => map.current && m.resize()); // the pane can mount before layout settles
     observer.observe(box.current);

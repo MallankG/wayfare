@@ -53,7 +53,7 @@ export default function StartTrip({ initialCode = "" }: { initialCode?: string }
       <div className="flex gap-1 rounded-full bg-wash p-1 text-sm" role="tablist" aria-label="How do you want to plan?">
         {([["solo", "Just me"], ["room", "With friends"], ["join", "Join"]] as [Mode, string][]).map(([m, label]) => (
           <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => setMode(m)}
-            className={`flex-1 rounded-full px-3 py-2 transition-colors ${mode === m ? "bg-paper font-semibold text-ink ring-1 ring-line" : "text-gray-70 hover:text-ink"}`}>
+            className={`flex-1 whitespace-nowrap rounded-full px-2.5 py-2 transition-colors ${mode === m ? "bg-paper font-semibold text-ink ring-1 ring-line" : "text-gray-70 hover:text-ink"}`}>
             {label}
           </button>
         ))}

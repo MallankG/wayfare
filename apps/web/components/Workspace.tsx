@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { Map as MapIcon, MessagesSquare } from "lucide-react";
 
 import { ApiError, forgetKey, getKey, getTrip, setKey } from "@/lib/api";
 import type { ItineraryEnvelope, TripView } from "@/lib/types";
@@ -23,6 +24,7 @@ export default function Workspace({ shared = false }: { shared?: boolean }) {
   const [view, setView] = useState<TripView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
+  const [pane, setPane] = useState<"chat" | "plan" | null>(null); // phones show one at a time; null = not chosen yet
 
   const load = useCallback(() => {
     // `/t/{id}#key=…` hands the edit key to a new browser without it ever reaching a server log.
@@ -85,6 +87,7 @@ export default function Workspace({ shared = false }: { shared?: boolean }) {
 
   const readOnly = view.mode !== "edit";
   const group = view.members.length > 1 || !!view.trip.code;
+  const shown = pane ?? (view.itinerary || view.variants.length > 0 ? "plan" : "chat");
   const online = new Set(room.presence.map((p) => p.id));
 
   return (
@@ -110,15 +113,15 @@ export default function Workspace({ shared = false }: { shared?: boolean }) {
         </div>
         {readOnly && <StatusPill label="Read-only" tone="neutral" />}
       </header>
-      <div className={`grid min-h-0 flex-1 ${readOnly ? "" : "lg:grid-cols-[400px_minmax(0,1fr)]"}`}>
+      <div className={`grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] ${readOnly ? "" : "lg:grid-cols-[400px_minmax(0,1fr)]"}`}>
         {!readOnly && (
-          <div className="min-h-0 max-lg:h-[45dvh]">
+          <div className={`min-h-0 ${shown === "chat" ? "" : "max-lg:hidden"}`}>
             <Chat key={view.active_run ?? "idle"} tripId={id} messages={view.messages} activeRun={view.active_run}
               meId={view.me?.id} group={group} remoteStep={room.remoteStep}
               typing={room.typing.filter((n) => n !== view.me?.name)} onTyping={room.sendTyping} draft={draft} setDraft={setDraft} onRunFinished={load} />
           </div>
         )}
-        <div className="min-h-0">
+        <div className={`min-h-0 min-w-0 ${readOnly || shown === "plan" ? "" : "max-lg:hidden"}`}>
           {view.variants.length > 0 ? (
             <Variants tripId={id} variants={view.variants} me={view.me} memberCount={Math.max(view.members.length, 1)}
               onChanged={load} />
@@ -140,6 +143,18 @@ export default function Workspace({ shared = false }: { shared?: boolean }) {
           )}
         </div>
       </div>
+      {!readOnly && (
+        <nav aria-label="Chat or plan" className="flex shrink-0 justify-center border-t border-line bg-paper px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 lg:hidden">
+          <div className="flex gap-1 rounded-full bg-ink p-1">
+            {([["chat", "Chat", MessagesSquare], ["plan", view.variants.length > 0 ? "Vote" : "Plan", MapIcon]] as const).map(([id_, label, Icon]) => (
+              <button key={id_} type="button" aria-pressed={shown === id_} onClick={() => setPane(id_)}
+                className={`flex h-10 items-center gap-2 rounded-full px-5 text-sm font-medium transition-colors ${shown === id_ ? "bg-sun text-ink" : "text-gray-30"}`}>
+                <Icon aria-hidden className="size-4" /> {label}
+              </button>
+            ))}
+          </div>
+        </nav>
+      )}
     </main>
   );
 }

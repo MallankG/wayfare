@@ -61,8 +61,8 @@ export default function RoomMenu({ tripId, code, locked, me, members, online, on
   return (
     <div className="relative" ref={panel}>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="dialog"
-        className="flex h-8 items-center gap-1.5 rounded-full border border-line bg-paper px-3 font-mono text-xs font-semibold tracking-wider text-ink transition-colors hover:border-ink">
-        {locked && <Lock aria-label="Locked" className="size-3.5" />}Room {code}
+        className="flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-paper px-3 font-mono text-xs font-semibold tracking-wider text-ink transition-colors hover:border-ink">
+        {locked && <Lock aria-label="Locked" className="size-3.5" />}<span className="max-sm:sr-only">Room</span>{code}
       </button>
       {open && (
         <div role="dialog" aria-label="Room" className="pop-in absolute left-0 top-full z-40 mt-2 w-80 origin-top-left rounded-3xl border border-line bg-paper p-5 shadow-2xl">

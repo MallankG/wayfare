@@ -154,7 +154,7 @@ function SlotCard(props: Props & { slot: Slot; index: number }) {
                 {slot.cost_is_estimate && slot.cost ? <span className="text-gray-70/80"> est.</span> : null}
               </span>
             </div>
-            {slot.description && <p className="mt-1 text-sm text-gray-70">{slot.description}</p>}
+            {slot.description && slot.description !== slot.place?.name && <p className="mt-1 text-sm text-gray-70">{slot.description}</p>}
             {slot.tips.length > 0 && (
               <ul className="mt-1 space-y-0.5 text-xs text-gray-70">
                 {slot.tips.map((t, i) => (
