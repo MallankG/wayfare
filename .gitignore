@@ -11,3 +11,12 @@ evals/report.json
 .mypy_cache/
 .ruff_cache/
 .pytest_cache/
+demo/*/audio/
+demo/*/.frames/
+demo/*/.tiles/
+demo/*/video-raw/
+demo/*/*.mp4
+demo/*/*.srt
+demo/*/*.log
+demo/*/error-*.png
+.ndemo/

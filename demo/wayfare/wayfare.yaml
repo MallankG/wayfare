@@ -1,0 +1,129 @@
+# The 90-second Wayfare demo. Needs `docker compose up -d` and a `wayfare_demo` database, then, from the repo root:
+#   (cd services/api && uv run python ../../demo/wayfare/server.py)     API + worker on :8010
+#   python3 demo/wayfare/tiles.py                                       map tiles on :8011
+#   cd apps/web, then with NEXT_PUBLIC_API_URL=http://localhost:8010 and
+#     NEXT_PUBLIC_MAP_STYLE=http://localhost:8011/styles/liberty: pnpm build && pnpm start -p 3010
+#   ndemo render $PWD/demo/wayfare/wayfare.yaml                         (it rewrites this file with timings)
+# Render twice: the first take fills the place and tile caches.
+app:
+  url: "http://localhost:3010/"
+  viewport: { width: 1600, height: 900 }
+  scale: 1.2
+  zoom: 1
+  colorScheme: light
+  setup:
+    - run: "pkill -f demo/wayfare/friends.py; (cd services/api && nohup uv run python ../../demo/wayfare/friends.py > ../../demo/wayfare/friends.log 2>&1 &)"
+tts: { provider: edge, voice: en-US-BrianMultilingualNeural, speed: 1.05 }
+recording: { outputDir: ".", fps: 30 }
+segments:
+  - id: hook
+    narration: "Every group trip starts like this. Six people, one chat, and nobody planning it."
+    intent: the typed group-chat question on the home page
+    timing: parallel
+    actions:
+      - { type: wait, duration: 3800 }
+  - id: room
+    narration: "Wayfare does the planning. Maya opens a room, and friends join with a code."
+    intent: open a room with friends
+    timing: parallel
+    actions:
+      - { type: click, target: { role: tab, name: "With friends" }, done: { visible: "input[aria-label='Your name']" } }
+      - { type: type, target: { label: "Your name" }, text: "Maya", delay: 70 }
+      - { type: click, target: { role: button, name: "Create a room" }, done: { visible: "textarea[aria-label='Message']" } }
+      - { type: click, target: { selector: "button[aria-haspopup='dialog']" }, done: { visible: "[role=dialog][aria-label=Room]" } }
+      - { type: wait, duration: 2200 }
+      - { type: press, key: Escape }
+  - id: chat
+    narration: "Everyone just says what they want. Maya has a budget. Sam is vegetarian. Leo only has four days."
+    intent: three people state their limits in the chat
+    timing: parallel
+    actions:
+      - { type: type, target: { selector: "textarea[aria-label=Message]:visible" }, text: "Lisbon in April? Four days, food and viewpoints, max €700 each.", delay: 28 }
+      - { type: press, key: Enter, done: { visible: "text=not leaving without", timeout: 20000 } }
+      - { type: wait, duration: 900 }
+  - id: agents
+    narration: "Then Maya asks for a plan. Wayfare's agents find real places, time every route, check opening hours, and keep to everyone's limits."
+    intent: one message starts the agents; live progress
+    timing: parallel
+    actions:
+      - { type: type, target: { selector: "textarea[aria-label=Message]:visible" }, text: "@wayfare plan it", delay: 45 }
+      - { type: press, key: Enter, done: { visible: "section[aria-label='Plan options']", timeout: 240000 } }
+  - id: vote
+    narration: "Back come three options, priced per person. Sam likes the food one. So does Maya. Two votes out of three, and it's decided."
+    intent: compare three plans; the deciding vote
+    timing: parallel
+    actions:
+      - { type: hover, target: { selector: "article:has-text('Budget-smart') h3" } }
+      - { type: wait, duration: 1300 }
+      - { type: hover, target: { selector: "article:has-text('Food lover') h3" }, done: { visible: "article:has-text('Votes: Sam')", timeout: 20000 } }
+      - { type: wait, duration: 2600 }
+      - { type: click, target: { selector: "article:has-text('Food lover') button:has-text('Vote')" }, done: { hidden: "section[aria-label='Plan options']", timeout: 20000 } }
+  - id: plan
+    narration: "And this is the plan. Hour by hour, every stop has a time, a cost, and the best way to get there."
+    intent: the hour-by-hour canvas (hero)
+    timing: parallel
+    actions:
+      - { type: wait, duration: 1600 }
+      - { type: click, target: { selector: "button:has-text('Day 2 ·')" }, done: { visible: "li:has-text('Gurkha')" } }
+      - { type: wait, duration: 1800 }
+      - { type: scroll, target: { selector: "li:has-text('Gurkha')" } }
+      - { type: wait, duration: 1200 }
+  - id: edit
+    narration: "Want longer at the monastery? Add fifteen minutes, and the rest of the day moves with it. Lock what you love, and the agents leave it alone."
+    intent: extend a stop, everything re-times; lock it
+    timing: parallel
+    actions:
+      - { type: scroll, target: { selector: "li:has-text('Jerónimos Monastery')" } }
+      - { type: wait, duration: 900 }
+      - { type: click, target: { selector: "li:has-text('Jerónimos Monastery') button[aria-label=Longer]" }, done: { visible: "li span:text-is('105 min')", timeout: 20000 } }
+      - { type: wait, duration: 2200 }
+      - { type: click, target: { selector: "li:has-text('Jerónimos Monastery') button:has-text('Lock')" }, done: { visible: "button:has-text('Unlock')", timeout: 20000 } }
+  - id: refine
+    narration: "Changed your mind? Just say so. Saturday's museum becomes a garden, and nothing else has to change."
+    intent: change the plan by asking in the chat
+    timing: parallel
+    actions:
+      - { type: click, target: { selector: "button:has-text('Day 3 ·')" }, done: { visible: "li:has-text('Calouste Gulbenkian')" } }
+      - { type: type, target: { selector: "textarea[aria-label=Message]:visible" }, text: "@wayfare swap Saturday's museum for a garden", delay: 32 }
+      - { type: press, key: Enter, done: { visible: "li:has-text('Estufa Fria')", timeout: 120000 } }
+      - { type: hover, target: { selector: "li:has-text('Estufa Fria') a:has-text('Estufa Fria')" } }
+      - { type: wait, duration: 1200 }
+  - id: map
+    narration: "Every day has its own map, with each walk and ride drawn in, timed, and priced."
+    intent: the day's route on the map
+    timing: parallel
+    actions:
+      - { type: click, target: { role: tab, name: "Map" }, done: { visible: ".maplibregl-marker >> nth=0", timeout: 20000 } }
+      - { type: wait, duration: 5200 }
+  - id: costs
+    narration: "Costs add up as you go, and the whole plan exports to PDF."
+    intent: cost breakdown and export
+    timing: parallel
+    actions:
+      - { type: click, target: { role: tab, name: "Costs" }, done: { visible: "h3:text-is('Per person')" } }
+      - { type: wait, duration: 1500 }
+      - { type: hover, target: { selector: "button:has-text('PDF')" } }
+  - id: scrapbook
+    narration: "On the trip, photos pin themselves to where they were taken. Replay the trip, and fly from stop to stop."
+    intent: geotagged photos on the 3D map, replayed
+    timing: parallel
+    actions:
+      - { type: click, target: { role: tab, name: "Scrapbook" }, done: { visible: ".maplibregl-marker >> nth=0", timeout: 20000 } }
+      - { type: wait, duration: 3600 }
+      - { type: click, target: { selector: "button:has-text('Replay trip')" } }
+      - { type: wait, duration: 5000 }
+  - id: explore
+    narration: "No group yet? Start from a ready-made trip, and make it yours."
+    intent: ready-made trips
+    timing: parallel
+    actions:
+      - { type: click, target: { selector: "a[aria-label='Wayfare, home']:visible" }, done: { visible: "#start:visible" } }
+      - { type: click, target: { selector: "nav a[href='/explore']:visible" }, done: { visible: "h1:has-text('Ready-made trips'):visible" } }
+      - { type: hover, target: { selector: "a:visible:has-text('Porto by train') >> nth=0" } }
+  - id: outro
+    narration: "So, who's planning this? Wayfare is."
+    intent: back to the opening question, answered
+    timing: parallel
+    actions:
+      - { type: click, target: { selector: "a[aria-label='Wayfare, home']:visible" }, done: { visible: "#start:visible" } }
+      - { type: wait, duration: 5200 }

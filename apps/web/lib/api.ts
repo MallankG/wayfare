@@ -1,6 +1,8 @@
 import type { ItineraryEnvelope, MyTrip, PatchOp, PlaceRef, Scrapbook, TemplateCard, TemplateDetail, TripView } from "./types";
 
 export const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+// OpenFreeMap: free OpenStreetMap vector tiles, no key. The Liberty style ships a `building-3d` extrusion layer.
+export const MAP_STYLE = process.env.NEXT_PUBLIC_MAP_STYLE ?? "https://tiles.openfreemap.org/styles/liberty";
 
 // The edit key is a bearer secret for one trip; it lives only in this browser.
 const keyName = (tripId: string) => `wayfare:key:${tripId}`;

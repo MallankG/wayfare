@@ -51,7 +51,8 @@ export default function TemplateView() {
             ? "Pick a start date within the next year."
             : "Couldn't start the trip. Is the Wayfare API reachable?",
       );
-      setBusy(null);
+    } finally {
+      setBusy(null); // Next keeps this page mounted, so "busy" would still show on return
     }
   }
 

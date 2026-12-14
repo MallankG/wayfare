@@ -4,11 +4,10 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
 
+import { MAP_STYLE } from "@/lib/api";
 import { decodePolyline, legMinutes, MODE_COLOR, MODE_ICON, money } from "@/lib/format";
 import type { Day, Leg, Stay } from "@/lib/types";
 
-// OpenFreeMap: free OpenStreetMap vector tiles, no key. The Liberty style ships a `building-3d` extrusion layer.
-const STYLE = "https://tiles.openfreemap.org/styles/liberty";
 // MapLibre 6 resolves its worker next to its own module URL, which Turbopack doesn't serve.
 // `pnpm install` copies the worker into public/ (see package.json postinstall).
 maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
@@ -81,7 +80,7 @@ export default function DayMap({ day, currency, stay, highlight, onSelect, stati
     if (!box.current) return;
     const m = new maplibregl.Map({
       container: box.current,
-      style: STYLE,
+      style: MAP_STYLE,
       center: [day.slots[0]?.place?.lng ?? stay?.lng ?? 0, day.slots[0]?.place?.lat ?? stay?.lat ?? 0],
       zoom: 12,
       interactive: !staticMap,
@@ -160,7 +159,7 @@ export default function DayMap({ day, currency, stay, highlight, onSelect, stati
     }
     for (const f of legs) for (const c of f.geometry.coordinates) bounds.extend(c);
     m.resize();
-    if (!bounds.isEmpty()) m.fitBounds(bounds, { padding: 48, maxZoom: 15, duration: staticMap ? 0 : 600 });
+    if (!bounds.isEmpty()) m.fitBounds(bounds, { padding: { top: 72, bottom: 48, left: 48, right: 48 }, maxZoom: 15, duration: staticMap ? 0 : 600 });
     if (onIdle)
       m.once("idle", () => {
         if (staticMap) {
@@ -197,12 +196,12 @@ export default function DayMap({ day, currency, stay, highlight, onSelect, stati
         <button
           type="button"
           onClick={() => setThreeD((v) => !v)}
-          className="absolute left-3 top-3 rounded-lg bg-paper/95 px-3 py-1.5 text-xs font-medium text-ink/80 shadow ring-1 ring-line hover:bg-paper"
+          className="absolute left-3 top-3 h-8 rounded-full border border-line bg-paper px-3.5 text-xs font-medium text-ink transition-colors hover:border-ink"
         >
           {threeD ? "2D" : "3D"}
         </button>
       )}
-      <div className="absolute left-16 top-3 flex flex-wrap gap-2 rounded-lg bg-paper/95 px-3 py-1.5 text-xs text-ink/80 shadow ring-1 ring-line">
+      <div className="absolute left-[4.5rem] right-14 top-3 flex w-fit flex-wrap gap-x-2 rounded-2xl border border-line bg-paper px-3.5 py-[7px] text-xs text-ink/80">
         <span>
           {MODE_ICON.walk} {walkKm.toFixed(1)} km walking
         </span>

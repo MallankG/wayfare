@@ -89,11 +89,11 @@ export default function Scrapbook({ tripId, places, refreshKey }: Props) {
           handle={mapRef} />
         <div className="absolute left-3 right-14 top-3 flex flex-wrap gap-2">
           <button type="button" onClick={() => fileInput.current?.click()}
-            className="inline-flex h-9 items-center rounded-full bg-harbor px-4 text-sm font-medium text-paper shadow-md transition-colors hover:bg-harbor-20">
+            className="inline-flex h-9 items-center rounded-full bg-harbor px-4 text-sm font-medium text-paper transition-colors hover:bg-harbor-20">
             + Add photos
           </button>
           <button type="button" onClick={replay} disabled={!book?.places.length || replaying}
-            className="rounded-lg bg-paper/95 px-3 py-1.5 text-sm shadow ring-1 ring-line hover:bg-paper disabled:opacity-50">
+            className="inline-flex h-9 items-center rounded-full border border-line bg-paper px-4 text-sm font-medium transition-colors hover:border-ink disabled:text-gray-70">
             {replaying ? "Replaying…" : "▶ Replay trip"}
           </button>
           <button type="button" disabled={!book?.places.length} onClick={async () => {
@@ -105,7 +105,7 @@ export default function Scrapbook({ tripId, places, refreshKey }: Props) {
               setNotice("Couldn't make the PDF right now.");
             }
           }}
-            className="rounded-lg bg-paper/95 px-3 py-1.5 text-sm shadow ring-1 ring-line hover:bg-paper disabled:opacity-50">
+            className="inline-flex h-9 items-center rounded-full border border-line bg-paper px-4 text-sm font-medium transition-colors hover:border-ink disabled:text-gray-70">
             PDF
           </button>
         </div>

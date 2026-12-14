@@ -4,11 +4,10 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 
-import { API } from "@/lib/api";
+import { API, MAP_STYLE } from "@/lib/api";
 import type { ScrapbookPlace } from "@/lib/types";
 
 // Free and open: OpenFreeMap vector tiles (OSM buildings extruded to real heights) + Mapterhorn terrain.
-const STYLE = "https://tiles.openfreemap.org/styles/liberty";
 const TERRAIN = "https://tiles.mapterhorn.com/tilejson.json";
 maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
 
@@ -63,7 +62,7 @@ export default function ScrapbookMap({ places, selected, onSelect, pinMode, onPi
     const loaded = models.current; // per map: a remount starts with an empty scene
     const m = new maplibregl.Map({
       container: box.current,
-      style: STYLE,
+      style: MAP_STYLE,
       center: [0, 20],
       zoom: 1.5,
       pitch: 55,

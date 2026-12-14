@@ -41,7 +41,8 @@ export default function StartTrip({ initialCode = "" }: { initialCode?: string }
                   ? "That room is locked right now. Ask the organiser to unlock it."
               : "Couldn't reach the Wayfare API. Is it running?",
       );
-      setBusy(false);
+    } finally {
+      setBusy(false); // also on success: Next keeps this page alive, so coming back must not find a stuck button
     }
   }
 
