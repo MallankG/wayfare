@@ -109,6 +109,7 @@ def lisbon_brief(**kw):
     from agents.schemas import TripBrief
 
     start = date.today() + timedelta(days=40)
+    start += timedelta(days=(1 - start.weekday()) % 7)  # Tuesday: fake sights close on Mondays
     return TripBrief(
         destinations=["Lisbon, Portugal"], start=start, end=start + timedelta(days=3), currency="EUR", **kw
     )
