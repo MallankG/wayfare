@@ -1,20 +1,22 @@
 @import "tailwindcss";
 
 /*
- * Wayfare's design system, modelled on Trojan Connect's: one deep brand colour, one warm accent, black-and-white
- * neutrals, hairline surfaces and spring-eased motion. Harbour blue is the brand (primary actions, active marks);
- * sun is the accent (highlights on dark surfaces, the caret, selection). Never sun text on white.
+ * Wayfare's design system, modelled on Trojan Connect's: one deep brand colour, one bright accent, black-and-white
+ * neutrals, hairline surfaces, spring-eased motion, and whole scenes set in the brand colour.
+ * To change the colour combination, change the two groups below (and `themeColor` in layout.tsx); nothing else names a hue.
+ *  - brand: evergreen. Primary actions, active marks, full-bleed scenes.
+ *  - accent: apricot. Big type on brand or black, the caret, selection. Never accent text on white.
  */
 @theme {
-  --color-harbor: #0b4a6f;
-  --color-harbor-10: #093f5f;
-  --color-harbor-20: #07344f;
-  --color-harbor-30: #052a40;
-  --color-harbor-tint: #e8f1f6; /* quiet selected/hover surfaces */
-  --color-sun: #ffc23d;
-  --color-sun-75: #ffd16e;
-  --color-sun-50: #ffe09e;
-  --color-sun-25: #fff0cf;
+  --color-brand: #0b4f3c;
+  --color-brand-10: #0a4635;
+  --color-brand-20: #083a2c;
+  --color-brand-30: #062b21;
+  --color-brand-tint: #e5f0eb; /* quiet selected/hover surfaces */
+  --color-accent: #ffb067;
+  --color-accent-75: #ffc28a;
+  --color-accent-50: #ffd8b3;
+  --color-accent-25: #ffeedd;
   --color-ink: #0a0a0a;
   --color-paper: #ffffff;
   --color-gray-30: #cccccc;
@@ -58,15 +60,15 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-harbor);
+  outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
 .on-dark :focus-visible {
-  outline-color: var(--color-sun);
+  outline-color: var(--color-accent);
 }
 
 ::selection {
-  background: var(--color-sun);
+  background: var(--color-accent);
   color: var(--color-ink);
 }
 
@@ -82,7 +84,7 @@ body {
   height: 0.95em;
   margin-left: 0.06em;
   vertical-align: -0.08em;
-  background: var(--color-sun);
+  background: var(--color-accent);
   animation: caret-blink 1s steps(1) infinite;
 }
 
@@ -149,10 +151,10 @@ body {
   animation: sheet-in 0.3s var(--ease-out-quint) both;
 }
 
-/* The agent is working: a soft harbour halo breathing around its avatar. */
+/* The agent is working: a soft brand halo breathing around its avatar. */
 @keyframes thinking-halo {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(11, 74, 111, 0.4); }
-  50% { box-shadow: 0 0 0 5px rgba(11, 74, 111, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-brand) 40%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-brand) 0%, transparent); }
 }
 .thinking-halo {
   animation: thinking-halo 1.8s var(--ease-out-quint) infinite;
@@ -164,7 +166,7 @@ body {
 }
 .composer:focus-within {
   background-color: var(--color-paper);
-  box-shadow: 0 0 0 2px var(--color-harbor), 0 6px 22px -10px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 0 0 2px var(--color-brand), 0 6px 22px -10px rgba(0, 0, 0, 0.3);
 }
 .composer textarea:focus-visible,
 .composer input:focus-visible {
@@ -214,7 +216,7 @@ body {
   max-height: 1100px;
   top: -28%;
   left: -18%;
-  background: radial-gradient(circle, rgba(11, 74, 111, 0.55) 0%, rgba(11, 74, 111, 0.16) 45%, transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-brand) 55%, transparent) 0%, color-mix(in srgb, var(--color-brand) 16%, transparent) 45%, transparent 70%);
   animation: aurora-a 26s var(--ease-out-quint) infinite alternate;
 }
 .tex-aurora::after {
@@ -224,7 +226,7 @@ body {
   max-height: 820px;
   right: -22%;
   bottom: -32%;
-  background: radial-gradient(circle, rgba(255, 194, 61, 0.13) 0%, rgba(255, 194, 61, 0.05) 42%, transparent 68%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-accent) 13%, transparent) 0%, color-mix(in srgb, var(--color-accent) 5%, transparent) 42%, transparent 68%);
   animation: aurora-b 32s var(--ease-out-quint) infinite alternate;
 }
 @keyframes aurora-a {

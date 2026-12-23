@@ -78,7 +78,7 @@ export default function TemplateView() {
   const now = new Date();
   const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); // local date
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="flex h-dvh flex-col max-md:pb-20">
       <TopBar active="explore" />
       <main className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <aside className="w-full shrink-0 space-y-6 overflow-y-auto border-b border-line bg-paper p-6 lg:w-[400px] lg:border-b-0 lg:border-r">

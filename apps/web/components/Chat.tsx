@@ -114,7 +114,7 @@ export default function Chat(props: Props) {
             return (
               <div key={m.id ?? `p${i}`} className={`flex justify-end ${sameAsPrev ? "pt-1" : "pt-3"}`}>
                 <p
-                  className="bubble-in w-fit max-w-[85%] whitespace-pre-wrap rounded-3xl rounded-br-md bg-harbor px-4 py-2.5 text-[15px] leading-snug text-paper"
+                  className="bubble-in w-fit max-w-[85%] whitespace-pre-wrap rounded-3xl rounded-br-md bg-brand px-4 py-2.5 text-[15px] leading-snug text-paper"
                   style={{ "--bubble-origin": "bottom right" } as React.CSSProperties}
                 >
                   {m.text}
@@ -208,7 +208,7 @@ export default function Chat(props: Props) {
             className="max-h-32 min-h-10 flex-1 resize-none self-center bg-transparent py-2 text-[15px] leading-snug placeholder:text-gray-70 focus:outline-none"
           />
           <button type="submit" disabled={!!run || !draft.trim()} aria-label="Send"
-            className="send-key grid size-10 shrink-0 place-items-center rounded-full bg-harbor text-paper hover:bg-harbor-20 disabled:bg-gray-30 disabled:text-paper">
+            className="send-key grid size-10 shrink-0 place-items-center rounded-full bg-brand text-paper hover:bg-brand-20 disabled:bg-gray-30 disabled:text-paper">
             <ArrowUp className="size-5" strokeWidth={2.5} />
           </button>
         </form>

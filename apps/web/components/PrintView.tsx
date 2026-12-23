@@ -5,8 +5,9 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { getTrip } from "@/lib/api";
-import { city, dayLabel, hhmm, legMinutes, MODE_ICON, money, timeOf } from "@/lib/format";
+import { city, dayLabel, hhmm, legMinutes, money, timeOf } from "@/lib/format";
 import type { Itinerary } from "@/lib/types";
+import { ModeIcon } from "./ui/icons";
 
 const DayMap = dynamic(() => import("./DayMap"), { ssr: false });
 
@@ -45,7 +46,7 @@ export default function PrintView() {
   return (
     <main className="mx-auto max-w-4xl p-6 text-[13px] text-ink">
       <header className="border-b border-line pb-4">
-        <p className="text-xs font-medium uppercase tracking-wide text-harbor">Wayfare itinerary</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-brand">Wayfare itinerary</p>
         <h1 className="mt-1 text-3xl font-semibold">{it.brief.destinations.map(city).join(" → ")}</h1>
         <p className="mt-1 text-gray-70">
           {dayLabel(it.brief.start)} – {dayLabel(it.brief.end)} · {it.brief.travellers} traveller(s) · {it.brief.comfort} ·{" "}
@@ -56,7 +57,7 @@ export default function PrintView() {
             <h2 className="font-semibold">Travel</h2>
             {it.legs.map((l, i) => (
               <p key={i}>
-                {MODE_ICON[l.mode]} {city(l.from_name)} → {city(l.to_name)}, {l.depart.slice(0, 10)} {timeOf(l.depart)}–
+                <ModeIcon mode={l.mode} className="size-3.5" /> {city(l.from_name)} → {city(l.to_name)}, {l.depart.slice(0, 10)} {timeOf(l.depart)}–
                 {timeOf(l.arrive)} · {money(l.cost, cur)}
                 {l.cost_is_estimate ? " (est.)" : ""}
               </p>
@@ -99,7 +100,7 @@ export default function PrintView() {
               <li key={s.id} className="break-inside-avoid">
                 {s.leg_in && legMinutes(s.leg_in) > 1 && (
                   <p className="pl-16 text-xs text-gray-70">
-                    {MODE_ICON[s.leg_in.mode]} {legMinutes(s.leg_in)} min{" "}
+                    <ModeIcon mode={s.leg_in.mode} className="size-3.5" /> {legMinutes(s.leg_in)} min{" "}
                     {s.leg_in.steps.filter((st) => st.mode !== "WALK").map((st) => st.line).filter(Boolean).join(", ")}
                     {s.leg_in.cost ? ` · ${money(s.leg_in.cost, cur)}` : ""}
                   </p>
@@ -118,7 +119,7 @@ export default function PrintView() {
                       <p key={k} className="text-xs text-gray-70">💡 {t}</p>
                     ))}
                     {s.place?.opening_hours && <p className="text-xs text-gray-70">🕘 {s.place.opening_hours}</p>}
-                    {s.booking && <p className="text-xs text-harbor">{s.booking}</p>}
+                    {s.booking && <p className="text-xs text-brand">{s.booking}</p>}
                     {s.notes && <p className="text-xs">📝 {s.notes}</p>}
                   </div>
                 </div>

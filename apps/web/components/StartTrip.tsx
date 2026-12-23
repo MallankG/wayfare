@@ -12,9 +12,9 @@ import { ErrorNote, buttonClass, inputClass } from "./ui/kit";
 type Mode = "solo" | "room" | "join";
 
 /** Start planning alone, open a room for friends, or join one with its code. */
-export default function StartTrip({ initialCode = "" }: { initialCode?: string }) {
+export default function StartTrip({ initialCode = "", joining = false }: { initialCode?: string; joining?: boolean }) {
   const router = useRouter();
-  const [mode, setMode] = useState<Mode>(initialCode ? "join" : "solo");
+  const [mode, setMode] = useState<Mode>(joining ? "join" : "solo");
   const [name, setName] = useState("");
   const [code, setCode] = useState(initialCode);
   const [busy, setBusy] = useState(false);

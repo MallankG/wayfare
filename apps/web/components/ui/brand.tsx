@@ -2,24 +2,28 @@
  * Wayfare's mark, wordmark, generated trip posters and the dark-scene texture. All drawn in code: no image files.
  */
 
-/** A paper plane in a harbour disc with a sun-gold trail. `tone` is the surface behind it. */
-export function Mark({ size = 32, className = "" }: { size?: number; className?: string }) {
+/** What the mark sits on. On dark and brand surfaces it turns accent, so it never sinks into the background. */
+export type Surface = "light" | "dark" | "brand";
+
+/** A paper plane in a disc, with a dotted trail. */
+export function Mark({ size = 32, tone = "light", className = "" }: { size?: number; tone?: Surface; className?: string }) {
+  const [disc, plane, trail] = tone === "light" ? ["brand", "paper", "accent"] : ["accent", "brand-30", "brand"];
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className={`shrink-0 ${className}`}>
-      <circle cx="16" cy="16" r="16" fill="var(--color-harbor)" />
-      <path d="M8.5 17.2c3.2 1.4 6.3 1.6 9.4.6" stroke="var(--color-sun)" strokeWidth="1.8" strokeLinecap="round" fill="none" strokeDasharray="0.1 3.2" />
-      <path d="M24.5 8.5 7.8 15.2l6.1 2.1 2.2 6.1 8.4-14.9Z" fill="var(--color-paper)" />
-      <path d="m13.9 17.3 4.6-4.4" stroke="var(--color-harbor)" strokeWidth="1.3" strokeLinecap="round" />
+      <circle cx="16" cy="16" r="16" fill={`var(--color-${disc})`} />
+      <path d="M8.5 17.2c3.2 1.4 6.3 1.6 9.4.6" stroke={`var(--color-${trail})`} strokeWidth="1.8" strokeLinecap="round" fill="none" strokeDasharray="0.1 3.2" />
+      <path d="M24.5 8.5 7.8 15.2l6.1 2.1 2.2 6.1 8.4-14.9Z" fill={`var(--color-${plane})`} />
+      <path d="m13.9 17.3 4.6-4.4" stroke={`var(--color-${disc})`} strokeWidth="1.3" strokeLinecap="round" />
     </svg>
   );
 }
 
-export function Wordmark({ tone = "light", className = "" }: { tone?: "light" | "dark"; className?: string }) {
+export function Wordmark({ tone = "light", className = "" }: { tone?: Surface; className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
-      <Mark size={30} />
+      <Mark size={30} tone={tone} />
       <span
-        className={`text-[22px] font-semibold tracking-[-0.03em] ${tone === "dark" ? "text-paper" : "text-ink"}`}
+        className={`text-[22px] font-semibold tracking-[-0.03em] ${tone === "light" ? "text-ink" : tone === "dark" ? "text-paper" : "text-accent"}`}
         style={{ fontVariationSettings: '"wdth" 92' }}
       >
         Wayfare
@@ -30,14 +34,14 @@ export function Wordmark({ tone = "light", className = "" }: { tone?: "light" | 
 
 type Palette = { bg: string; shape: string; text: string };
 const PALETTES: Palette[] = [
-  { bg: "#0b4a6f", shape: "#07344f", text: "#ffc23d" },
-  { bg: "#ffc23d", shape: "#ffe09e", text: "#0b4a6f" },
-  { bg: "#0a0a0a", shape: "#0b4a6f", text: "#ffc23d" },
+  { bg: "var(--color-brand)", shape: "var(--color-brand-20)", text: "var(--color-accent)" },
+  { bg: "var(--color-accent)", shape: "var(--color-accent-50)", text: "var(--color-brand)" },
+  { bg: "#0a0a0a", shape: "var(--color-brand)", text: "var(--color-accent)" },
   { bg: "#1f9e9a", shape: "#ffe09e", text: "#0a0a0a" },
   { bg: "#f2c6a7", shape: "#f26178", text: "#0a0a0a" },
   { bg: "#dae343", shape: "#6f8a13", text: "#0a0a0a" },
   { bg: "#ff9015", shape: "#ffd16e", text: "#0a0a0a" },
-  { bg: "#2b5597", shape: "#ffc23d", text: "#ffffff" },
+  { bg: "#2b5597", shape: "var(--color-accent)", text: "#ffffff" },
 ];
 
 function hash(input: string) {
@@ -75,7 +79,7 @@ export function Poster({ seed, label, className = "" }: { seed: string; label: s
 }
 
 /** Decorative backdrop for dark scenes (aurora, grid, grain, vignette). The parent needs `relative`. */
-export function Texture({ variant = "full" }: { variant?: "full" | "quiet" }) {
+export function Texture({ variant = "full" }: { variant?: "full" | "quiet" | "grain" }) {
   return (
     <div aria-hidden className="tex">
       {variant === "full" && (
@@ -85,7 +89,7 @@ export function Texture({ variant = "full" }: { variant?: "full" | "quiet" }) {
         </>
       )}
       <div className="tex-grain" />
-      <div className="tex-vignette" />
+      {variant !== "grain" && <div className="tex-vignette" />}
     </div>
   );
 }

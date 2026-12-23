@@ -10,10 +10,15 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useEffect, useState } from "react";
+import { BedDouble, Clock3, GripVertical, Lightbulb, Lock, LockOpen, NotebookPen, Pin, Plus } from "lucide-react";
 
 import { searchPlaces } from "@/lib/api";
-import { categoryIcon, hhmm, legMinutes, MODE_ICON, minutes, money } from "@/lib/format";
+import { hhmm, legMinutes, minutes, money } from "@/lib/format";
 import type { Day, Leg, PatchOp, PlaceRef, Slot } from "@/lib/types";
+
+import { ModeIcon, PlaceIcon } from "./ui/icons";
+
+const TOOL = "inline-flex items-center gap-1 rounded-full border border-line bg-paper px-2.5 py-1 transition-colors hover:border-ink";
 
 type Props = {
   tripId: string;
@@ -31,10 +36,10 @@ function LegLine({ leg, currency }: { leg: Leg; currency: string }) {
   const [open, setOpen] = useState(false);
   const rides = leg.steps.filter((s) => s.mode !== "WALK");
   return (
-    <div className="ml-4 border-l-2 border-dashed border-line py-1.5 pl-5 text-xs text-gray-70">
+    <div className="ml-[2.15rem] border-l-2 border-line py-2.5 pl-5 text-[13px] text-gray-70">
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex flex-wrap items-center gap-1.5 text-left">
-        <span aria-hidden>{MODE_ICON[leg.mode]}</span>
-        <span className="font-medium text-gray-70">{legMinutes(leg)} min</span>
+        <ModeIcon mode={leg.mode} />
+        <span className="font-semibold text-ink">{legMinutes(leg)} min</span>
         {rides.map((s, i) => (
           <span
             key={i}
@@ -83,8 +88,8 @@ function SlotCard(props: Props & { slot: Slot; index: number }) {
       {slot.leg_in && legMinutes(slot.leg_in) > 1 && <LegLine leg={slot.leg_in} currency={currency} />}
       <div
         id={`slot-${slot.id}`}
-        className={`msg-in group rounded-2xl border bg-paper p-4 transition-colors ${
-          highlight === slot.id ? "border-harbor ring-2 ring-harbor-tint" : "border-line hover:border-gray-30"
+        className={`msg-in group rounded-3xl border bg-paper p-4 transition-colors ${
+          highlight === slot.id ? "border-brand ring-2 ring-brand-tint" : "border-line hover:border-gray-30"
         } ${slot.warnings.length ? "border-l-4 border-l-mark-orange" : ""}`}
       >
         <div className="flex items-start gap-3">
@@ -96,12 +101,12 @@ function SlotCard(props: Props & { slot: Slot; index: number }) {
               aria-label={`Drag ${place?.name ?? "stop"} to reorder`}
               className="mt-0.5 cursor-grab touch-none text-gray-70/80 hover:text-gray-70"
             >
-              ⋮⋮
+              <GripVertical aria-hidden className="size-4" />
             </button>
           )}
-          <div className="tabular w-24 shrink-0 text-sm">
+          <div className="tabular w-[4.75rem] shrink-0 sm:w-28">
             {readOnly ? (
-              <span className="font-semibold text-ink">{hhmm(slot.start)}</span>
+              <span className="text-xl font-semibold leading-none tracking-[-0.03em]">{hhmm(slot.start)}</span>
             ) : (
               <input
                 type="time"
@@ -113,23 +118,25 @@ function SlotCard(props: Props & { slot: Slot; index: number }) {
                   e.target.value !== hhmm(slot.start) &&
                   onOp?.({ type: "update_slot", slot_id: slot.id, pinned_start: `${e.target.value}:00` })
                 }
-                className="w-full rounded border border-transparent bg-transparent font-semibold text-ink hover:border-line focus:border-harbor/40 focus:outline-none"
+                className="w-full rounded border border-transparent bg-transparent text-base font-semibold leading-none sm:text-xl [&::-webkit-calendar-picker-indicator]:hidden tracking-[-0.03em] text-ink hover:border-line focus:border-brand/40 focus:outline-none"
               />
             )}
-            <div className="text-xs text-gray-70/80">until {hhmm(slot.end)}</div>
+            <div className="mt-1 text-xs text-gray-70">until {hhmm(slot.end)}</div>
             {slot.pinned_start && !readOnly && (
               <button
                 type="button"
                 onClick={() => onOp?.({ type: "update_slot", slot_id: slot.id, clear_pin: true })}
-                className="text-[11px] text-harbor hover:underline"
+                className="mt-1 inline-flex items-center gap-1 text-[11px] text-brand hover:underline"
               >
-                📌 unpin
+                <Pin aria-hidden className="size-3" /> unpin
               </button>
             )}
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span aria-hidden>{categoryIcon(place?.category ?? "", slot.kind)}</span>
+              <span className={`grid size-8 shrink-0 place-items-center rounded-full ${slot.kind === "meal" ? "bg-accent-25 text-ink" : "bg-brand-tint text-brand"}`}>
+                <PlaceIcon category={place?.category ?? ""} kind={slot.kind} />
+              </span>
               {place ? (
                 <a
                   href={`https://www.openstreetmap.org/${place.place_id.replace("osm:", "")}`}
@@ -143,12 +150,12 @@ function SlotCard(props: Props & { slot: Slot; index: number }) {
                 <span className="font-semibold">{slot.kind}</span>
               )}
               {slot.source === "must_visit" && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-sun bg-sun-25 px-2 py-0.5 text-[11px] font-medium text-ink">must-visit</span>
+                <span className="inline-flex items-center gap-1 rounded-full border border-accent bg-accent-25 px-2 py-0.5 text-[11px] font-medium text-ink">must-visit</span>
               )}
               {slot.source === "user_edit" && (
                 <span className="rounded-full border border-line px-2 py-0.5 text-[11px] font-medium text-ink">added by you</span>
               )}
-              {slot.locked && <span title="Locked: the agent won't move it">🔒</span>}
+              {slot.locked && <span title="Locked: the agent won't move it"><Lock aria-label="Locked" className="size-3.5 text-brand" /></span>}
               <span className="ml-auto text-sm text-gray-70">
                 {money(slot.cost, currency)}
                 {slot.cost_is_estimate && slot.cost ? <span className="text-gray-70/80"> est.</span> : null}
@@ -158,24 +165,24 @@ function SlotCard(props: Props & { slot: Slot; index: number }) {
             {slot.tips.length > 0 && (
               <ul className="mt-1 space-y-0.5 text-xs text-gray-70">
                 {slot.tips.map((t, i) => (
-                  <li key={i}>💡 {t}</li>
+                  <li key={i} className="flex gap-1.5"><Lightbulb aria-hidden className="mt-px size-3.5 shrink-0" /> {t}</li>
                 ))}
               </ul>
             )}
             <div className="mt-1 flex flex-wrap gap-3 text-xs text-gray-70/80">
-              {place?.opening_hours && <span>🕘 {place.opening_hours}</span>}
+              {place?.opening_hours && <span className="inline-flex gap-1.5"><Clock3 aria-hidden className="mt-px size-3.5 shrink-0" /> {place.opening_hours}</span>}
               {slot.booking && (
-                <a href={slot.booking} target="_blank" rel="noreferrer" className="text-harbor hover:underline">
+                <a href={slot.booking} target="_blank" rel="noreferrer" className="text-brand hover:underline">
                   Website / tickets
                 </a>
               )}
             </div>
             {slot.warnings.map((w, i) => (
               <p key={i} className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-ink"><span aria-hidden className="mt-1 size-1.5 shrink-0 rounded-full bg-mark-orange" />
-                ⚠ {w}
+                {w}
               </p>
             ))}
-            {slot.notes && !editingNotes && <p className="mt-1.5 rounded-xl bg-sun-25 px-3 py-1.5 font-serif text-[14px] italic text-ink">{slot.notes}</p>}
+            {slot.notes && !editingNotes && <p className="mt-1.5 rounded-xl bg-accent-25 px-3 py-1.5 font-serif text-[14px] italic text-ink">{slot.notes}</p>}
             {editingNotes && (
               <div className="mt-2 flex gap-2">
                 <textarea
@@ -192,35 +199,36 @@ function SlotCard(props: Props & { slot: Slot; index: number }) {
                     onOp?.({ type: "update_slot", slot_id: slot.id, notes });
                     setEditingNotes(false);
                   }}
-                  className="self-end rounded-full bg-harbor px-3 py-1.5 text-xs font-medium text-paper hover:bg-harbor-20"
+                  className="self-end rounded-full bg-brand px-3 py-1.5 text-xs font-medium text-paper hover:bg-brand-20"
                 >
                   Save
                 </button>
               </div>
             )}
             {!readOnly && (
-              <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-gray-70 opacity-70 transition group-hover:opacity-100 focus-within:opacity-100">
+              <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-ink opacity-70 transition group-hover:opacity-100 focus-within:opacity-100">
                 <span>{duration} min</span>
-                <button type="button" aria-label="Shorter" className="rounded-full border border-line px-2 py-0.5 transition-colors hover:border-ink"
+                <button type="button" aria-label="Shorter" className={TOOL}
                   onClick={() => onOp?.({ type: "update_slot", slot_id: slot.id, duration_min: Math.max(15, duration - 15) })}>
                   −15
                 </button>
-                <button type="button" aria-label="Longer" className="rounded-full border border-line px-2 py-0.5 transition-colors hover:border-ink"
+                <button type="button" aria-label="Longer" className={TOOL}
                   onClick={() => onOp?.({ type: "update_slot", slot_id: slot.id, duration_min: duration + 15 })}>
                   +15
                 </button>
-                <button type="button" className="rounded-full border border-line px-2 py-0.5 transition-colors hover:border-ink" onClick={() => setEditingNotes((v) => !v)}>
-                  📝 Note
+                <button type="button" className={TOOL} onClick={() => setEditingNotes((v) => !v)}>
+                  <NotebookPen aria-hidden className="size-3" /> Note
                 </button>
-                <button type="button" className="rounded-full border border-line px-2 py-0.5 transition-colors hover:border-ink"
+                <button type="button" className={TOOL}
                   onClick={() => onOp?.({ type: "lock_slot", slot_id: slot.id, locked: !slot.locked })}>
-                  {slot.locked ? "🔓 Unlock" : "🔒 Lock"}
+                  {slot.locked ? <LockOpen aria-hidden className="size-3" /> : <Lock aria-hidden className="size-3" />}
+                  {slot.locked ? "Unlock" : "Lock"}
                 </button>
                 <select
                   aria-label="Move to day"
                   value=""
                   onChange={(e) => onOp?.({ type: "move_slot", slot_id: slot.id, to_day: Number(e.target.value), to_index: 99 })}
-                  className="rounded-full border border-line bg-paper px-2 py-0.5"
+                  className={TOOL}
                 >
                   <option value="" disabled>
                     Move to…
@@ -234,7 +242,7 @@ function SlotCard(props: Props & { slot: Slot; index: number }) {
                     ))}
                 </select>
                 <button type="button" disabled={slot.locked}
-                  className="rounded-full border border-line px-2 py-0.5 text-mark-red transition-colors hover:border-mark-red disabled:opacity-40"
+                  className={`${TOOL} disabled:opacity-40`}
                   onClick={() => onOp?.({ type: "remove_slot", slot_id: slot.id })}>
                   Remove
                 </button>
@@ -263,8 +271,8 @@ function AddStop({ tripId, dayIndex, count, onOp }: { tripId: string; dayIndex: 
   if (!open)
     return (
       <button type="button" onClick={() => setOpen(true)}
-        className="ml-4 mt-3 rounded-full border border-dashed border-gray-30 px-4 py-1.5 text-sm text-gray-70 transition-colors hover:border-ink hover:text-ink">
-        + Add a stop
+        className="ml-4 mt-3 inline-flex items-center gap-1.5 rounded-full border border-dashed border-gray-30 px-4 py-1.5 text-sm text-gray-70 transition-colors hover:border-ink hover:text-ink">
+        <Plus aria-hidden className="size-4" /> Add a stop
       </button>
     );
   return (
@@ -283,7 +291,7 @@ function AddStop({ tripId, dayIndex, count, onOp }: { tripId: string; dayIndex: 
                   setQ("");
                 }}
                 className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-wash">
-                <span aria-hidden>{categoryIcon(p.category, meal ? "meal" : "activity")}</span>
+                <PlaceIcon category={p.category} kind={meal ? "meal" : "activity"} className="size-4 text-brand" />
                 <span className="font-medium">{p.name}</span>
                 <span className="text-xs text-gray-70/80">{p.category}</span>
               </button>
@@ -326,7 +334,7 @@ export default function Timeline(props: Props) {
       {day.leg_home && legMinutes(day.leg_home) > 1 && (
         <div className="mt-1">
           <LegLine leg={day.leg_home} currency={props.currency} />
-          <p className="ml-4 text-xs text-gray-70/80">🛏 back at the hotel by {day.leg_home.arrive.slice(11, 16)}</p>
+          <p className="ml-4 flex items-center gap-1.5 text-[13px] text-gray-70"><BedDouble aria-hidden className="size-4" /> back at the hotel by {day.leg_home.arrive.slice(11, 16)}</p>
         </div>
       )}
       {day.unscheduled.length > 0 && (

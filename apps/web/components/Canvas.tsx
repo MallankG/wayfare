@@ -3,15 +3,16 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { FileDown, Share2, Undo2 } from "lucide-react";
+import { BedDouble, FileDown, Share2, Undo2 } from "lucide-react";
 
 import { ApiError, downloadPdf, patchItinerary, restoreVersion, shareLink } from "@/lib/api";
-import { city, dayLabel, money, timeOf, MODE_ICON } from "@/lib/format";
+import { city, dayLabel, money, timeOf } from "@/lib/format";
 import type { Day, ItineraryEnvelope, PatchOp } from "@/lib/types";
 
 import Notes from "./Notes";
 import Scrapbook from "./Scrapbook";
 import Timeline from "./Timeline";
+import { ModeIcon } from "./ui/icons";
 import { Chips, StatusPill, Tabs, buttonClass } from "./ui/kit";
 
 const DayMap = dynamic(() => import("./DayMap"), { ssr: false, loading: () => <div className="h-full animate-pulse rounded-xl bg-wash" /> });
@@ -130,22 +131,44 @@ export default function Canvas({ tripId, envelope, onChange, readOnly, preview, 
     }
   }
 
+  const budget = it.brief.budget_pp;
+  const today = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD, local
+  const daysToGo = Math.round((Date.parse(it.brief.start) - Date.parse(today)) / 86400000);
   const errors = it.validation.issues.filter((i) => i.severity === "error");
 
   return (
     <section className="flex h-full min-h-0 flex-col bg-wash/60">
       <header className="border-b border-line bg-paper px-5 pt-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="min-w-0">
-            <h2 className="truncate text-xl font-semibold tracking-[-0.02em] text-ink">{it.brief.destinations.map(city).join(" → ")}</h2>
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-3 pt-2">
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] text-gray-70">
+              {preview ? "Ready-made trip" : daysToGo > 0 ? `${daysToGo} day${daysToGo > 1 ? "s" : ""} to go` : "Your trip"}
+            </p>
+            <h2 className="truncate text-[clamp(1.75rem,3.2vw,2.75rem)] font-bold leading-[1.05] tracking-[-0.035em] text-ink" style={{ fontVariationSettings: '"wdth" 88' }}>{it.brief.destinations.map(city).join(" → ")}</h2>
             <p className="tabular text-[13px] text-gray-70">
               {dayLabel(it.brief.start)} – {dayLabel(it.brief.end)} · {it.brief.travellers} traveller
-              {it.brief.travellers > 1 ? "s" : ""} · {it.brief.comfort} · {it.brief.pace} ·{" "}
-              <span className="font-semibold text-ink">{money(it.total_pp, cur)} per person</span>
-              {it.brief.budget_pp ? ` of ${money(it.brief.budget_pp, cur)}` : ""}
+              {it.brief.travellers > 1 ? "s" : ""} · {it.brief.comfort} · {it.brief.pace}
             </p>
           </div>
-          <div className="ml-auto flex items-center gap-2 text-sm">
+          <div className="shrink-0 sm:text-right">
+            <p className="tabular text-[clamp(1.75rem,3.2vw,2.75rem)] font-bold leading-none tracking-[-0.035em] text-brand" style={{ fontVariationSettings: '"wdth" 88' }}>
+              {money(it.total_pp, cur)}
+            </p>
+            <p className="tabular mt-1 text-[13px] text-gray-70">per person{budget ? ` of ${money(budget, cur)}` : ""}</p>
+            {budget ? (
+              <div aria-hidden className="mt-1.5 h-1 w-32 overflow-hidden rounded-full bg-line sm:ml-auto">
+                <div className={`h-1 rounded-full ${it.total_pp > budget ? "bg-mark-orange" : "bg-brand"}`} style={{ width: `${Math.min(100, (it.total_pp / budget) * 100)}%` }} />
+              </div>
+            ) : null}
+          </div>
+        </div>
+        <div className="mt-2 flex flex-wrap-reverse items-center justify-between gap-x-4">
+          <Tabs label="Canvas views" className="min-w-0 border-b-0" value={tab} onChange={setTab}
+            tabs={(["timeline", "map", "costs", ...(preview ? [] : ["notes"]), ...(readOnly ? [] : ["scrapbook"])] as Tab[]).map((t) => ({
+              id: t,
+              label: t[0].toUpperCase() + t.slice(1),
+            }))} />
+          <div className="flex items-center gap-2 py-1.5 text-sm">
             {busy && <StatusPill label="Saving" tone="progress" />}
             {!readOnly && (
               <button type="button" onClick={undo} disabled={undoFrom <= 1} className={buttonClass("secondary", "sm")}>
@@ -164,20 +187,15 @@ export default function Canvas({ tripId, envelope, onChange, readOnly, preview, 
             )}
           </div>
         </div>
-        {notice && <p className="rise-in mt-2 break-all rounded-xl bg-harbor-tint px-3.5 py-2 text-[13px] text-harbor-30">{notice}</p>}
+        {notice && <p className="rise-in mb-3 mt-2 break-all rounded-xl bg-brand-tint px-3.5 py-2 text-[13px] text-brand-30">{notice}</p>}
         {errors.length > 0 && (
-          <p className="rise-in mt-2 flex items-start gap-2 rounded-xl border border-line px-3.5 py-2 text-[13px]">
+          <p className="rise-in mb-3 mt-2 flex items-start gap-2 rounded-xl border border-line px-3.5 py-2 text-[13px]">
             <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-mark-orange" />
             <span>
               <span className="font-semibold">{errors.length} thing{errors.length > 1 ? "s" : ""} to check:</span> {errors[0].message}
             </span>
           </p>
         )}
-        <Tabs label="Canvas views" className="mt-1.5 border-b-0" value={tab} onChange={setTab}
-          tabs={(["timeline", "map", "costs", ...(preview ? [] : ["notes"]), ...(readOnly ? [] : ["scrapbook"])] as Tab[]).map((t) => ({
-            id: t,
-            label: t[0].toUpperCase() + t.slice(1),
-          }))} />
       </header>
 
       {(tab === "timeline" || tab === "map") && (
@@ -205,7 +223,7 @@ export default function Canvas({ tripId, envelope, onChange, readOnly, preview, 
             )}
             <div className={tab === "map" ? "min-h-0 overflow-auto" : "mx-auto max-w-3xl"}>
               <div className="mb-3 flex items-baseline justify-between">
-                <h3 className="font-semibold text-ink">
+                <h3 className="text-xl font-semibold tracking-[-0.02em] text-ink">
                   {day.theme || `Day ${dayIndex + 1}`} <span className="font-normal text-gray-70">· {city(day.city)}</span>
                 </h3>
                 <span className="text-xs text-gray-70">
@@ -213,7 +231,7 @@ export default function Canvas({ tripId, envelope, onChange, readOnly, preview, 
                   {money(day.subtotal, cur)}
                 </span>
               </div>
-              {stay && <p className="mb-2 text-xs text-gray-70">🛏 {stay.name}</p>}
+              {stay && <p className="mb-2 flex items-center gap-1.5 text-[13px] text-gray-70"><BedDouble aria-hidden className="size-4" /> {stay.name}</p>}
               <Timeline tripId={tripId} day={day} dayIndex={dayIndex} dayCount={it.days.length} currency={cur}
                 readOnly={readOnly} highlight={hover} onHover={setHover} onOp={apply} />
             </div>
@@ -237,7 +255,7 @@ function Costs({ envelope }: { envelope: ItineraryEnvelope }) {
             <div key={k} className="flex items-center gap-3 text-sm">
               <span className="w-32 capitalize text-gray-70">{k.replace("_", " ")}</span>
               <div className="h-2 flex-1 overflow-hidden rounded-full bg-wash">
-                <div className="h-2 rounded-full bg-harbor transition-[width] duration-700 [transition-timing-function:var(--ease-out-quint)]" style={{ width: `${(v / total) * 100}%` }} />
+                <div className="h-2 rounded-full bg-brand transition-[width] duration-700 [transition-timing-function:var(--ease-out-quint)]" style={{ width: `${(v / total) * 100}%` }} />
               </div>
               <span className="tabular w-20 text-right">{money(v, cur)}</span>
             </div>
@@ -250,11 +268,11 @@ function Costs({ envelope }: { envelope: ItineraryEnvelope }) {
         <ul className="mt-2 space-y-2 text-sm">
           {it.legs.map((l, i) => (
             <li key={i} className="flex flex-wrap items-center gap-2">
-              <span>{MODE_ICON[l.mode]}</span>
+              <ModeIcon mode={l.mode} className="size-4 text-brand" />
               <span className="font-medium">{city(l.from_name)} → {city(l.to_name)}</span>
               <span className="text-gray-70">{l.depart.slice(0, 10)} {timeOf(l.depart)}–{timeOf(l.arrive)}</span>
               <span>{money(l.cost, cur)}{l.cost_is_estimate ? " est." : ""}</span>
-              {l.deep_link && <a href={l.deep_link} target="_blank" rel="noreferrer" className="text-harbor hover:underline">Check prices</a>}
+              {l.deep_link && <a href={l.deep_link} target="_blank" rel="noreferrer" className="text-brand hover:underline">Check prices</a>}
             </li>
           ))}
           {it.legs.length === 0 && <li className="text-gray-70">No long-distance travel.</li>}
@@ -265,11 +283,11 @@ function Costs({ envelope }: { envelope: ItineraryEnvelope }) {
         <ul className="mt-2 space-y-2 text-sm">
           {it.stays.map((s, i) => (
             <li key={i} className="flex flex-wrap items-center gap-2">
-              <span>🛏</span>
+              <BedDouble aria-hidden className="size-4 text-brand" />
               <span className="font-medium">{s.name}</span>
               <span className="text-gray-70">{s.check_in} → {s.check_out}</span>
               <span>{money(s.nightly, cur)}/night{s.cost_is_estimate ? " est." : ""}</span>
-              {s.deep_link && <a href={s.deep_link} target="_blank" rel="noreferrer" className="text-harbor hover:underline">Find rooms</a>}
+              {s.deep_link && <a href={s.deep_link} target="_blank" rel="noreferrer" className="text-brand hover:underline">Find rooms</a>}
             </li>
           ))}
         </ul>

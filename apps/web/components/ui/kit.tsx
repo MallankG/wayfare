@@ -186,7 +186,7 @@ export function PageHeader({ title, lead, action }: { title: string; lead?: stri
   );
 }
 
-export function Avatar({ name, className = "size-9 text-xs", tone = "ink" }: { name: string; className?: string; tone?: "ink" | "harbor" }) {
+export function Avatar({ name, className = "size-9 text-xs", tone = "ink" }: { name: string; className?: string; tone?: "ink" | "brand" }) {
   const initials = name
     .split(" ")
     .map((w) => w[0])
@@ -196,7 +196,7 @@ export function Avatar({ name, className = "size-9 text-xs", tone = "ink" }: { n
   return (
     <span
       aria-hidden
-      className={`grid shrink-0 place-items-center rounded-full font-semibold text-sun ${tone === "ink" ? "bg-ink" : "bg-harbor"} ${className}`}
+      className={`grid shrink-0 place-items-center rounded-full font-semibold text-accent ${tone === "ink" ? "bg-ink" : "bg-brand"} ${className}`}
     >
       {initials}
     </span>
@@ -274,7 +274,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toast && (
           <p key={toast.id} className="msg-in flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-sm font-medium text-paper shadow-lg">
             {toast.tone === "good" ? (
-              <Check aria-hidden className="size-4 text-sun" strokeWidth={3} />
+              <Check aria-hidden className="size-4 text-accent" strokeWidth={3} />
             ) : (
               <span aria-hidden className="size-2 rounded-full bg-mark-red" />
             )}

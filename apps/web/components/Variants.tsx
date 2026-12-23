@@ -1,12 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { Check } from "lucide-react";
 
 import { choose, vote } from "@/lib/api";
 import { money } from "@/lib/format";
 import type { Member, Variant } from "@/lib/types";
 
-import { ErrorNote, StatusPill, buttonClass } from "./ui/kit";
+import { Avatar, ErrorNote, StatusPill, buttonClass } from "./ui/kit";
+
+// Each option gets its own block of colour, so people can say "the green one".
+const BLOCK = ["bg-brand text-accent", "bg-accent text-brand-30", "bg-ink text-accent"];
 
 type Props = {
   tripId: string;
@@ -38,7 +42,7 @@ export default function Variants({ tripId, variants, me, memberCount, onChanged 
 
   return (
     <section className="h-full overflow-auto bg-wash/60 p-6" aria-label="Plan options">
-      <h2 className="text-[clamp(1.5rem,2.6vw,2rem)] font-semibold leading-[1.05] tracking-[-0.025em]">Pick a plan together</h2>
+      <h2 className="text-[clamp(2rem,4vw,3.25rem)] font-bold leading-[0.95] tracking-[-0.035em]" style={{ fontVariationSettings: '"wdth" 84' }}>Pick a plan together</h2>
       <p className="mt-1.5 text-[15px] text-gray-70">
         {needed} of {memberCount} vote{needed > 1 ? "s" : ""} decide it. Everyone&apos;s dietary needs and budget caps
         apply to every option.
@@ -48,28 +52,36 @@ export default function Variants({ tripId, variants, me, memberCount, onChanged 
         {variants.map((v, i) => {
           const mine = me ? v.votes.includes(me.name) : false;
           return (
-            <article key={v.id} style={{ animationDelay: `${i * 80}ms` }} className={`msg-in flex flex-col rounded-3xl border bg-paper p-5 transition-colors ${mine ? "border-harbor ring-2 ring-harbor-tint" : "border-line hover:border-gray-30"}`}>
-              <div className="flex items-baseline justify-between gap-2">
-                <h3 className="text-[17px] font-semibold tracking-[-0.01em]">{v.label}</h3>
+            <article key={v.id} style={{ animationDelay: `${i * 80}ms` }} className={`msg-in flex flex-col overflow-hidden rounded-3xl border bg-paper transition-colors ${mine ? "border-brand ring-2 ring-brand-tint" : "border-line hover:border-gray-30"}`}>
+              <div className={`flex min-h-32 flex-col justify-between gap-4 p-5 ${BLOCK[i % BLOCK.length]}`}>
+                <div className="flex min-h-6 justify-end">
                 {v.total_pp === cheapest && variants.length > 1 && (
                   <StatusPill label="Lowest cost" tone="good" />
                 )}
+                </div>
+                <h3 className="text-[1.75rem] font-bold leading-[0.95] tracking-[-0.03em]" style={{ fontVariationSettings: '"wdth" 86' }}>{v.label}</h3>
               </div>
-              <p className="tabular mt-2 text-[2rem] font-semibold leading-none tracking-[-0.03em]">
+              <div className="flex flex-1 flex-col p-5">
+              <p className="tabular text-[2.25rem] font-semibold leading-none tracking-[-0.03em]">
                 {money(v.total_pp, v.currency)}
-                <span className="text-sm font-normal text-gray-70"> per person</span>
+                <span className="text-sm font-normal tracking-normal text-gray-70"> per person</span>
               </p>
-              <p className="text-xs text-gray-70">
+              <p className="mt-1.5 text-[13px] text-gray-70">
                 {v.days} days · {v.comfort} · {v.pace}
                 {v.budget_pp ? ` · cap ${money(v.budget_pp, v.currency)}` : ""}
               </p>
-              <ul className="mt-3 flex-1 space-y-1 text-sm text-ink/80">
+              <ul className="mt-4 flex-1 space-y-1.5 text-[15px] leading-snug">
                 {v.highlights.map((h) => (
-                  <li key={h}>• {h}</li>
+                  <li key={h} className="flex gap-2"><Check aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" /> {h}</li>
                 ))}
               </ul>
               {v.errors > 0 && <StatusPill className="mt-3 self-start" label={`${v.errors} to check`} tone="attention" />}
-              <p className="mt-3 text-xs text-gray-70">
+              {v.votes.length > 0 && (
+                <div aria-hidden className="mt-4 flex -space-x-1.5">
+                  {v.votes.map((name) => <Avatar key={name} name={name} className="pop-in size-7 text-[10px] ring-2 ring-paper" />)}
+                </div>
+              )}
+              <p className="mt-2 text-xs text-gray-70">
                 {v.votes.length ? `Votes: ${v.votes.join(", ")}` : "No votes yet"}
               </p>
               {me && (
@@ -86,6 +98,7 @@ export default function Variants({ tripId, variants, me, memberCount, onChanged 
                   )}
                 </div>
               )}
+              </div>
             </article>
           );
         })}

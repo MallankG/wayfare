@@ -12,6 +12,7 @@ import { useRoom } from "@/lib/useRoom";
 import Canvas from "./Canvas";
 import Chat from "./Chat";
 import Notes from "./Notes";
+import { agentFor, AgentsAtWork, Invitation } from "./Planning";
 import RoomMenu from "./RoomMenu";
 import { Mark } from "./ui/brand";
 import { Avatar, ListSkeleton, StatusPill } from "./ui/kit";
@@ -64,7 +65,7 @@ export default function Workspace({ shared = false }: { shared?: boolean }) {
         <div>
           <p className="font-medium text-ink">You&apos;ve been removed from this room.</p>
           <p className="mt-1 text-sm text-gray-70">Ask the organiser for a new invite if that was a mistake.</p>
-          <Link href="/" className="mt-3 inline-block text-harbor hover:underline">Back to Wayfare</Link>
+          <Link href="/" className="mt-3 inline-block text-brand hover:underline">Back to Wayfare</Link>
         </div>
       </main>
     );
@@ -74,7 +75,7 @@ export default function Workspace({ shared = false }: { shared?: boolean }) {
       <main className="grid flex-1 place-items-center p-8 text-center">
         <div>
           <p className="text-ink/80">{error}</p>
-          <Link href="/" className="mt-3 inline-block text-harbor hover:underline">Plan a new trip</Link>
+          <Link href="/" className="mt-3 inline-block text-brand hover:underline">Plan a new trip</Link>
         </div>
       </main>
     );
@@ -87,12 +88,13 @@ export default function Workspace({ shared = false }: { shared?: boolean }) {
 
   const readOnly = view.mode !== "edit";
   const group = view.members.length > 1 || !!view.trip.code;
+  const planning = agentFor(room.remoteStep) >= 0;
   const shown = pane ?? (view.itinerary || view.variants.length > 0 ? "plan" : "chat");
   const online = new Set(room.presence.map((p) => p.id));
 
   return (
     <main className="flex h-dvh flex-col">
-      <header className="z-30 flex h-14 shrink-0 items-center gap-3 border-b border-line bg-paper/90 px-4 backdrop-blur">
+      <header className="z-30 flex h-16 shrink-0 items-center gap-3 border-b border-line bg-paper/90 px-4 backdrop-blur">
         <Link href="/" aria-label="Wayfare, home"><Mark size={30} /></Link>
         <span aria-hidden className="h-5 w-px bg-line" />
         <span className="min-w-0 truncate text-[15px] font-semibold tracking-[-0.01em]">{view.trip.title}</span>
@@ -103,7 +105,7 @@ export default function Workspace({ shared = false }: { shared?: boolean }) {
         <div className="ml-auto flex items-center -space-x-1.5" aria-label="People in this trip">
           {view.members.slice(0, 6).map((m) => (
             <span key={m.id} title={`${m.name}${online.has(m.id) ? " (online)" : ""}`} className="relative rounded-full ring-2 ring-paper">
-              <Avatar name={m.name} tone={m.id === view.me?.id ? "harbor" : "ink"} className="size-8 text-[11px]" />
+              <Avatar name={m.name} tone={m.id === view.me?.id ? "brand" : "ink"} className="size-8 text-[11px]" />
               {online.has(m.id) && <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full bg-mark-olive ring-2 ring-paper" />}
             </span>
           ))}
@@ -113,7 +115,7 @@ export default function Workspace({ shared = false }: { shared?: boolean }) {
         </div>
         {readOnly && <StatusPill label="Read-only" tone="neutral" />}
       </header>
-      <div className={`grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] ${readOnly ? "" : "lg:grid-cols-[400px_minmax(0,1fr)]"}`}>
+      <div className={`grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] ${readOnly ? "" : "lg:grid-cols-[380px_minmax(0,1fr)]"}`}>
         {!readOnly && (
           <div className={`min-h-0 ${shown === "chat" ? "" : "max-lg:hidden"}`}>
             <Chat key={view.active_run ?? "idle"} tripId={id} messages={view.messages} activeRun={view.active_run}
@@ -122,21 +124,18 @@ export default function Workspace({ shared = false }: { shared?: boolean }) {
           </div>
         )}
         <div className={`min-h-0 min-w-0 ${readOnly || shown === "plan" ? "" : "max-lg:hidden"}`}>
-          {view.variants.length > 0 ? (
+          {planning && !view.itinerary && !view.variants.length && room.remoteStep ? (
+            <AgentsAtWork step={room.remoteStep} />
+          ) : view.variants.length > 0 ? (
             <Variants tripId={id} variants={view.variants} me={view.me} memberCount={Math.max(view.members.length, 1)}
               onChanged={load} />
           ) : view.itinerary ? (
             <Canvas tripId={id} envelope={view.itinerary} onChange={setEnvelope} readOnly={readOnly}
               sig={shared ? sig : null} notes={view.notes} photosKey={room.photosKey} />
           ) : (
-            <div className="h-full overflow-auto bg-wash p-8">
-              <div className="mx-auto mb-8 max-w-xl text-center text-sm text-gray-70">
-                <p className="text-base font-medium text-ink/80">Your itinerary will appear here</p>
-                <p className="mt-1">
-                  {group
-                    ? "Everyone can share their budget, dates and what they love. Say “@wayfare plan” for options to vote on."
-                    : "Tell Wayfare where you want to go. You can edit every stop once it's planned."}
-                </p>
+            <div className="h-full overflow-auto bg-wash/60 p-5 md:p-8">
+              <div className="mx-auto mb-8 max-w-3xl">
+                <Invitation group={group} onPick={readOnly ? undefined : (text) => { setDraft(text); setPane("chat"); }} />
               </div>
               {group && <Notes tripId={id} notes={view.notes} readOnly={readOnly} />}
             </div>
@@ -148,7 +147,7 @@ export default function Workspace({ shared = false }: { shared?: boolean }) {
           <div className="flex gap-1 rounded-full bg-ink p-1">
             {([["chat", "Chat", MessagesSquare], ["plan", view.variants.length > 0 ? "Vote" : "Plan", MapIcon]] as const).map(([id_, label, Icon]) => (
               <button key={id_} type="button" aria-pressed={shown === id_} onClick={() => setPane(id_)}
-                className={`flex h-10 items-center gap-2 rounded-full px-5 text-sm font-medium transition-colors ${shown === id_ ? "bg-sun text-ink" : "text-gray-30"}`}>
+                className={`flex h-10 items-center gap-2 rounded-full px-5 text-sm font-medium transition-colors ${shown === id_ ? "bg-accent text-ink" : "text-gray-30"}`}>
                 <Icon aria-hidden className="size-4" /> {label}
               </button>
             ))}

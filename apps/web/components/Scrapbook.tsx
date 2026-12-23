@@ -3,6 +3,8 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { Landmark, MapPin } from "lucide-react";
+
 import { ApiError, deletePhoto, downloadScrapbookPdf, editPhoto, getScrapbook, uploadPhotos } from "@/lib/api";
 import type { PhotoCard, Scrapbook as Book, ScrapbookPlace } from "@/lib/types";
 
@@ -89,7 +91,7 @@ export default function Scrapbook({ tripId, places, refreshKey }: Props) {
           handle={mapRef} />
         <div className="absolute left-3 right-14 top-3 flex flex-wrap gap-2">
           <button type="button" onClick={() => fileInput.current?.click()}
-            className="inline-flex h-9 items-center rounded-full bg-harbor px-4 text-sm font-medium text-paper transition-colors hover:bg-harbor-20">
+            className="inline-flex h-9 items-center rounded-full bg-brand px-4 text-sm font-medium text-paper transition-colors hover:bg-brand-20">
             + Add photos
           </button>
           <button type="button" onClick={replay} disabled={!book?.places.length || replaying}
@@ -138,15 +140,15 @@ export default function Scrapbook({ tripId, places, refreshKey }: Props) {
       </div>
 
       <aside className="min-h-0 space-y-4 overflow-auto">
-        {notice && <p className="rounded-lg bg-harbor-tint px-3 py-2 text-xs text-harbor-30">{notice}</p>}
+        {notice && <p className="rounded-lg bg-brand-tint px-3 py-2 text-xs text-brand-30">{notice}</p>}
         <div>
           <h3 className="text-sm font-semibold text-ink">Places ({book?.places.length ?? 0})</h3>
           <ul className="mt-1 space-y-1 text-sm">
             {book?.places.map((p) => (
               <li key={p.key}>
                 <button type="button" onClick={() => { setSelected(p.key); mapRef.current?.flyTo(p); }}
-                  className={`w-full rounded-lg px-2 py-1 text-left hover:bg-wash ${selected === p.key ? "bg-harbor-tint" : ""}`}>
-                  {p.model ? "🏛️ " : "📍 "}{p.name} <span className="text-gray-70/80">· {p.photos.length}</span>
+                  className={`w-full rounded-lg px-2 py-1 text-left hover:bg-wash ${selected === p.key ? "bg-brand-tint" : ""}`}>
+                  {p.model ? <Landmark aria-hidden className="mr-1.5 inline size-3.5 text-brand" /> : <MapPin aria-hidden className="mr-1.5 inline size-3.5 text-brand" />}{p.name} <span className="text-gray-70/80">· {p.photos.length}</span>
                 </button>
               </li>
             ))}
@@ -168,7 +170,7 @@ export default function Scrapbook({ tripId, places, refreshKey }: Props) {
                       <option value="" disabled>Pin to a stop…</option>
                       {places.map((pl) => <option key={pl.place_id} value={pl.place_id}>{pl.name}</option>)}
                     </select>
-                    <button type="button" onClick={() => setPinning(p)} className="text-left text-xs text-harbor hover:underline">
+                    <button type="button" onClick={() => setPinning(p)} className="text-left text-xs text-brand hover:underline">
                       or click on the map
                     </button>
                   </div>

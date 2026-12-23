@@ -46,16 +46,6 @@ export function dayLabel(date: string) {
   return new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
 }
 
-export const MODE_ICON: Record<LegMode, string> = {
-  walk: "🚶",
-  transit: "🚇",
-  taxi: "🚕",
-  train: "🚆",
-  bus: "🚌",
-  flight: "✈️",
-  ferry: "⛴️",
-};
-
 export const MODE_COLOR: Record<LegMode, string> = {
   walk: "#64748b",
   transit: "#4f46e5",
@@ -65,24 +55,3 @@ export const MODE_COLOR: Record<LegMode, string> = {
   flight: "#7c3aed",
   ferry: "#0891b2",
 };
-
-export function categoryIcon(category: string, kind: string) {
-  if (kind === "meal") return "🍽️";
-  const map: Record<string, string> = {
-    museum: "🏛️",
-    gallery: "🖼️",
-    viewpoint: "🌄",
-    park: "🌳",
-    garden: "🌷",
-    castle: "🏰",
-    palace: "🏰",
-    landmark: "⛪",
-    market: "🧺",
-    zoo: "🦒",
-    aquarium: "🐠",
-    cafe: "☕",
-    bar: "🍸",
-    pub: "🍺",
-  };
-  return map[category] ?? "📍";
-}

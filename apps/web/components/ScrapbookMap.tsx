@@ -36,7 +36,7 @@ function photoMarker(place: ScrapbookPlace, onClick: () => void) {
   if (place.photos.length > 1) {
     const badge = document.createElement("span");
     badge.textContent = String(place.photos.length);
-    badge.className = "absolute -right-1 -top-1 rounded-full bg-harbor px-1.5 text-[10px] font-bold text-paper";
+    badge.className = "absolute -right-1 -top-1 rounded-full bg-brand px-1.5 text-[10px] font-bold text-paper";
     el.appendChild(badge);
   }
   el.addEventListener("click", onClick);
@@ -160,7 +160,7 @@ export default function ScrapbookMap({ places, selected, onSelect, pinMode, onPi
 
   useEffect(() => {
     markers.current.forEach((el, key) => el.classList.toggle("ring-4", key === selected));
-    markers.current.forEach((el, key) => el.classList.toggle("ring-harbor", key === selected));
+    markers.current.forEach((el, key) => el.classList.toggle("ring-brand", key === selected));
   }, [selected, places]);
 
   useEffect(() => {

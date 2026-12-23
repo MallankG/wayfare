@@ -30,7 +30,7 @@ export default function PrintScrapbook() {
   const sections = [...book.places].sort((a, b) => (a.photos[0]?.taken_at ?? "").localeCompare(b.photos[0]?.taken_at ?? ""));
   return (
     <main className="mx-auto max-w-4xl p-6 text-ink">
-      <p className="text-xs font-medium uppercase tracking-wide text-harbor">Wayfare scrapbook</p>
+      <p className="text-xs font-medium uppercase tracking-wide text-brand">Wayfare scrapbook</p>
       <h1 className="mt-1 text-3xl font-semibold">Our trip in photos</h1>
       {sections.map((p, i) => (
         <section key={p.key} className={i > 0 ? "print-break pt-6" : "pt-6"}>

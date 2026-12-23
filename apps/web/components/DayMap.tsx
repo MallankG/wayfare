@@ -5,8 +5,10 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
 
 import { MAP_STYLE } from "@/lib/api";
-import { decodePolyline, legMinutes, MODE_COLOR, MODE_ICON, money } from "@/lib/format";
+import { decodePolyline, legMinutes, MODE_COLOR, money } from "@/lib/format";
 import type { Day, Leg, Stay } from "@/lib/types";
+
+import { ModeIcon } from "./ui/icons";
 
 // MapLibre 6 resolves its worker next to its own module URL, which Turbopack doesn't serve.
 // `pnpm install` copies the worker into public/ (see package.json postinstall).
@@ -39,8 +41,8 @@ function markerElement(label: string, title: string, hotel: boolean, onClick?: (
   el.title = title;
   el.setAttribute("aria-label", title);
   el.className = hotel
-    ? "grid size-8 place-items-center rounded-full bg-ink text-sm text-sun shadow-md ring-2 ring-paper"
-    : "grid size-8 place-items-center rounded-full bg-harbor text-xs font-semibold text-paper shadow-md ring-2 ring-paper transition-transform duration-300 [transition-timing-function:var(--ease-spring)]";
+    ? "grid size-8 place-items-center rounded-full bg-ink text-sm text-accent shadow-md ring-2 ring-paper"
+    : "grid size-8 place-items-center rounded-full bg-brand text-xs font-semibold text-paper shadow-md ring-2 ring-paper transition-transform duration-300 [transition-timing-function:var(--ease-spring)]";
   el.textContent = label;
   if (onClick) el.addEventListener("click", onClick);
   return el;
@@ -172,7 +174,7 @@ export default function DayMap({ day, currency, stay, highlight, onSelect, stati
   useEffect(() => {
     markers.current.forEach((el, id) => {
       el.classList.toggle("scale-125", id === highlight);
-      el.classList.toggle("!bg-sun", id === highlight);
+      el.classList.toggle("!bg-accent", id === highlight);
       el.classList.toggle("!text-ink", id === highlight);
     });
   }, [highlight, day]);
@@ -203,7 +205,7 @@ export default function DayMap({ day, currency, stay, highlight, onSelect, stati
       )}
       <div className="absolute left-[4.5rem] right-14 top-3 flex w-fit flex-wrap gap-x-2 rounded-2xl border border-line bg-paper px-3.5 py-[7px] text-xs text-ink/80">
         <span>
-          {MODE_ICON.walk} {walkKm.toFixed(1)} km walking
+          <ModeIcon mode="walk" className="mr-1 size-3.5 align-[-2px]" />{walkKm.toFixed(1)} km walking
         </span>
         <span>· {movingMin} min moving</span>
         <span>· {money(transitCost, currency)} on rides</span>

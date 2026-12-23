@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   description: "Chat with a team of travel agents that plan timed, budget-checked itineraries you can edit together.",
 };
 
-export const viewport: Viewport = { themeColor: "#0b4a6f" };
+export const viewport: Viewport = { themeColor: "#0b4f3c" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
