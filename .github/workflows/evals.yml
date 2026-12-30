@@ -6,6 +6,9 @@ on:
   schedule:
     - cron: "0 6 * * 1"
 
+permissions:
+  contents: read
+
 jobs:
   golden-trips:
     runs-on: ubuntu-latest
@@ -17,8 +20,10 @@ jobs:
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       WAYFARE_CONTACT: ${{ secrets.WAYFARE_CONTACT }}  # email or URL for the OSM services' User-Agent policy
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.12"
       - run: uv sync --locked
@@ -26,7 +31,7 @@ jobs:
         run: |
           if [ -z "$GROQ_API_KEY" ]; then echo "::warning::GROQ_API_KEY secret not set, skipping evals"; exit 0; fi
           uv run python ../../evals/run.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: eval-report

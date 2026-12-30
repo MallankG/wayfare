@@ -2,17 +2,30 @@ name: ci
 on:
   push:
     branches: [main]
+    paths-ignore: [README.md, "docs/**/*.md"]  # no check reads these; docs/openapi.json is checked
   pull_request:
+    paths-ignore: [README.md, "docs/**/*.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:  # a newer push stops the older run
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   agents:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: services/agents
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.12"
       - run: uv sync --locked
@@ -22,12 +35,15 @@ jobs:
 
   api:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: services/api
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.12"
       - run: uv sync --locked
@@ -37,40 +53,56 @@ jobs:
       - run: uv run python -m api.openapi --check  # docs/openapi.json matches the code
 
   web:
+    name: web, ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: checks, run: pnpm lint && pnpm exec next typegen && pnpm exec tsc --noEmit}
+          - {name: build, run: pnpm build}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: apps/web
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
         with:
           package_json_file: apps/web/package.json  # `uses` steps ignore working-directory
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
           cache-dependency-path: apps/web/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint && pnpm exec next typegen && pnpm exec tsc --noEmit
-      - run: pnpm build
+      - run: ${{ matrix.run }}
 
   discord-gateway:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: services/discord_gateway
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.12"
       - run: uv sync --locked
-      - run: uvx ruff check . && uvx ruff format --check .
+      - run: uvx ruff@0.17.6 check . && uvx ruff@0.17.6 format --check .
       - run: uv run python -c "import ast; ast.parse(open('gateway.py').read())"
 
   image:  # the deploy image builds (Dockerfile, lockfiles, Playwright) — what Render runs
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - run: docker build -t wayfare-api services
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Runs every step of the Dockerfile. Nothing uses the image here, so it is not packed up (that took half the time).
+      - run: docker buildx build --output type=cacheonly services
