@@ -15,7 +15,6 @@ Multi-agent travel planner you chat with: on the web, or by adding it to a **Tel
 - [System architecture & diagrams](docs/ARCHITECTURE.md)
 - [Deployment guide (free tier)](docs/DEPLOYMENT.md)
 - [Write-up: running in 512 MB, the memory management system](docs/BLOG.md)
-- [Interview questions & answers](docs/INTERVIEW_QUESTIONS.md)
 - [API reference for the frontend](docs/API.md) · [OpenAPI schema](docs/openapi.json)
 
 
